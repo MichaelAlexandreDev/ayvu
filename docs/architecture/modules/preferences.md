@@ -137,11 +137,18 @@ a validated target for these locking/rename guarantees.
 ## Translator and model fields (#377)
 
 Optional named-profile fields `translator` and `model` reuse the version-1 preferences container.
-The translator must be `libretranslate` or `ollama`; `MODEL_TRANSLATORS` validates its model, using
+The translator must be `libretranslate`, `ollama` or `anthropic`; `MODEL_TRANSLATORS` validates its model, using
 LibreTranslate when the profile omits a translator. No endpoint, credential or implicit default
 translator is persisted. `translator_models` remains the per-translator model map. Composition selects
 explicit flags, then the matching profile, then this map; switching translators ignores the old
 profile's model. A durable resume reads its original selection from existing provenance.
+
+## Translator settings (#381)
+
+The optional top-level `translator_settings.<translator>.<key>` holds per-translator options; today only
+`anthropic.effort` (`low` to `max`, default `low`). `providers.translator_settings` owns which values exist;
+`preferences/settings.py` validates through it, keeps sorted rows and writes the mapping back unchanged. An
+invalid one is `invalid:translator_settings`. See [Anthropic](providers-anthropic.md).
 
 ## Prices (#380)
 

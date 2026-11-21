@@ -15,7 +15,7 @@ After a translation or a resume, the terminal report and the Markdown report hav
 | Tokens in / out / cached | What the model reported; `unknown` when it reported nothing, never a guessed zero |
 | Cost (USD) | The cost of this run; `unknown` when the model has no known price |
 | Cost per 1,000 words | The cost divided by the words of the text sent |
-| Price table | The dated table that priced the run (`2026-11-20`), or `config.json` for your own price |
+| Price table | The dated table that priced the run (`2026-11-21`), or `config.json` for your own price |
 | Cost cap (USD) | With `--max-cost`: the cap, and what this run counted against it |
 | Job total | On a resume: the calls and cost of the whole job, over the runs it continues |
 

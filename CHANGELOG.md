@@ -7,6 +7,22 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ## Nao publicado
 
+### Adicionado
+
+- Tradução com Claude pela API da Anthropic (#381). `--translator anthropic --network-policy remote`, com
+  `ANTHROPIC_API_KEY` no ambiente (a chave nunca é gravada nem impressa) e o modelo em
+  `translator_models.anthropic`, sem modelo padrão. O texto do livro sai do computador só depois do seu
+  consentimento; o único host é `api.anthropic.com`, sem SDK e sem proxy do ambiente. No começo da execução
+  real o Ayvu confere o modelo (`GET /v1/models/<id>`) e uma chave recusada ou um modelo inexistente param
+  antes de qualquer texto. O esforço de raciocínio é `low` por padrão e muda em
+  `translator_settings.anthropic.effort` (`low`, `medium`, `high`, `xhigh`, `max`); ele entra na identidade
+  do cache. A tabela de preços (`2026-11-21`) passa a incluir `claude-opus-5-5`, `claude-sonnet-5-5` e
+  `claude-haiku-5-5`; o `--max-cost` funciona com eles. Recusas não são repetidas, cortes por tamanho são
+  refeitos em pedaços menores, o teto mensal de gasto para o job e uma resposta de outro modelo é rejeitada.
+  O `--dry-run` segue sem requisições; só com consentimento já gravado do projeto, a chave e a política
+  `remote` ele conta os tokens de entrada com o provedor. Cache de prompt, a Batches API e o fallback de
+  recusa ainda não existem. Guia: "Translating with Claude".
+
 
 ### Alterado
 

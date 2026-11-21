@@ -14,6 +14,7 @@ Start with the [README](../README.md) for what Ayvu is and a quick start. This p
 | [Translation memory](guide/translation-memory.md) | Reusing similar sentences, thresholds and suggestions |
 | [Library](guide/library.md) | Listing originals and translations and opening them in a reader |
 | [Model label, rich runtime and v2 cache](guide/rich-runtime.md) | Declaring the model label, durable jobs, the v2 cache, approved memory and failure behaviour |
+| [Translating with Claude](guide/claude.md) | Translating with Anthropic's API: consent, key, model and prices, effort, cost, retention and refusals |
 | [Translating with Ollama](guide/ollama.md) | Translating with a local language model: setup, model identity, declared languages, workers, privacy and limits |
 | [Configuration](guide/configuration.md) | The configuration file, its fields, profiles and limits |
 | [Usage, cost and the cost cap](guide/usage-and-cost.md) | Tokens and cost in the reports, `--max-cost`, the dry-run estimate and price overrides |

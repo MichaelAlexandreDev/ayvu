@@ -30,8 +30,8 @@ exactly as before, and adds **HTTPS to the hosts one remote provider declares in
 else: no other host, no plain HTTP off this machine, no credentials, query or fragment in the URL, no
 address literal the provider did not declare. Environment proxies, `.netrc` and CA overrides are always
 ignored. A redirect is followed only when it keeps the method (307 or 308) and its target passes the same
-check; the API key is sent only to the host the run started with. No remote provider ships yet: Anthropic
-and OpenAI come in later issues.
+check; the API key is sent only to the host the run started with. Anthropic (`api.anthropic.com`, see
+[Translating with Claude](claude.md)) is the first remote provider; OpenAI comes in a later issue.
 
 What leaves the computer: **the book's visible text and your glossary terms**, sent to that provider.
 File names, folders and settings are not sent. Before the first remote translation of a project, Ayvu
