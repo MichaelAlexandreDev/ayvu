@@ -100,11 +100,14 @@ def require_model(models, translator_name, *, continuation=None):
         )
 
 
-def model_selection(models: dict[str, str] | None, translator_name: str, options) -> dict[str, object]:
-    """What a model translator's preflight needs beyond LibreTranslate's arguments: its model and the workers."""
+def model_selection(models: dict[str, str] | None, translator_name: str, options,
+                    translator_settings: dict | None = None) -> dict[str, object]:
+    """What a model translator's preflight needs beyond LibreTranslate's arguments: its model and the workers,
+    and for a remote provider its ``translator_settings``."""
     if not names_model(translator_name):
         return {}
-    return {"model": selected_model(models or {}, translator_name), "workers": options.workers}
+    selection = {"model": selected_model(models or {}, translator_name), "workers": options.workers}
+    return {**selection, "translator_settings": translator_settings or {}} if is_remote(translator_name) else selection
 
 
 def translation_preflight(libretranslate_preflight: Callable[..., object], book_checks: Callable[..., object],

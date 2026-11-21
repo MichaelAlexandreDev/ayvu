@@ -119,9 +119,18 @@ class RemoteHttpClient:
     def post_json(self, path: str, body: dict, *, headers: dict[str, str] | None = None,
                   credential_headers: dict[str, str] | None = None) -> RemoteResponse:
         """POST ``body`` to ``path`` under the decision's base URL, following only declared 307/308 hops."""
+        return self._request(path, body, headers, credential_headers)
+
+    def get_json(self, path: str, *, headers: dict[str, str] | None = None,
+                 credential_headers: dict[str, str] | None = None) -> RemoteResponse:
+        """GET ``path`` under the decision's base URL, with the same policy, redirect and retry rules as a POST."""
+        return self._request(path, None, headers, credential_headers)
+
+    def _request(self, path: str, body: dict | None, headers: dict[str, str] | None,
+                 credential_headers: dict[str, str] | None) -> RemoteResponse:
         for attempt in range(len(self._retry_delays) + 1):
             try:
-                response = self._post_json(path, body, headers, credential_headers)
+                response = self._follow(path, body, headers, credential_headers)
             except RemoteTransportError as failure:
                 if failure.reason != "connection" or attempt == len(self._retry_delays):
                     raise
@@ -131,7 +140,7 @@ class RemoteHttpClient:
             self._sleep(self._retry_delays[attempt])
         raise AssertionError("unreachable")
 
-    def _post_json(self, path: str, body: dict, headers: dict[str, str] | None,
+    def _follow(self, path: str, body: dict | None, headers: dict[str, str] | None,
                    credential_headers: dict[str, str] | None) -> RemoteResponse:
         decision = self.network_decision
         if not decision.remote:
@@ -156,12 +165,14 @@ class RemoteHttpClient:
             return RemoteResponse(response.status_code, response.content, response.headers.get("Retry-After"))
         raise RemoteTransportError("redirect", "too_many_redirects")
 
-    def _send(self, url: str, body: dict, headers: dict[str, str]) -> requests.Response:
+    def _send(self, url: str, body: dict | None, headers: dict[str, str]) -> requests.Response:
         if self._session is None:
             self._session = create_remote_session(self.network_decision)
         if self.rate_limiter is not None:
             self.rate_limiter.wait()
         try:
+            if body is None:
+                return self._session.get(url, headers=headers, timeout=self.timeout, allow_redirects=False)
             return self._session.post(url, json=body, headers=headers, timeout=self.timeout, allow_redirects=False)
         except NetworkPolicyError as error:
             raise RemoteTransportError("policy", error.code) from None

@@ -71,13 +71,17 @@ def _positive(value: object) -> bool:
 class DecodingSettings:
     """How the model samples. Every value can change a translation, so all of them are in its identity.
 
-    Decimals are strings, so a value is exact and has one canonical form.
+    Decimals are strings, so a value is exact and has one canonical form. A model that is never sent sampling
+    values (``sampling=False``) leaves them out of its identity, which then holds ``extras`` instead: further
+    ``(key, kind, value)`` parameters of that adapter, such as a reasoning effort.
     """
 
     temperature: str = "0"
     top_p: str | None = None
     max_output_tokens: int = 4096
     seed: int | None = None
+    sampling: bool = True
+    extras: tuple[tuple[str, str, object], ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "temperature", _decimal(self.temperature, Decimal(0), Decimal(2)))
@@ -87,13 +91,20 @@ class DecodingSettings:
             raise LlmCoreError("invalid_decoding_settings")
         if self.seed is not None and (type(self.seed) is not int or not 0 <= self.seed <= MAX_GENERATION_INTEGER):
             raise LlmCoreError("invalid_decoding_settings")
+        if type(self.sampling) is not bool or (not self.sampling and (
+                self.temperature != "0" or self.top_p is not None or self.seed is not None)):
+            raise LlmCoreError("invalid_decoding_settings")
+        if (type(self.extras) is not tuple or len({item[0] for item in self.extras if type(item) is tuple}) != len(self.extras)
+                or any(type(item) is not tuple or len(item) != 3 or not isinstance(item[0], str) for item in self.extras)):
+            raise LlmCoreError("invalid_decoding_settings")
 
     def parameters(self) -> tuple[tuple[str, str, object], ...]:
         """``(key, kind, value)``. An unset optional value is absent, which differs from any set value."""
-        values: list[tuple[str, str, object]] = [
-            ("decoding_max_output_tokens", "integer", self.max_output_tokens),
-            ("decoding_temperature", "decimal", self.temperature),
-        ]
+        values: list[tuple[str, str, object]] = [("decoding_max_output_tokens", "integer", self.max_output_tokens)]
+        values.extend(self.extras)
+        if not self.sampling:
+            return tuple(values)
+        values.append(("decoding_temperature", "decimal", self.temperature))
         if self.top_p is not None:
             values.append(("decoding_top_p", "decimal", self.top_p))
         if self.seed is not None:

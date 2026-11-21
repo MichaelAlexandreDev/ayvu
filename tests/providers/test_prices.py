@@ -15,12 +15,12 @@ PRICED = ModelPrice("0.25", "1.25", "0.025")
 
 
 def test_the_table_is_dated_and_local_providers_cost_nothing():
-    assert PRICE_TABLE_VERSION == "2026-11-20"
+    assert PRICE_TABLE_VERSION == "2026-11-21"
     for provider, model in (("libretranslate", "local-model-2026"), ("ollama", "qwen2.5:7b"), ("ollama", None)):
         resolved = resolve_price(provider, model)
         assert resolved.source is PriceSource.TABLE and resolved.version == PRICE_TABLE_VERSION
         assert cost_micro_usd(resolved.price, 10**9, 10**9, 10**9) == 0
-    assert set(PRICE_TABLE) == {"libretranslate", "ollama"}
+    assert set(PRICE_TABLE) == {"libretranslate", "ollama", "anthropic"}
 
 
 def test_an_unknown_model_has_no_price_and_its_cost_is_unknown_not_zero():
@@ -82,3 +82,14 @@ def test_totals_add_up_and_one_unknown_part_makes_the_total_unknown():
     with_unknown = total.plus(UsageTotals.of(unknown))
     assert (with_unknown.calls, with_unknown.input_tokens, with_unknown.output_tokens, with_unknown.cost_micro_usd) == (
         3, None, 16, None)
+
+
+def test_the_anthropic_models_are_priced_from_the_table_of_2026_11_21():
+    rows = {model: (price.input, price.output, price.cached_input) for model, price in PRICE_TABLE["anthropic"].items()}
+    assert rows == {"claude-opus-5-5": (4, 20, Decimal("0.20")), "claude-sonnet-5-5": (2, 10, Decimal("0.10")),
+                    "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"))}
+    resolved = resolve_price("anthropic", "claude-haiku-5-5")
+    assert resolved.source is PriceSource.TABLE and resolved.version == "2026-11-21"
+    assert resolve_price("anthropic", "claude-unknown-9") is None
+    # 1M input, 1M output and 1M cached tokens of Sonnet: 2 + 10 + 0.10 dollars, in micro-dollars.
+    assert cost_micro_usd(resolve_price("anthropic", "claude-sonnet-5-5").price, 1_000_000, 1_000_000, 1_000_000) == 12_100_000

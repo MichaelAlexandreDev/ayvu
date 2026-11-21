@@ -59,6 +59,8 @@ class _BookRequest:
     remote_consent: Callable[[object], bool] | None = None  # the owner's answer to a remote egress notice
     max_cost: int | None = None  # this invocation's cost cap, in micro-dollars (#380)
     prices: dict = field(default_factory=dict, repr=False)  # prices.<translator>.<model> from the configuration
+    translator_settings: dict = field(default_factory=dict, repr=False)  # translator_settings.<translator> (#381)
+    network_policy: object | None = None  # the invocation's --network-policy, for a dry run's exact count
 
 
 @dataclass(frozen=True, repr=False)
@@ -279,7 +281,7 @@ def prepare_translation(*, epub_path, options, cache_path, glossary_path, transl
                         url, timeout, retries, requests_per_second, retry_backoff, retry_backoff_max,
                         output_path, overwrite, processing_dir, profile_name,
                         preflight, save_checkpoint, on_route, on_ready, network_policy=None,
-                        translator_models=None, project_backed=False, modality="standard"):
+                        translator_models=None, translator_settings=None, project_backed=False, modality="standard"):
     """Wire predecessor preparation and the compatibility checkpoint at its original safe point."""
     check_book(epub_path)
     if modality == "transient_dry_run":
@@ -305,7 +307,7 @@ def prepare_translation(*, epub_path, options, cache_path, glossary_path, transl
         requests_per_second=requests_per_second, retry_backoff=retry_backoff, retry_backoff_max=retry_backoff_max,
         language_pair=options.language_pair, dry_run=options.dry_run, cache_only=options.cache_only,
         network_policy=network_policy, **cache_options,
-        **rich_provider.model_selection(translator_models if rich else None, translator_name, options))
+        **rich_provider.model_selection(translator_models if rich else None, translator_name, options, translator_settings))
     on_route(prepared.route)
     if not options.dry_run and not options.cache_only:
         save_checkpoint(epub_path=epub_path, output_path=output_path, cache_path=cache_path,

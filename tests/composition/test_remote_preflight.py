@@ -121,7 +121,7 @@ def test_selection_and_identity_treat_a_registered_remote_provider_as_a_model_tr
     assert selection.select_translator(AyvuConfig(), translator="fake_remote", dry_run=True).translator == "fake_remote"
 
 
-def test_without_a_registered_adapter_nothing_is_remote():
-    assert remote.REMOTE_ADAPTERS == {}
-    assert not remote.is_remote("anthropic") and remote.egress_notice("libretranslate") is None
+def test_only_anthropic_is_registered_and_local_translators_are_not_remote():
+    assert set(remote.REMOTE_ADAPTERS) == {"anthropic"}
+    assert remote.is_remote("anthropic") and not remote.is_remote("openai") and remote.egress_notice("libretranslate") is None
     assert rich_provider.identity_source("ollama") == rich_provider.IdentitySource.DISCOVERED_MODEL
