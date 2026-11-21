@@ -17,7 +17,7 @@ from enum import StrEnum
 from .errors import ProviderSetupError
 
 # The date the table below was last checked. A new price is a new version.
-PRICE_TABLE_VERSION = "2026-11-20"
+PRICE_TABLE_VERSION = "2026-11-21"
 CONFIG_PRICE_VERSION = "config"
 ANY_MODEL = "*"
 MAX_PRICE = Decimal(1_000_000)  # dollars per million tokens; far above any real price
@@ -58,10 +58,17 @@ class ModelPrice:
 NO_COST = ModelPrice(Decimal(0), Decimal(0), Decimal(0))
 
 # Provider -> model -> price. ``ANY_MODEL`` prices every model of a provider. LibreTranslate and Ollama run
-# on this machine and cost nothing; remote providers add their dated prices in their own issues.
+# on this machine and cost nothing; a remote provider's models are priced one by one. Anthropic, as of the
+# table's date (cache writes are billed as plain input here, because no prompt cache is ever requested; Haiku
+# charges 0.50 / 2.50 above 100K-token prompts, far above any chunk Ayvu sends).
 PRICE_TABLE: Mapping[str, Mapping[str, ModelPrice]] = {
     "libretranslate": {ANY_MODEL: NO_COST},
     "ollama": {ANY_MODEL: NO_COST},
+    "anthropic": {
+        "claude-opus-5-5": ModelPrice(Decimal("4"), Decimal("20"), Decimal("0.20")),
+        "claude-sonnet-5-5": ModelPrice(Decimal("2"), Decimal("10"), Decimal("0.10")),
+        "claude-haiku-5-5": ModelPrice(Decimal("0.10"), Decimal("0.50"), Decimal("0.01")),
+    },
 }
 
 

@@ -5,8 +5,8 @@ The contract a remote model provider follows, from
 like [Ollama](providers-ollama.md), under the `remote` policy of the
 [HTTP policy contract](../cross-cutting/network-policy.md#remote-egress-379). Its threat assessment is the
 [remote egress entry](../decisions/product-threat-model.md#remote-egress-379); the user-facing page is the
-[network policy guide](../../guide/network-policy.md). No remote provider ships yet: Anthropic (AI-07) and
-OpenAI (AI-08) will be the first, and only declare their hosts, retention claim and credential variable.
+[network policy guide](../../guide/network-policy.md). [Anthropic](providers-anthropic.md) (AI-07) is the first remote provider and OpenAI (AI-08) will follow; a
+provider only declares its hosts, retention claim and credential variable.
 
 ## Modules
 
@@ -16,7 +16,7 @@ OpenAI (AI-08) will be the first, and only declare their hosts, retention claim 
 | `ayvu.network.remote_http` | Provider | `RemoteHttpClient`: `trust_env=False`, verified TLS, every hop decided again, only 307/308 to a declared host, credential headers only to the authorized host, a shared rate limiter, retries of connection failures and 5xx within the configured delays (never a timeout or a 429), typed `RemoteTransportError` |
 | `ayvu.providers.remote` | Domain | `RemoteModelAdapter` (what an adapter declares), the opaque `RemoteCredential`, `credential_from_environment` and `check_remote_adapter` |
 | `ayvu.projects.consent` | Infrastructure | Project schema version 5: `remote_egress_consents` and `SqliteRemoteConsentRepository` (current, grant, revoke) |
-| `ayvu.composition.builders.remote` | Composition | `REMOTE_ADAPTERS` (empty in this release), `egress_notice` and the preflight that keeps book text on the machine until every check passes |
+| `ayvu.composition.builders.remote` | Composition | `REMOTE_ADAPTERS` (Anthropic), `egress_notice` and the preflight that keeps book text on the machine until every check passes |
 | `ayvu.composition.builders.remote_consent` | Composition | The project's `ConsentGate`, its scope during model preparation, and `revoke_remote_consent` |
 | `ayvu.interfaces.cli.commands.consent` | Interface | `ayvu consent revoke <epub or project id> [--translator NAME]` |
 
@@ -35,7 +35,9 @@ answers for developer mode; the guided and common modes ask through `run_support
 - `CREDENTIAL_ENV`: the provider's standard environment variable. No provider SDK is used, because an SDK
   brings its own HTTP client; all HTTP goes through `ayvu.network`.
 - `DECLARED_CODES`, `producer(model)`, `snapshot(model, now, timeout_seconds=...)` and
-  `model(client, credential, model)`, which returns the `ModelPort` the core calls.
+  `model(client, credential, model)`, which returns the `ModelPort` the core calls. Optionally:
+  `llm_settings(settings)`, `verify(client, credential, model)` (a once-per-run model check that sends no text and
+  returns `RemoteModelLimits`) and `token_counter(...)`, used by composition only when present.
 
 ## Preflight order
 
@@ -47,7 +49,8 @@ Every refusal happens before the book is read and before any request is sent:
 3. the credential is read now, from `CREDENTIAL_ENV`, and kept as an opaque `RemoteCredential`;
 4. the project's consent to the current text version (`remote-egress-v1`) is checked or asked once;
    without a project there is no gate and the run is refused;
-5. the book and the cache are checked; only then is the `LlmBinding` built, one client per worker.
+5. the book and the cache are checked, then the adapter's `verify` runs once if it has one; only then is the
+   `LlmBinding` built, one client per worker.
 
 ## Privacy and persistence
 

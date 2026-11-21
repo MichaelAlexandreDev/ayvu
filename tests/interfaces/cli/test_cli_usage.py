@@ -52,7 +52,7 @@ def test_libretranslate_reports_characters_zero_tokens_and_zero_cost(tmp_path, m
     output = flat(result)
     assert f"Provider calls {len(session.posts)}" in output
     assert "Tokens in / out / cached 0 / 0 / 0" in output and "Cost (USD) $0.00" in output
-    assert "Price table 2026-11-20" in output
+    assert "Price table 2026-11-21" in output
     rows = usage_rows(tmp_path)
     assert len(rows) == len(session.posts) and {row.provider for row in rows} == {"libretranslate"}
     assert all((row.input_tokens, row.output_tokens, row.cost_micro_usd) == (0, 0, 0) for row in rows)

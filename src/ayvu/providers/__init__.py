@@ -17,8 +17,9 @@ from .prices import (
     PRICE_TABLE_VERSION, ModelPrice, PriceSource, ResolvedPrice, UsageEstimate, UsageRecord, UsageTotals,
     cost_micro_usd, micro_usd, price_overrides, resolve_price,
 )
-from .remote import RemoteCredential, RemoteModelAdapter, check_remote_adapter, credential_from_environment
+from .remote import RemoteCredential, RemoteModelAdapter, RemoteModelLimits, check_remote_adapter, credential_from_environment
 from .service import TranslationProvider, execute
+from .translator_settings import validated_translator_settings
 
 __all__ = [
     "PRICE_TABLE_VERSION", "ModelPrice", "PriceSource", "ResolvedPrice", "UsageEstimate", "UsageRecord", "UsageTotals",
@@ -26,8 +27,8 @@ __all__ = [
     "Capability", "ContextFeature", "DeliveryState", "ProviderUsage", "ContextItem", "DiscoveredLanguage", "DiscoveryOutcome",
     "LanguagesResult", "LimitSemantics", "LimitUnit", "NegotiationDecision", "NetworkClass",
     "ProviderCapabilitySnapshot", "ProviderRequirements", "ProviderRoute", "ProviderSetupError",
-    "ProviderStatus", "RemoteCredential", "RemoteModelAdapter", "Requirement", "ResolvedProviderNetworkDecision", "SYNTHETIC_TEST_TEXT", "SupportState",
+    "ProviderStatus", "RemoteCredential", "RemoteModelAdapter", "RemoteModelLimits", "Requirement", "ResolvedProviderNetworkDecision", "SYNTHETIC_TEST_TEXT", "SupportState",
     "TranslationProvider", "TranslationProviderRequest", "UnitReference", "capability_fingerprint", "check_remote_adapter",
     "credential_from_environment", "execute",
-    "negotiate", "network_refusal", "valid_reference",
+    "negotiate", "network_refusal", "valid_reference", "validated_translator_settings",
 ]

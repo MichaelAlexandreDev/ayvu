@@ -22,7 +22,8 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
 
 - Money is US dollars. A price is dollars per million tokens, so one token at price `p` costs `p`
   micro-dollars; every cost is an integer number of micro-dollars, rounded up.
-- `PRICE_TABLE_VERSION = "2026-11-20"`. The table prices LibreTranslate and Ollama, every model, at zero.
+- `PRICE_TABLE_VERSION = "2026-11-21"`. The table prices LibreTranslate and Ollama, every model, at zero, and the three
+  Anthropic models one by one ([Anthropic](providers-anthropic.md)).
   Remote providers add their dated prices in their own issues (AI-07, AI-08).
 - `prices.<translator>.<model>` in `config.json` overrides the table, with `input`, `output` and an optional
   `cached_input`; `"*"` prices every model of a translator. A report cites `config.json` for such a price.

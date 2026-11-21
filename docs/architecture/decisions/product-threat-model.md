@@ -148,6 +148,13 @@ project's consent record; the integrity of the translation that comes back.
   mode needs `--consent-remote`; `ayvu consent revoke` removes it; a new text version asks again. Without a
   project (preview, dry run, cache-only, legacy resume) a remote provider is refused.
 - Each adapter declares `RETENTION_CLAIM`, shown in the consent question, the plan and the report.
+- Anthropic ([#381](https://github.com/MichaelAlexandreDev/ayvu/issues/381)) declares only `api.anthropic.com` and
+  `ANTHROPIC_API_KEY`; no SDK, no base-URL variable and no login profile is read. The key is revealed only to
+  build `x-api-key`, never appears in an error (a response body is read only for a spend-limit code) and a
+  fixture key is searched for in every file and all output. A refusal keeps no text. The refusal fallback and
+  prompt caching are never requested. An answer from another model than the one named is rejected, and an
+  exact token count, which sends text, runs only with a recorded consent. Residual: Anthropic's own retention
+  (30 days, up to 2 years if flagged) is a claim Ayvu repeats, not one it enforces.
 
 **Residual risk.** Once sent, the text is under the provider's control: Ayvu shows the provider's own
 retention claim but cannot verify or enforce it, and revoking consent does not recall what was sent.

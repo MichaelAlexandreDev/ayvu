@@ -72,7 +72,8 @@ address literal passes only when it is itself declared; userinfo, query, fragmen
 HTTP off the machine are refused. The decision carries the normalized list, so every later hop is
 decided again against it.
 
-`network.remote_http.RemoteHttpClient` is the only transport for such a decision. Its session sets
+`network.remote_http.RemoteHttpClient` is the only transport for such a decision (`post_json` and, since #381,
+`get_json`, under the same rules; [Anthropic](../modules/providers-anthropic.md) reaches only `api.anthropic.com`). Its session sets
 `trust_env=False` and `verify=True`, mounts a refusing adapter on `http://`, and its `https://` adapter
 decides the prepared URL again right before the wire, refusing any proxy, client certificate or TLS
 override (`proxy_refused`). Requests never follows a redirect itself: only 307 and 308 to a declared

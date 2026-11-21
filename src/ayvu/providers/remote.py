@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
@@ -54,11 +55,25 @@ def credential_from_environment(name: str, environ: Mapping[str, str]) -> Remote
     return RemoteCredential(value.strip(), name)
 
 
+@dataclass(frozen=True)
+class RemoteModelLimits:
+    """What a provider states about one model, as ``verify`` reads it. ``None`` is a limit it did not state."""
+
+    max_input_tokens: int | None = None
+    max_output_tokens: int | None = None
+    canonical_id: str | None = None  # the id the provider answers with for the name asked, when it states one
+
+
 class RemoteModelAdapter(Protocol):
     """A remote model behind the LLM core. Composition builds its HTTPS client under the ``remote`` policy.
 
     ``producer`` gives the run's ``ProducerIdentity``, ``snapshot`` its ``ProviderCapabilitySnapshot`` and
     ``model`` the ``providers.llm.ModelPort`` that talks to ``client``, a ``network.remote_http.RemoteHttpClient``.
+
+    An adapter may also offer, and composition uses only when present: ``llm_settings(settings)``, the run's
+    ``LlmSettings`` from its ``translator_settings`` entry; ``verify(client, credential, model)``, a check made
+    once after consent that raises ``ProviderSetupError`` with a code and returns ``RemoteModelLimits``; and
+    ``token_counter(client, credential, model)``, a ``providers.llm.TokenCounter`` for a dry run's exact count.
     """
 
     ADAPTER_ID: str

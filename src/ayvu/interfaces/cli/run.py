@@ -182,7 +182,7 @@ def _run_translation(
             retry_backoff=retry_backoff, retry_backoff_max=retry_backoff_max,
             output_path=output_path, overwrite=overwrite, processing_dir=settings._processing_dir(config),
             profile_name=identity_profile_name, preflight=run_translation_preflight,
-            translator_models=config.translator_models, project_backed=project_id is not None,
+            translator_models=config.translator_models, translator_settings=config.translator_settings, project_backed=project_id is not None,
             network_policy=_selected_network_policy(network_policy), modality=run_support.translation_modality(dry_run, config.translator_models, translator_name),
             save_checkpoint=lambda **values: run_support._checkpoint_action(checkpoint.start, **values),
             on_route=lambda route: plan._print_translation_route(route, mode=mode), on_ready=progress.start,
@@ -217,14 +217,14 @@ def _run_translation(
         prepare=prepare,
         project_id=project_id,
         source_sha256=source_sha256,
-        processing_dir=settings._processing_dir(config) if project_id is not None else None,
+        processing_dir=settings._processing_dir(config),
         continuation=continuation,
         operation_id=operation_id,
         batch_plan=batch_plan,
         cancellation=cancellation,
         on_project_result=record_job,
         translator_name=translator_name,
-        translator_models=config.translator_models, prices=config.prices,
+        translator_models=config.translator_models, prices=config.prices, translator_settings=config.translator_settings, network_policy=_selected_network_policy(network_policy),
     )
     try:
         try:

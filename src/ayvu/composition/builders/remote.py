@@ -7,15 +7,16 @@
 4. Check the project's consent, asking the owner once through the interface's callback.
 5. Check the book and the cache; only then build the LLM binding whose models make requests.
 
-A refusal at any step sends nothing. No remote adapter ships yet: Anthropic (AI-07) and OpenAI (AI-08)
-register in ``REMOTE_ADAPTERS``; without an entry, a name is not a remote provider.
+A refusal at any step sends nothing. Anthropic (AI-07) is registered in ``REMOTE_ADAPTERS`` and OpenAI (AI-08)
+will be; without an entry, a name is not a remote provider. After the book and the cache are checked, an adapter
+that offers ``verify`` checks its model once (no text is sent), and the limits it returns bound the run's settings.
 """
 from __future__ import annotations
 
 import math
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Callable
 
@@ -23,6 +24,7 @@ from ...knowledge.glossary import Glossary
 from ...network import NetworkDecision, NetworkPolicyError, network_next_step, resolve_network_policy
 from ...network.remote_http import RemoteHttpClient
 from ...providers import ProviderSetupError, RemoteModelAdapter, check_remote_adapter, credential_from_environment
+from ...providers.anthropic.adapter import AnthropicAdapter
 from ...providers.libretranslate.client import TranslationRoute, TranslatorError
 from ...providers.llm import LlmSettings
 from ...translation import PreflightError, PreflightPolicyError
@@ -30,8 +32,8 @@ from .llm import LlmBinding
 from .ollama import transport_controls
 from .remote_consent import RemoteEgressNotice, current_gate
 
-# Remote model adapters by translator name. Empty until a provider issue adds one.
-REMOTE_ADAPTERS: dict[str, RemoteModelAdapter] = {}
+# Remote model adapters by translator name.
+REMOTE_ADAPTERS: dict[str, RemoteModelAdapter] = {AnthropicAdapter.ADAPTER_ID: AnthropicAdapter()}
 
 
 def remote_adapter(translator_name: str) -> RemoteModelAdapter | None:
@@ -116,10 +118,46 @@ def _next_step(code: str) -> str:
     return f"A remote provider needs --network-policy remote and HTTPS to the hosts it declares. {step}".strip()
 
 
+_CHECK_FAILURES = {
+    "model_not_found": ("{name} does not know that model. Nothing was translated.",
+                        "Check translator_models.{name}, or pass --model with a model id the provider lists."),
+    "credential_rejected": ("The {name} credential was rejected. Nothing was translated.",
+                            "Check {env}. Ayvu never saves it."),
+}
+
+
+def run_settings(adapter: RemoteModelAdapter, translator_settings, check) -> LlmSettings:
+    """The adapter's settings for this run, bounded by what its model check says. ``check`` runs ``verify``."""
+    build = getattr(adapter, "llm_settings", None)
+    settings = LlmSettings() if build is None else build((translator_settings or {}).get(adapter.ADAPTER_ID))
+    verify = getattr(adapter, "verify", None)
+    if verify is None:
+        return settings
+    try:
+        limits = check(verify)
+    except ProviderSetupError as error:
+        code = str(error)
+        summary, step = _CHECK_FAILURES.get(code, ("The {name} model could not be checked. Nothing was translated.",
+                                                   "Check the network and --network-policy, then try again."))
+        fields = {"name": adapter.ADAPTER_ID, "env": adapter.CREDENTIAL_ENV}
+        raise PreflightError(summary.format(**fields), step.format(**fields), detail=code) from None
+    return bounded_settings(settings, limits)
+
+
+def bounded_settings(settings: LlmSettings, limits) -> LlmSettings:
+    """A model's stated limits only ever lower the settings; an unstated limit changes nothing."""
+    decoding, batch = settings.decoding, settings.batch
+    if limits.max_output_tokens is not None:
+        decoding = replace(decoding, max_output_tokens=min(decoding.max_output_tokens, limits.max_output_tokens))
+    if limits.max_input_tokens is not None:
+        batch = replace(batch, token_budget=min(batch.token_budget, limits.max_input_tokens))
+    return replace(settings, decoding=decoding, batch=batch)
+
+
 def remote_preflight(*, book_checks, translator_name, epub_path, cache_path, glossary_path, url, timeout,
                      language_pair, network_policy, cache_check, retries=0, requests_per_second=None,
                      retry_backoff=0.5, retry_backoff_max=8.0, dry_run=False, cache_only=False, model=None,
-                     workers=1, environ: Mapping[str, str] | None = None,
+                     workers=1, translator_settings=None, environ: Mapping[str, str] | None = None,
                      clock: Callable[[], datetime] = lambda: datetime.now(UTC), **_ignored) -> RemotePreflight:
     """Every refusal happens before the book is read and before any request is sent."""
     adapter = remote_adapter(translator_name)
@@ -148,13 +186,26 @@ def remote_preflight(*, book_checks, translator_name, epub_path, cache_path, glo
     glossary = book_checks(epub_path=epub_path, cache_path=cache_path, glossary_path=glossary_path,
                            language_pair=language_pair, cache_check=cache_check)
 
+    def new_client():
+        return RemoteHttpClient(decision, timeout=timeout, rate_limiter=limiter, retry_delays=delays)
+
+    checked = []
+
+    def check(verify):
+        checked.append(verify(new_client(), credential, name))
+        return checked[0]
+
+    settings = run_settings(adapter, translator_settings, check)
+    canonical = getattr(checked[0], "canonical_id", None) if checked else None
+
     def model_factory():
-        client = RemoteHttpClient(decision, timeout=timeout, rate_limiter=limiter, retry_delays=delays)
-        return adapter.model(client, credential, name)
+        # The label of the run stays the name the owner configured; a canonical id is only also accepted back.
+        extra = {"canonical_id": canonical} if canonical not in (None, name) else {}
+        return adapter.model(new_client(), credential, name, **extra)
 
     def snapshot(now: datetime):
         return adapter.snapshot(name, now, timeout_seconds=timeout)
 
-    binding = LlmBinding(model_factory, adapter.producer(name), snapshot, clock=clock, settings=LlmSettings())
+    binding = LlmBinding(model_factory, adapter.producer(name), snapshot, clock=clock, settings=settings)
     return RemotePreflight(glossary, binding, TranslationRoute(language_pair.source, language_pair.target), decision,
                            adapter.RETENTION_CLAIM)

@@ -19,7 +19,7 @@ def test_flags_override_a_profile_without_borrowing_another_providers_model(flag
     assert config.translator_models == {'libretranslate': 'config-label', 'ollama': 'config:1b'}
 
 
-@pytest.mark.parametrize('translator', ['unknown', 'openai', 'anthropic'])
+@pytest.mark.parametrize('translator', ['unknown', 'openai'])
 def test_disabled_providers_keep_the_specific_early_refusal(translator):
     with pytest.raises(PreflightError) as raised:
         select_translator(AyvuConfig(), translator=translator, model='label')

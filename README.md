@@ -66,6 +66,10 @@ See [Model label, rich runtime and v2 cache](docs/guide/rich-runtime.md).
 If you translated with an earlier version, the old cache is kept but not reused: see
 [Upgrading from the v1 runtime](docs/guide/upgrading-from-v1.md).
 
+To translate with a Claude model through Anthropic's API (your text leaves this computer, with your consent),
+set `ANTHROPIC_API_KEY`, name a model under `translator_models.anthropic` and add `--translator anthropic
+--network-policy remote`; see [Translating with Claude](docs/guide/claude.md).
+
 To translate with a model installed in Ollama instead, name it under `translator_models.ollama` and add
 `--translator ollama`. Use `--model qwen2.5:7b` to override its configured model for one run.
 Profiles may set `translator` and `model`; explicit flags override the profile, then `translator_models`.

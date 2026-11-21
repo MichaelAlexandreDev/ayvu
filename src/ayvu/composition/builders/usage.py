@@ -9,11 +9,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from ...providers import ProviderSetupError, ResolvedPrice, UsageEstimate, cost_micro_usd, price_overrides, resolve_price
+from ...providers import ProviderSetupError, RemoteModelLimits, ResolvedPrice, UsageEstimate, cost_micro_usd, price_overrides, resolve_price
 from ...providers.llm import LlmSettings, LlmUsageEstimator, TokenCounter
 from ...translation import PreflightError, RunMeter, count_words
 from .llm import glossary_hints
 from .ollama import OLLAMA, OllamaSettings
+from .remote import remote_adapter, run_settings
+from .remote_count import token_counter
 from .rich_provider import LibreTranslateBinding, names_model
 
 
@@ -50,8 +52,12 @@ def metered_binding(binding, label: str | None, meter: RunMeter):
     return binding.with_usage(meter)
 
 
-def llm_settings(translator_name: str) -> LlmSettings:
-    """The settings a model translator's run uses, so its estimate renders the same requests."""
+def llm_settings(translator_name: str, translator_settings: dict | None = None) -> LlmSettings:
+    """The settings a model translator's run uses, so its estimate renders the same requests. A remote model's
+    limits are not asked here: a dry run never sends the model check."""
+    adapter = remote_adapter(translator_name)
+    if adapter is not None:
+        return run_settings(adapter, translator_settings, lambda verify: RemoteModelLimits())
     return OllamaSettings().llm if translator_name == OLLAMA else LlmSettings()
 
 
@@ -59,9 +65,9 @@ class DryRunEstimate:
     """Collects the requests a dry run would send and prices them."""
 
     def __init__(self, translator_name: str, model: str | None, price: ResolvedPrice | None, glossary: object,
-                 source: str, target: str, counter: TokenCounter | None = None) -> None:
+                 source: str, target: str, counter: TokenCounter | None = None, translator_settings: dict | None = None) -> None:
         self._price = price
-        self._estimator = LlmUsageEstimator(llm_settings(translator_name), source, target, glossary_hints(glossary),
+        self._estimator = LlmUsageEstimator(llm_settings(translator_name, translator_settings), source, target, glossary_hints(glossary),
                                             counter=counter)
         self.words = 0
 
@@ -90,4 +96,5 @@ def dry_run_estimate(book, glossary) -> DryRunEstimate | None:
         return None
     model = book.translator_models.get(name)
     return DryRunEstimate(name, model, run_price(name, model, getattr(book, "prices", None)), glossary,
-                          book.options.source, book.options.target)
+                          book.options.source, book.options.target, token_counter(book, name, model),
+                          getattr(book, "translator_settings", None))
