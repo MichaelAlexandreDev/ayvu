@@ -48,7 +48,10 @@ Haiku charges 0.50 / 2.50 for prompts above 100,000 tokens; the pieces Ayvu send
 change: put your own under `prices.anthropic.<model>` in `config.json` (see
 [usage, cost and the cost cap](usage-and-cost.md)). A model that is not in the table has no price, and
 `--max-cost` refuses it. Anthropic answers with the model that served the request; if it is not the model
-you named, Ayvu rejects the result, because the producer changed. Use the full model id, not an alias.
+you named, or than the canonical id the model check read for it (an alias is answered with its canonical id),
+Ayvu rejects the result, because the producer changed. The name you configured stays the label of the run and
+of its cache identity, so an alias that later points to a new model keeps reusing the old cache entries: prefer
+a dated model id when that matters.
 
 At the start of a real run, after you consented, Ayvu asks Anthropic about the model (`GET /v1/models/<id>`,
 which sends only the key and the id). An unknown model or a rejected key stops the run before any text is

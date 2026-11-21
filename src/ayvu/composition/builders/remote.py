@@ -189,10 +189,19 @@ def remote_preflight(*, book_checks, translator_name, epub_path, cache_path, glo
     def new_client():
         return RemoteHttpClient(decision, timeout=timeout, rate_limiter=limiter, retry_delays=delays)
 
-    settings = run_settings(adapter, translator_settings, lambda verify: verify(new_client(), credential, name))
+    checked = []
+
+    def check(verify):
+        checked.append(verify(new_client(), credential, name))
+        return checked[0]
+
+    settings = run_settings(adapter, translator_settings, check)
+    canonical = getattr(checked[0], "canonical_id", None) if checked else None
 
     def model_factory():
-        return adapter.model(new_client(), credential, name)
+        # The label of the run stays the name the owner configured; a canonical id is only also accepted back.
+        extra = {"canonical_id": canonical} if canonical not in (None, name) else {}
+        return adapter.model(new_client(), credential, name, **extra)
 
     def snapshot(now: datetime):
         return adapter.snapshot(name, now, timeout_seconds=timeout)

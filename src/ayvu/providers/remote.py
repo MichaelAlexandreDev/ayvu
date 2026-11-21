@@ -61,6 +61,7 @@ class RemoteModelLimits:
 
     max_input_tokens: int | None = None
     max_output_tokens: int | None = None
+    canonical_id: str | None = None  # the id the provider answers with for the name asked, when it states one
 
 
 class RemoteModelAdapter(Protocol):

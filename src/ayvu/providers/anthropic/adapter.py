@@ -74,8 +74,10 @@ class AnthropicAdapter:
                                 timeout_seconds * 1000),)
         return llm_snapshot(DESCRIPTOR, TRANSPORT_FACTS, limits, observed_at, configuration_ref=f"anthropic_model:{hashlib.sha256(model.encode()).hexdigest()}")
 
-    def model(self, client: object, credential: RemoteCredential, model: str) -> AnthropicModel:
-        return AnthropicModel(client, credential, model)
+    def model(self, client: object, credential: RemoteCredential, model: str,
+              canonical_id: str | None = None) -> AnthropicModel:
+        """The requested name stays the identity; ``canonical_id`` (from ``verify``) is also accepted in answers."""
+        return AnthropicModel(client, credential, model, canonical_id)
 
     def llm_settings(self, settings: Mapping[str, str] | None = None) -> LlmSettings:
         """No sampling value is sent, so none is identity; the effort and the API version are."""

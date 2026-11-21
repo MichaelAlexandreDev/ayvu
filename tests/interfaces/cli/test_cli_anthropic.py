@@ -211,3 +211,34 @@ def test_max_cost_uses_the_anthropic_table_prices(tmp_path, anthropic_wire):
     allowed = run(tmp_path, "--max-cost", "5")
     assert allowed.exit_code == 0, text(allowed)
     assert "cap" in flat(allowed).lower()
+
+
+def test_an_alias_answered_with_its_canonical_id_translates_and_the_alias_stays_the_label(tmp_path, anthropic_wire):
+    alias = "claude-sonnet-latest"
+    anthropic_wire.canonical = {alias: MODEL}
+    config(tmp_path, label=None, translator_models={"anthropic": alias})
+    source = tmp_path / "book.epub"
+    _book(source)
+    result = runner.invoke(cli.app, ["--mode", "developer", "--consent-remote", "translate", str(source),
+                                     "--translator", "anthropic", "--network-policy", "remote", "--source", "en",
+                                     "--target", "pt", "--retries", "0", "--cache", str(tmp_path / "cache.sqlite"),
+                                     "--output", str(tmp_path / "out.epub")])
+    assert result.exit_code == 0, text(result)
+    assert {item["body"]["model"] for item in anthropic_wire.messages} == {alias}
+    job = next(job for job in _jobs(tmp_path) if job.request.command_type == "translate_project")
+    assert {(r.producer.provider, r.producer.model) for r in records(tmp_path, job)} == {("anthropic", f"declared:{alias}")}
+    assert {row.input_tokens for row in usage_rows(tmp_path)} == {105}
+
+
+def test_a_third_id_is_rejected_even_when_an_alias_has_a_canonical_id(tmp_path, anthropic_wire):
+    alias = "claude-sonnet-latest"
+    anthropic_wire.canonical = {alias: MODEL}
+    anthropic_wire.script = [lambda body: (200, message(body, model="claude-haiku-5-5"), {})] * 60
+    config(tmp_path, label=None, translator_models={"anthropic": alias})
+    source = tmp_path / "book.epub"
+    _book(source)
+    result = runner.invoke(cli.app, ["--mode", "developer", "--consent-remote", "translate", str(source),
+                                     "--translator", "anthropic", "--network-policy", "remote", "--source", "en",
+                                     "--target", "pt", "--retries", "0", "--cache", str(tmp_path / "cache.sqlite"),
+                                     "--output", str(tmp_path / "out.epub")])
+    assert result.exit_code != 0 and not (tmp_path / "out.epub").exists()

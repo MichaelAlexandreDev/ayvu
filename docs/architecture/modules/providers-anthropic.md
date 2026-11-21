@@ -33,7 +33,9 @@ client's configured connection and 5xx delays.
 - `stop_reason` is read before any content: `refusal` is the core's refusal (no retry, no text kept);
   `max_tokens` is `LENGTH`; `end_turn` carries the text blocks; anything else is `malformed_response`.
   `stop_details.category` is not recorded, because failure diagnostics hold only numbers and booleans.
-- The answer's `model` must equal the requested one, or the result is rejected as `plan_invalidated`.
+- The answer's `model` must equal the requested name or the canonical `id` that `verify` read from
+  `GET /v1/models/{id}` (carried in `RemoteModelLimits.canonical_id`), or the result is rejected as
+  `plan_invalidated`. The producer identity keeps the requested name.
 - Usage: `input_tokens + cache_creation_input_tokens` is input, `cache_read_input_tokens` is cached input.
 - HTTP: 429 with `retry-after` is the core's wait; 500 and 529 are transient; 400, 402, 404 and 413 are
   `provider_rejected`; 401 and 403 are `provider_unauthorized`; a 429 whose `error.details.error_code` is

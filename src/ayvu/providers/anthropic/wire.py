@@ -7,6 +7,7 @@ codes, and a refusal is decided from ``stop_reason`` before any content is read.
 from __future__ import annotations
 
 import json
+import re
 from urllib.parse import quote
 
 from ...kernel import JobFailure, JobFailureFamily, JobOperationError
@@ -90,11 +91,12 @@ def _text(content: object) -> str:
     return "".join(blocks)
 
 
-def parse_message(content: bytes, requested_model: str) -> ModelResponse:
+def parse_message(content: bytes, requested_model: str, canonical_id: str | None = None) -> ModelResponse:
     data = _json(content)
     if not isinstance(data, dict):
         raise JobOperationError(MALFORMED)
-    if data.get("model") != requested_model:
+    # The name asked, or the canonical id the model check read for it (an alias is answered with its canonical id).
+    if data.get("model") not in {requested_model, canonical_id} - {None}:
         raise JobOperationError(MODEL_CHANGED)
     used = _usage(data.get("usage"))
     stop = data.get("stop_reason")
@@ -115,9 +117,13 @@ def parse_count(content: bytes) -> int:
     return value
 
 
-def parse_limits(content: bytes) -> tuple[int | None, int | None]:
-    """``(max_input_tokens, max_tokens)`` of a model, each ``None`` when the API did not state a positive integer."""
+def parse_limits(content: bytes) -> tuple[int | None, int | None, str | None]:
+    """``(max_input_tokens, max_tokens, canonical id)`` of a model; each is ``None`` when the API did not state a
+    positive integer, or a plain id of at most 128 characters."""
     data = _json(content)
     if not isinstance(data, dict):
         raise JobOperationError(MALFORMED)
-    return tuple(value if (value := _count(data.get(key))) else None for key in ("max_input_tokens", "max_tokens"))
+    canonical = data.get("id")
+    canonical = canonical if isinstance(canonical, str) and re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", canonical) else None
+    return (*(value if (value := _count(data.get(key))) else None for key in ("max_input_tokens", "max_tokens")),
+            canonical)

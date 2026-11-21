@@ -69,8 +69,9 @@ def _checked(response: RemoteResponse) -> bytes:
 class AnthropicModel:
     """One model behind one client. ``close`` releases the client's HTTP session."""
 
-    def __init__(self, client: RemoteHttpClient, credential: RemoteCredential, model_name: str) -> None:
-        self._api, self._name = AnthropicClient(client, credential), model_name
+    def __init__(self, client: RemoteHttpClient, credential: RemoteCredential, model_name: str,
+                 canonical_id: str | None = None) -> None:
+        self._api, self._name, self._canonical = AnthropicClient(client, credential), model_name, canonical_id
 
     def __repr__(self) -> str:
         return "AnthropicModel()"
@@ -78,7 +79,7 @@ class AnthropicModel:
     def complete(self, request: ModelRequest) -> ModelResponse:
         effort = dict((key, value) for key, _kind, value in request.decoding.extras).get(EFFORT_KEY, DEFAULT_EFFORT)
         return parse_message(_checked(self._api.post(MESSAGES_PATH, message_body(self._name, request, effort))),
-                             self._name)
+                             self._name, self._canonical)
 
     def close(self) -> None:
         self._api.close()

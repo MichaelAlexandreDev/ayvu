@@ -91,7 +91,7 @@ def test_a_refused_redirect_is_a_permanent_code():
 def test_the_model_check_sends_only_the_key_and_the_id_and_reads_the_limits():
     stub = Stub(ok({"id": MODEL, "max_input_tokens": 500, "max_tokens": 64}))
     limits = verify_model(stub, CREDENTIAL, MODEL)
-    assert (limits.max_input_tokens, limits.max_output_tokens) == (500, 64) and stub.closed
+    assert (limits.max_input_tokens, limits.max_output_tokens, limits.canonical_id) == (500, 64, MODEL) and stub.closed
     [(method, path, body, headers, secret)] = stub.calls
     assert (method, path, body, secret) == ("GET", f"/v1/models/{MODEL}", None, {"x-api-key": KEY})
 

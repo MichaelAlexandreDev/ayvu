@@ -41,6 +41,7 @@ class AnthropicWire:
         self.model_status = 200
         self.model_limits = {"max_input_tokens": 1_000_000, "max_tokens": 64_000}
         self.count_status = 200
+        self.canonical = {}  # alias -> the canonical id the API resolves it to
 
     def paths(self, path):
         return [item for item in self.requests if item["path"] == path]
@@ -66,14 +67,15 @@ class AnthropicWire:
         if path.startswith("/v1/models/"):
             if self.model_status != 200:
                 return self.model_status, {"type": "error", "error": {"type": "x", "message": "m"}}, {}
-            return 200, {"id": path.rsplit("/", 1)[-1], **self.model_limits}, {}
+            asked = path.rsplit("/", 1)[-1]
+            return 200, {"id": self.canonical.get(asked, asked), **self.model_limits}, {}
         if path == "/v1/messages/count_tokens":
             return self.count_status, {"input_tokens": 321}, {}
         if self.script:
             step = self.script.pop(0)
             step = step(body) if callable(step) else step
             return step
-        return 200, message(body), {}
+        return 200, message(body, model=self.canonical.get(body["model"])), {}
 
 
 @pytest.fixture

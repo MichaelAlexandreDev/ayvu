@@ -93,6 +93,18 @@ def test_an_answer_from_another_model_is_rejected_as_a_changed_producer():
     assert caught.value.failure.code == "plan_invalidated"
 
 
+def test_the_canonical_id_of_an_alias_is_accepted_and_any_third_id_is_not():
+    alias, canonical = "claude-sonnet-latest", "claude-sonnet-5-5"
+    assert parse_message(answer(model=canonical), alias, canonical).finish is FinishReason.STOP
+    assert parse_message(answer(model=alias), alias, canonical).finish is FinishReason.STOP
+    for served in ("claude-haiku-5-5", "claude-sonnet-5-5-other"):
+        with pytest.raises(JobOperationError) as caught:
+            parse_message(answer(model=served), alias, canonical)
+        assert caught.value.failure.code == "plan_invalidated"
+    with pytest.raises(JobOperationError):  # without the model check there is no canonical id: only the name
+        parse_message(answer(model=canonical), alias)
+
+
 @pytest.mark.parametrize("raw", [b"not json", b"[]", b"{}"])
 def test_malformed_answers_are_codes(raw):
     with pytest.raises(JobOperationError):
@@ -103,7 +115,9 @@ def test_counts_and_limits():
     assert parse_count(b'{"input_tokens": 12}') == 12
     with pytest.raises(JobOperationError):
         parse_count(b'{"input_tokens": "12"}')
-    assert parse_limits(b'{"max_input_tokens": 9, "max_tokens": 0}') == (9, None)
+    assert parse_limits(b'{"max_input_tokens": 9, "max_tokens": 0}') == (9, None, None)
+    assert parse_limits(b'{"id": "claude-sonnet-5-5-20261101", "max_tokens": 5}') == (None, 5, "claude-sonnet-5-5-20261101")
+    assert parse_limits(b'{"id": "bad id\\n"}')[2] is None
 
 
 def failure(status, body=b"{}", retry_after=None):
