@@ -217,19 +217,6 @@ def preferences_to_mapping(value: GlobalPreferences) -> dict[str, object]:
 CONFIG_VERSION = 1
 DEFAULT_TARGET_LANGUAGE = "pt"
 DEFAULT_BOOKS_DIR = "~/Documentos/Livros"
-DEFAULT_CONFIG_DIR = "ayvu"
-DEFAULT_CONFIG_FILE = "config.json"
-DEFAULT_GLOSSARIES_DIR = "glossaries"
-PROFILE_STYLE_NEUTRAL = "neutral"
-PROFILE_STYLE_TECHNICAL = "technical"
-PROFILE_STYLE_LITERARY = "literary"
-PROFILE_STYLE_ACADEMIC = "academic"
-PROFILE_STYLES = {
-    PROFILE_STYLE_NEUTRAL,
-    PROFILE_STYLE_TECHNICAL,
-    PROFILE_STYLE_LITERARY,
-    PROFILE_STYLE_ACADEMIC,
-}
 
 
 class ConfigError(ValueError):

@@ -60,6 +60,7 @@ OWNERS = {
     "ayvu.review": Owner("application", "Review"), "ayvu.translation.context": Owner("application", "Translation context"), "ayvu.providers.libretranslate": Owner("provider", "Providers"),
     **{name: Owner("domain", "Providers") for name in ("ayvu.providers", "ayvu.providers.errors")},
     "ayvu.preferences.model": Owner("domain", "Preferences"),
+    "ayvu.preferences.defaults": Owner("domain", "Preferences"),
     "ayvu.interfaces.desktop.bootstrap": Owner("interface", "Desktop"),
     "ayvu.interfaces.desktop": Owner("interface", "Desktop"),
     "ayvu.composition.desktop": Owner("composition", "Desktop"),

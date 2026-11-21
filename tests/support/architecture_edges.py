@@ -81,6 +81,7 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.translation.stages.memory_retrieval", "ayvu.content.protection"),
     ("ayvu.translation.pipeline", "ayvu.translation.stages.memory_retrieval"),
     ('ayvu.preferences.model', 'ayvu.provenance.model'),
+    ('ayvu.preferences.config_facade', 'ayvu.preferences.defaults'),
 
     ("ayvu.providers.network", "ayvu.network.policy"),
     ("ayvu.providers.discovery", "ayvu.network.policy"),
