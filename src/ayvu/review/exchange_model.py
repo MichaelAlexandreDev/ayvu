@@ -11,6 +11,10 @@ from ..formats import UnitTranslation
 
 
 REVIEW_PACKAGE_SCHEMA_VERSION = 2
+# Version 3 adds the columns of `ai-review` (#384). Its package id is the id of the v2 package it came from:
+# the id names the project, source, machine artifact and units, never the file's column layout.
+REVIEW_PACKAGE_SCHEMA_V3 = 3
+REVIEW_PACKAGE_SCHEMA_VERSIONS = (REVIEW_PACKAGE_SCHEMA_VERSION, REVIEW_PACKAGE_SCHEMA_V3)
 REVIEW_CODEC_VERSION = 1
 REVIEW_CSV_PREAMBLE = "AYVU-REVIEW-PACKAGE"
 REVIEW_CSV_COLUMNS = (
@@ -30,11 +34,17 @@ REVIEW_CSV_COLUMNS = (
     "review_status",
     "reviewer_note",
 )
+REVIEW_AI_COLUMNS = ("ai_finding", "ai_severity", "ai_suggestion", "ai_reason", "ai_suggestion_fingerprint")
+REVIEW_CSV_COLUMNS_V3 = REVIEW_CSV_COLUMNS + REVIEW_AI_COLUMNS
+AI_FINDINGS = frozenset(("none", "mistranslation", "omission", "addition", "terminology", "fluency", "style"))
+AI_SEVERITIES = frozenset(("minor", "major", "critical"))
+MAX_AI_REASON_CHARS = 1024
 
 # These limits apply before a path-backed input is decoded or parsed.
 MAX_REVIEW_RAW_BYTES = 64 * 1024 * 1024
 MAX_REVIEW_ROWS = 100_000
 MAX_REVIEW_COLUMNS = len(REVIEW_CSV_COLUMNS)
+MAX_REVIEW_COLUMNS_V3 = len(REVIEW_CSV_COLUMNS_V3)
 MAX_REVIEW_CELL_CHARS = 64 * 1024
 MAX_REVIEW_TOTAL_CHARS = 32 * 1024 * 1024
 MAX_REVIEW_METADATA_CHARS = 16 * 1024
@@ -57,6 +67,7 @@ _FORMAT_VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}\Z")
 _PACKAGE_ID = re.compile(r"rpk:v1:[0-9a-f]{64}\Z")
 _PLACEHOLDER = re.compile(r"__AYVU_REVIEW_PART_([0-9a-f]{32})_([0-9]{4})__")
 _PLACEHOLDER_LIKE = "__AYVU_REVIEW_PART_"
+_AI_FAILURE_REASON = re.compile(r"ayvu:[a-z][a-z0-9_]{0,63}\Z")
 
 
 class ReviewExchangeError(ValueError):
@@ -107,7 +118,7 @@ class ReviewPackageHeader:
     segmenter_version: int
 
     def __repr__(self) -> str:
-        return "ReviewPackageHeader(schema_version=2, codec_version=1)"
+        return f"ReviewPackageHeader(schema_version={self.schema_version!r}, codec_version=1)"
 
 
 @dataclass(frozen=True, repr=False)
@@ -127,9 +138,19 @@ class ReviewPackageRow:
     protected_parts: tuple[tuple[str, str], ...]
     review_status: str = "pending"
     reviewer_note: str | None = None
+    # Version 3 only, and informative: an LLM reviewer's finding and suggestion, never applied by themselves.
+    ai_finding: str = ""
+    ai_severity: str = ""
+    ai_suggestion: str = ""
+    ai_reason: str = ""
+    ai_suggestion_fingerprint: str = ""
 
     def __repr__(self) -> str:
         return "ReviewPackageRow(<sensitive fields redacted>)"
+
+    @property
+    def ai_fields(self) -> tuple[str, str, str, str, str]:
+        return (self.ai_finding, self.ai_severity, self.ai_suggestion, self.ai_reason, self.ai_suggestion_fingerprint)
 
 
 @dataclass(frozen=True, repr=False)
@@ -208,6 +229,11 @@ def _header_fields(header: ReviewPackageHeader, *, include_package_id: bool = Tr
     return result
 
 
+def _identity_fields(header: ReviewPackageHeader) -> dict[str, Any]:
+    """What the package id covers. A v3 file keeps the id of its v2 origin, so its placeholders still match."""
+    return {**_header_fields(header, include_package_id=False), "schema_version": REVIEW_PACKAGE_SCHEMA_VERSION}
+
+
 def _validate_package_shape(package: ReviewPackage, *, check_duplicates: bool) -> None:
     if type(package) is not ReviewPackage or type(package.header) is not ReviewPackageHeader or type(package.rows) is not tuple:
         raise ReviewExchangeError("invalid_package")
@@ -220,6 +246,8 @@ def _validate_package_shape(package: ReviewPackage, *, check_duplicates: bool) -
         if type(row) is not ReviewPackageRow:
             raise ReviewExchangeError("invalid_row", row_index=index)
         _validate_row(row, index)
+        if package.header.schema_version == REVIEW_PACKAGE_SCHEMA_VERSION and any(row.ai_fields):
+            raise ReviewExchangeError("ai_columns_need_v3", row_index=index)
         documents.add(row.document_ref)
         key = (row.document_ref, row.unit_id)
         if key in seen and check_duplicates:
@@ -232,7 +260,7 @@ def _validate_package_shape(package: ReviewPackage, *, check_duplicates: bool) -
 
 
 def _validate_header(header: ReviewPackageHeader) -> None:
-    if type(header.schema_version) is not int or header.schema_version != REVIEW_PACKAGE_SCHEMA_VERSION:
+    if type(header.schema_version) is not int or header.schema_version not in REVIEW_PACKAGE_SCHEMA_VERSIONS:
         raise ReviewExchangeError("unsupported_schema_version")
     if type(header.codec_version) is not int or header.codec_version != REVIEW_CODEC_VERSION:
         raise ReviewExchangeError("unsupported_codec_version")
@@ -312,3 +340,32 @@ def _validate_row(row: ReviewPackageRow, row_index: int) -> None:
     for value in (row.source_text, row.machine_translation, row.reviewed_text):
         if _PLACEHOLDER_LIKE in _PLACEHOLDER.sub("", value):
             fail("malformed_placeholder")
+    _validate_ai_fields(row, fail)
+
+
+def _validate_ai_fields(row: ReviewPackageRow, fail) -> None:
+    """Shape only: the ai_* columns are informative, so they are checked but never applied (#384)."""
+    finding, severity, suggestion, reason, fingerprint = row.ai_fields
+    if not all(isinstance(value, str) for value in row.ai_fields):
+        fail("invalid_ai_review")
+    if finding and finding not in AI_FINDINGS or severity and severity not in AI_SEVERITIES:
+        fail("invalid_ai_review")
+    # A finding other than "none" has a severity; no finding, or "none", has no severity and no suggestion.
+    if bool(severity) != (finding not in ("", "none")) or (finding in ("", "none") and suggestion):
+        fail("invalid_ai_review")
+    # Without a finding, the reason is empty or one of Ayvu's own codes, saying why the unit has none.
+    if not finding and reason and not _AI_FAILURE_REASON.fullmatch(reason):
+        fail("invalid_ai_review")
+    if len(reason) > MAX_AI_REASON_CHARS or len(suggestion) > MAX_REVIEW_CELL_CHARS:
+        fail("cell_too_large")
+    if bool(suggestion) != bool(fingerprint) or suggestion and _hash_text(suggestion) != fingerprint:
+        fail("invalid_ai_review")
+    if suggestion:
+        pieces = [match.group(0) for match in _PLACEHOLDER.finditer(suggestion)]
+        if _PLACEHOLDER_LIKE in _PLACEHOLDER.sub("", suggestion) or pieces != [marker for marker, _kind in row.protected_parts]:
+            fail("malformed_placeholder")
+    for value in (suggestion, reason):
+        try:
+            value.encode("utf-8")
+        except UnicodeError:
+            fail("invalid_text")

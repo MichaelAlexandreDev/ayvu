@@ -28,7 +28,7 @@ from .exchange_model import (
     _FORMAT_VERSION,
     _SLUG,
     _hash_text,
-    _header_fields,
+    _identity_fields,
     _locator_fingerprint,
     _validate_package_shape,
     canonical_json,
@@ -131,7 +131,7 @@ def _base_rows(documents: Sequence[ContentDocument], machine_translations: Mappi
 
 
 def _package_id(header: ReviewPackageHeader, immutable_rows: Sequence[tuple[str, ...]]) -> str:
-    payload = canonical_json({"header": _header_fields(header, include_package_id=False),
+    payload = canonical_json({"header": _identity_fields(header),
                               "units": [list(item) for item in immutable_rows]})
     digest = hashlib.sha256(payload.encode("ascii")).hexdigest()
     return f"rpk:v1:{digest}"

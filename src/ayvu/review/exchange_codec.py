@@ -9,6 +9,7 @@ from typing import Any
 from .exchange_model import (
     MAX_REVIEW_CELL_CHARS,
     MAX_REVIEW_COLUMNS,
+    MAX_REVIEW_COLUMNS_V3,
     MAX_REVIEW_METADATA_CHARS,
     MAX_REVIEW_METADATA_DEPTH,
     MAX_REVIEW_METADATA_ITEMS,
@@ -17,8 +18,10 @@ from .exchange_model import (
     MAX_REVIEW_ROWS,
     MAX_REVIEW_TOTAL_CHARS,
     REVIEW_CSV_COLUMNS,
+    REVIEW_CSV_COLUMNS_V3,
     REVIEW_CSV_PREAMBLE,
-    REVIEW_PACKAGE_SCHEMA_VERSION,
+    REVIEW_PACKAGE_SCHEMA_V3,
+    REVIEW_PACKAGE_SCHEMA_VERSIONS,
     ReviewExchangeError,
     ReviewPackage,
     ReviewPackageHeader,
@@ -73,7 +76,16 @@ def _protected_json(parts: tuple[tuple[str, str], ...]) -> str:
     return canonical_json([{"kind": kind, "placeholder": marker} for marker, kind in parts])
 
 
-def _row_cells(row: ReviewPackageRow) -> list[str]:
+def _columns(schema_version: int) -> tuple[str, ...]:
+    return REVIEW_CSV_COLUMNS_V3 if schema_version == REVIEW_PACKAGE_SCHEMA_V3 else REVIEW_CSV_COLUMNS
+
+
+def _column_count(schema_version: int) -> int:
+    return MAX_REVIEW_COLUMNS_V3 if schema_version == REVIEW_PACKAGE_SCHEMA_V3 else MAX_REVIEW_COLUMNS
+
+
+def _row_cells(row: ReviewPackageRow, schema_version: int) -> list[str]:
+    ai_cells = list(row.ai_fields) if schema_version == REVIEW_PACKAGE_SCHEMA_V3 else []
     return [
         row.document_ref,
         row.document_revision_id,
@@ -90,6 +102,7 @@ def _row_cells(row: ReviewPackageRow) -> list[str]:
         _protected_json(row.protected_parts),
         row.review_status,
         _nullable_note(row.reviewer_note),
+        *ai_cells,
     ]
 
 
@@ -107,11 +120,12 @@ def encode_review_package(package: ReviewPackage) -> bytes:
     metadata = canonical_json(_metadata_object(package.header))
     if len(metadata) > MAX_REVIEW_METADATA_CHARS:
         raise ReviewExchangeError("metadata_too_large")
-    writer.writerow((REVIEW_CSV_PREAMBLE, str(REVIEW_PACKAGE_SCHEMA_VERSION), metadata))
-    writer.writerow(REVIEW_CSV_COLUMNS)
+    version = package.header.schema_version
+    writer.writerow((REVIEW_CSV_PREAMBLE, str(version), metadata))
+    writer.writerow(_columns(version))
     total = 0
     for index, row in enumerate(ordered):
-        cells = _row_cells(row)
+        cells = _row_cells(row, version)
         safe_cells = [neutralize_formula_cell(value) for value in cells]
         for value in cells:
             if len(value) > MAX_REVIEW_CELL_CHARS:
@@ -258,8 +272,8 @@ def _parse_protected(value: str, row_index: int) -> tuple[tuple[str, str], ...]:
     return tuple(result)
 
 
-def _parse_row(cells: list[str], row_index: int) -> ReviewPackageRow:
-    if len(cells) != MAX_REVIEW_COLUMNS:
+def _parse_row(cells: list[str], row_index: int, schema_version: int) -> ReviewPackageRow:
+    if len(cells) != _column_count(schema_version):
         raise ReviewExchangeError("invalid_column_count", row_index=row_index)
     decoded = [restore_formula_cell(cell) for cell in cells]
     if any(len(value) > MAX_REVIEW_CELL_CHARS for value in decoded):
@@ -271,6 +285,8 @@ def _parse_row(cells: list[str], row_index: int) -> ReviewPackageRow:
         source_digest=decoded[6], source_text_fingerprint=decoded[7], source_text=decoded[8],
         machine_translation=decoded[9], machine_fingerprint=decoded[10], reviewed_text=decoded[11],
         protected_parts=_parse_protected(decoded[12], row_index), review_status=decoded[13], reviewer_note=note,
+        **dict(zip(("ai_finding", "ai_severity", "ai_suggestion", "ai_reason", "ai_suggestion_fingerprint"),
+                   decoded[len(REVIEW_CSV_COLUMNS):])),
     )
     _validate_row(row, row_index)
     return row
@@ -295,14 +311,15 @@ def decode_review_package(raw: bytes) -> ReviewPackage:
         raise ReviewExchangeError("invalid_encoding") from None
     try:
         delimiter = ";" if _SEMICOLON_PREAMBLE.match(text) else ","
-        _validate_csv_newlines(text, delimiter=delimiter)
+        _validate_csv_newlines(text, max_columns=MAX_REVIEW_COLUMNS_V3, delimiter=delimiter)
         reader = csv.reader(io.StringIO(text, newline=""), dialect="excel", delimiter=delimiter, strict=True)
         preamble = next(reader, None)
         if preamble is not None and not any(preamble[3:]):
             preamble = preamble[:3]
         if preamble is None or len(preamble) != 3 or preamble[0] != REVIEW_CSV_PREAMBLE:
             raise ReviewExchangeError("invalid_preamble")
-        if preamble[1] != str(REVIEW_PACKAGE_SCHEMA_VERSION):
+        version = next((item for item in REVIEW_PACKAGE_SCHEMA_VERSIONS if preamble[1] == str(item)), None)
+        if version is None:
             raise ReviewExchangeError("unsupported_schema_version")
         metadata_text = preamble[2]
         if len(metadata_text) > MAX_REVIEW_METADATA_CHARS:
@@ -319,8 +336,11 @@ def decode_review_package(raw: bytes) -> ReviewPackage:
         if depth > MAX_REVIEW_METADATA_DEPTH:
             raise ReviewExchangeError("metadata_too_deep")
         header = _header_from_metadata(metadata)
+        if header.schema_version != version:
+            raise ReviewExchangeError("unsupported_schema_version")
+        columns = _columns(version)
         header_row = next(reader, None)
-        if header_row != list(REVIEW_CSV_COLUMNS):
+        if header_row != list(columns):
             raise ReviewExchangeError("incompatible_columns")
         rows: list[ReviewPackageRow] = []
         total = 0
@@ -329,7 +349,7 @@ def decode_review_package(raw: bytes) -> ReviewPackage:
                 raise ReviewExchangeError("too_many_rows")
             if not any(cells):
                 continue
-            if len(cells) != MAX_REVIEW_COLUMNS:
+            if len(cells) != _column_count(version):
                 raise ReviewExchangeError("invalid_column_count", row_index=row_index)
             for cell in cells:
                 # Include headroom for the fixed reversible formula escape added by export.
@@ -338,7 +358,7 @@ def decode_review_package(raw: bytes) -> ReviewPackage:
                 total += len(restore_formula_cell(cell))
                 if total > MAX_REVIEW_TOTAL_CHARS:
                     raise ReviewExchangeError("decoded_content_too_large", row_index=row_index)
-            rows.append(_parse_row(cells, row_index))
+            rows.append(_parse_row(cells, row_index, version))
     except ReviewExchangeError:
         raise
     except (csv.Error, StopIteration, UnicodeError, ValueError, RecursionError):
