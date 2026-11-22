@@ -64,6 +64,7 @@ def test_the_package_is_written_through_a_temporary_file_in_its_own_folder_and_s
     monkeypatch.setattr(os, "replace", lambda source, target: (seen.append(("replace", os.path.dirname(source),
                                                                             str(target))), real_replace(source, target))[1])
     monkeypatch.setattr(os, "fsync", lambda descriptor: (seen.append(("fsync",)), real_fsync(descriptor))[1])
+    backup_path(package_file).write_bytes(b"kept")  # so the only file synced here is the new package
     progress = ReviewProgress(package_file)
     progress.keep(by_source(progress.package, "Second").unit_id)
     kinds = [item[0] for item in seen]
