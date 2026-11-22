@@ -31,7 +31,8 @@ else: no other host, no plain HTTP off this machine, no credentials, query or fr
 address literal the provider did not declare. Environment proxies, `.netrc` and CA overrides are always
 ignored. A redirect is followed only when it keeps the method (307 or 308) and its target passes the same
 check; the API key is sent only to the host the run started with. Anthropic (`api.anthropic.com`, see
-[Translating with Claude](claude.md)) is the first remote provider; OpenAI comes in a later issue.
+[Translating with Claude](claude.md)) and OpenAI (`api.openai.com`, see
+[Translating with OpenAI](openai.md)) are the remote providers.
 
 What leaves the computer: **the book's visible text and your glossary terms**, sent to that provider.
 File names, folders and settings are not sent. Before the first remote translation of a project, Ayvu

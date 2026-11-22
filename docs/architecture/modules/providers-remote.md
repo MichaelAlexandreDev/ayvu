@@ -5,7 +5,7 @@ The contract a remote model provider follows, from
 like [Ollama](providers-ollama.md), under the `remote` policy of the
 [HTTP policy contract](../cross-cutting/network-policy.md#remote-egress-379). Its threat assessment is the
 [remote egress entry](../decisions/product-threat-model.md#remote-egress-379); the user-facing page is the
-[network policy guide](../../guide/network-policy.md). [Anthropic](providers-anthropic.md) (AI-07) is the first remote provider and OpenAI (AI-08) will follow; a
+[network policy guide](../../guide/network-policy.md). [Anthropic](providers-anthropic.md) (AI-07) and [OpenAI](providers-openai.md) (AI-08) are the remote providers; a
 provider only declares its hosts, retention claim and credential variable.
 
 ## Modules
@@ -16,7 +16,7 @@ provider only declares its hosts, retention claim and credential variable.
 | `ayvu.network.remote_http` | Provider | `RemoteHttpClient`: `trust_env=False`, verified TLS, every hop decided again, only 307/308 to a declared host, credential headers only to the authorized host, a shared rate limiter, retries of connection failures and 5xx within the configured delays (never a timeout or a 429), typed `RemoteTransportError` |
 | `ayvu.providers.remote` | Domain | `RemoteModelAdapter` (what an adapter declares), the opaque `RemoteCredential`, `credential_from_environment` and `check_remote_adapter` |
 | `ayvu.projects.consent` | Infrastructure | Project schema version 5: `remote_egress_consents` and `SqliteRemoteConsentRepository` (current, grant, revoke) |
-| `ayvu.composition.builders.remote` | Composition | `REMOTE_ADAPTERS` (Anthropic), `egress_notice` and the preflight that keeps book text on the machine until every check passes |
+| `ayvu.composition.builders.remote` | Composition | `REMOTE_ADAPTERS` (Anthropic, OpenAI), `egress_notice` and the preflight that keeps book text on the machine until every check passes |
 | `ayvu.composition.builders.remote_consent` | Composition | The project's `ConsentGate`, its scope during model preparation, and `revoke_remote_consent` |
 | `ayvu.interfaces.cli.commands.consent` | Interface | `ayvu consent revoke <epub or project id> [--translator NAME]` |
 

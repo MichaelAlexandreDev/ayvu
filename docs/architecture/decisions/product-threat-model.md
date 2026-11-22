@@ -148,6 +148,14 @@ project's consent record; the integrity of the translation that comes back.
   mode needs `--consent-remote`; `ayvu consent revoke` removes it; a new text version asks again. Without a
   project (preview, dry run, cache-only, legacy resume) a remote provider is refused.
 - Each adapter declares `RETENTION_CLAIM`, shown in the consent question, the plan and the report.
+- OpenAI ([#382](https://github.com/MichaelAlexandreDev/ayvu/issues/382)) declares only `api.openai.com` and
+  `OPENAI_API_KEY`; no SDK, `OPENAI_BASE_URL`, organization or project variable is read. The key is revealed only to
+  build `Authorization`, never appears in an error (a response body is read only for a spend-limit code) and a
+  fixture key is searched for in every file and all output. Requests send `store: false` and an explicit prompt
+  cache with no breakpoint, so nothing is kept as application state and no book text is cached; a refusal keeps
+  no text. An answer from a model other than the one named or its dated snapshot is rejected, and an exact token
+  count, which sends text, runs only with a recorded consent. Residual: OpenAI's abuse-monitoring logs (up to 30
+  days) are a claim Ayvu repeats, not one it enforces.
 - Anthropic ([#381](https://github.com/MichaelAlexandreDev/ayvu/issues/381)) declares only `api.anthropic.com` and
   `ANTHROPIC_API_KEY`; no SDK, no base-URL variable and no login profile is read. The key is revealed only to
   build `x-api-key`, never appears in an error (a response body is read only for a spend-limit code) and a

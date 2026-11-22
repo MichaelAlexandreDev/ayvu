@@ -68,7 +68,9 @@ If you translated with an earlier version, the old cache is kept but not reused:
 
 To translate with a Claude model through Anthropic's API (your text leaves this computer, with your consent),
 set `ANTHROPIC_API_KEY`, name a model under `translator_models.anthropic` and add `--translator anthropic
---network-policy remote`; see [Translating with Claude](docs/guide/claude.md).
+--network-policy remote`; see [Translating with Claude](docs/guide/claude.md). To translate with an OpenAI model
+instead, set `OPENAI_API_KEY`, name a model under `translator_models.openai` and add `--translator openai
+--network-policy remote`; see [Translating with OpenAI](docs/guide/openai.md).
 
 To translate with a model installed in Ollama instead, name it under `translator_models.ollama` and add
 `--translator ollama`. Use `--model qwen2.5:7b` to override its configured model for one run.
