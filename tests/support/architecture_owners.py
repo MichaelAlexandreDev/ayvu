@@ -96,7 +96,8 @@ OWNERS = {
     "ayvu.composition.builders.rich_options": Owner("composition", "Translation"),
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
-        "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema")},
+        "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema",
+        ".calls")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),

@@ -11,20 +11,18 @@ from dataclasses import dataclass, replace
 from typing import Callable
 
 from ...content import protected_content_is_intact
-from ...kernel import JobFailure, JobFailureFamily, JobWarning, normalize_failure
+from ...kernel import JobFailure, JobFailureFamily, JobWarning
 from ...provenance import ProducerIdentity
 from ..ports import (
-    ContextFeature, DeliveryState, ProviderRoute, ProviderStatus, ProviderUsage, TranslationProviderRequest,
-    TranslationProviderResult,
+    ContextFeature, DeliveryState, ProviderRoute, ProviderStatus, TranslationProviderRequest, TranslationProviderResult,
 )
 from ..service import FeatureDecision, decide_features, failed_result
 from .batching import estimate_tokens, plan_batches
-from .estimate import CostMeter, input_estimate
+from .calls import Outcome, call_model, plus, shares
+from .estimate import CostMeter
 from .facts import CORE_FEATURES
-from .failures import (
-    BUDGET_REACHED, EMPTY_RESULT, OUTPUT_INVALID, OUTPUT_TRUNCATED, PLACEHOLDER_MISMATCH, REFUSAL, retry_after_ms, transport_failure,
-)
-from .model import FinishReason, GlossaryHint, LlmCoreError, ModelCallError, ModelPort, ModelResponse
+from .failures import EMPTY_RESULT, OUTPUT_INVALID, OUTPUT_TRUNCATED, PLACEHOLDER_MISMATCH, REFUSAL
+from .model import FinishReason, GlossaryHint, LlmCoreError, ModelPort
 from .output import StructuredOutputError, parse_translations
 from .prompt import PromptSegment, render_prompt, render_user
 from .settings import LlmSettings
@@ -32,7 +30,7 @@ from .settings import LlmSettings
 LLM_SAFE_POINT = "provider_before_request"
 LLM_SAFE_POINTS = (LLM_SAFE_POINT,)
 MAX_BATCH_REQUESTS = 256
-_Outcome = ModelResponse | tuple[JobFailure, DeliveryState]
+_Outcome = Outcome
 
 
 @dataclass(frozen=True, repr=False)
@@ -138,9 +136,9 @@ class LlmTranslationProvider:
         """
         outcome = self._call(units)
         results = self._results(units, outcome)
-        for unit, share in zip(units, _shares(outcome, len(units))):
+        for unit, share in zip(units, shares(outcome, len(units))):
             result = results[unit.request.request_id]
-            results[unit.request.request_id] = replace(result, usage=_plus(result.usage, share, unit.request))
+            results[unit.request.request_id] = replace(result, usage=plus(result.usage, share, len(unit.request.text)))
         return results
 
     def _results(self, units: tuple[_Unit, ...], outcome: _Outcome) -> dict[str, TranslationProviderResult]:
@@ -168,41 +166,13 @@ class LlmTranslationProvider:
         first = units[0].route
         prompt = render_prompt(self._settings.prompt, first.source, first.target,
                                tuple(unit.segment for unit in units), self._settings.decoding, self._glossary)
-        if self._meter is None:
-            return self._attempts(units, prompt)
-        reservation = self._meter.reserve(input_estimate(prompt, self._settings.batch), prompt.decoding.max_output_tokens)
-        if reservation is None:
-            return BUDGET_REACHED, DeliveryState.NOT_SENT
-        outcome: _Outcome | None = None
-        try:
-            outcome = self._attempts(units, prompt)
-            return outcome
-        finally:
-            self._meter.settle(reservation, None if outcome is None else _spent(outcome))
 
-    def _attempts(self, units: tuple[_Unit, ...], prompt) -> _Outcome:
-        """Waiting out a 429 within the configured bounds. Cancellation is seen before each try."""
-        attempts = 0
-        while True:
-            if any(unit.request.cancellation is not None
-                   and unit.request.cancellation.checkpoint(LLM_SAFE_POINT) is not None for unit in units):
-                return JobFailure(JobFailureFamily.CANCELLED, "cancelled_before_request"), DeliveryState.NOT_SENT
-            try:
-                response = self._model.complete(prompt)
-            except ModelCallError as error:
-                wait = retry_after_ms(error)
-                if (error.status_code == 429 and wait is not None and attempts < self._settings.rate_limit_retries
-                        and wait <= self._settings.max_retry_wait_ms):
-                    attempts += 1
-                    self._sleep(wait / 1000)
-                    continue
-                return transport_failure(error)
-            except Exception as error:
-                # An adapter's own exception may quote a URL or the book; only its type is kept.
-                return normalize_failure(error), DeliveryState.UNKNOWN
-            if type(response) is not ModelResponse:
-                return JobFailure(JobFailureFamily.PROVIDER_PERMANENT, "malformed_response"), DeliveryState.COMPLETED
-            return response
+        def cancelled() -> bool:
+            return any(unit.request.cancellation is not None
+                       and unit.request.cancellation.checkpoint(LLM_SAFE_POINT) is not None for unit in units)
+
+        return call_model(self._model, prompt, self._settings, meter=self._meter, sleep=self._sleep,
+                          cancelled=cancelled)
 
     def _checked(self, unit: _Unit, text: str) -> TranslationProviderResult:
         """The strict result check every provider result passes, plus language sanity."""
@@ -222,42 +192,3 @@ class LlmTranslationProvider:
         return TranslationProviderResult(
             request.request_id, ProviderStatus.SUCCEEDED, self._producer, DeliveryState.COMPLETED, text=translated,
             route=unit.route, warnings=warnings)
-
-
-_NOTHING = ProviderUsage(input_tokens=0, output_tokens=0, cached_input_tokens=0)
-
-
-def _spent(outcome: _Outcome) -> ProviderUsage | None:
-    """What one call used: the model's counts, nothing for a call never sent, and unknown otherwise."""
-    if type(outcome) is ModelResponse:
-        return ProviderUsage(input_tokens=outcome.input_tokens, output_tokens=outcome.output_tokens,
-                             cached_input_tokens=outcome.cached_input_tokens)
-    return _NOTHING if outcome[1] is DeliveryState.NOT_SENT else None
-
-
-def _split(total: int | None, parts: int) -> list[int | None]:
-    if total is None:
-        return [None] * parts
-    whole, rest = divmod(total, parts)
-    return [whole + (1 if index < rest else 0) for index in range(parts)]
-
-
-def _shares(outcome: _Outcome, parts: int) -> list[ProviderUsage]:
-    spent = _spent(outcome) or ProviderUsage()
-    columns = [_split(value, parts) for value in (spent.input_tokens, spent.output_tokens, spent.cached_input_tokens)]
-    return [ProviderUsage(input_tokens=a, output_tokens=b, cached_input_tokens=c) for a, b, c in zip(*columns)]
-
-
-def _sum(left: int | None, right: int | None) -> int | None:
-    return None if left is None or right is None else left + right
-
-
-def _plus(usage: ProviderUsage, share: ProviderUsage, request: TranslationProviderRequest) -> ProviderUsage:
-    """A result's usage before its first share is empty: shares start from zero tokens."""
-    first = usage.characters_submitted is None
-    base = _NOTHING if first else usage
-    return ProviderUsage(
-        characters_submitted=len(request.text), requests=usage.requests, latency_ms=usage.latency_ms,
-        input_tokens=_sum(base.input_tokens, share.input_tokens),
-        output_tokens=_sum(base.output_tokens, share.output_tokens),
-        cached_input_tokens=_sum(base.cached_input_tokens, share.cached_input_tokens))
