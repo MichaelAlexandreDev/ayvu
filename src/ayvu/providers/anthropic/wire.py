@@ -12,8 +12,7 @@ from urllib.parse import quote
 
 from ...kernel import JobFailure, JobFailureFamily, JobOperationError
 from ...network.remote_http import RemoteResponse
-from ..llm import FinishReason, ModelCallError, ModelRequest, ModelResponse, TransportReason
-from .schema import strict_schema
+from ..llm import FinishReason, ModelCallError, ModelRequest, ModelResponse, TransportReason, strict_schema
 
 API_VERSION = "2026-10-21"
 MESSAGES_PATH = "/v1/messages"

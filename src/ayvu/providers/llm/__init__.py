@@ -15,6 +15,7 @@ from .model import (
 )
 from .output import StructuredOutputError, parse_translations
 from .prompt import DEFAULT_PROMPT, OUTPUT_SCHEMA, PROMPT_STRATEGY, PROMPT_V1, PromptSegment, PromptTemplate, render_prompt
+from .schema import strict_schema
 from .settings import PROMPT_REVISION_NAMESPACE, PROMPT_REVISION_OWNER, LlmSemantics, LlmSettings
 
 __all__ = [
@@ -24,5 +25,5 @@ __all__ = [
     "ModelCallError", "ModelPort", "ModelRequest", "ModelResponse", "OUTPUT_SCHEMA", "PROMPT_REVISION_NAMESPACE",
     "PROMPT_REVISION_OWNER", "PROMPT_STRATEGY", "PROMPT_V1", "PromptSegment", "PromptTemplate",
     "StructuredOutputError", "TRANSPORT_CAPABILITIES", "TransportReason", "estimate_tokens", "llm_snapshot",
-    "parse_translations", "plan_batches", "render_prompt",
+    "parse_translations", "plan_batches", "render_prompt", "strict_schema",
 ]

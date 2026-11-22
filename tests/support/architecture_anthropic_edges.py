@@ -33,5 +33,5 @@ ANTHROPIC_EDGES = {
     ('ayvu.providers.anthropic.model', 'ayvu.providers.anthropic.wire'),
     ('ayvu.providers.anthropic.wire', 'ayvu.network.remote_http'),
     ('ayvu.providers.anthropic.wire', 'ayvu.providers.llm.model'),
-    ('ayvu.providers.anthropic.wire', 'ayvu.providers.anthropic.schema'),
+    ('ayvu.providers.anthropic.wire', 'ayvu.providers.llm.schema'),
 }

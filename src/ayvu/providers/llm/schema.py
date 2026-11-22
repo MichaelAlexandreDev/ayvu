@@ -1,6 +1,6 @@
-"""The core's answer schema, shaped for Anthropic's structured outputs.
+"""The core's answer schema, shaped for a provider's strict structured outputs (Anthropic, OpenAI).
 
-The API needs ``additionalProperties: false`` on every object and refuses numeric and length constraints in
+These APIs need ``additionalProperties: false`` on every object and refuse numeric and length constraints in
 the schema. The core's schema is copied and adjusted here; the core still validates every answer with its own
 strict checks, so a dropped constraint is never what protects the book.
 """
