@@ -5,7 +5,8 @@ the tokens the provider reported and the cost in micro-dollars, with the price t
 unknown count or cost is NULL, never zero. The request id is the key, so a request is counted once,
 whichever worker records it; a resume that replays earlier results sends nothing and records nothing.
 Provenance records are not changed: a row joins them through its job and document. The table is project
-schema version 6, and a released step is never edited.
+schema version 6, and a released step is never edited. Version 7 (#384) adds ``operation``: ``translation``
+for a translation's requests, which every earlier row was, or ``review`` for an LLM review's.
 """
 from __future__ import annotations
 
@@ -42,9 +43,20 @@ PROVIDER_USAGE_SCHEMA_STATEMENTS = (
 )""",
     "CREATE INDEX provider_usage_by_job ON provider_usage(project_id, job_id)",
 )
+USAGE_OPERATIONS = ("translation", "review")
+# SQLite checks a new column's CHECK constraint with a pragma the migration runner refuses, so triggers hold it.
+PROVIDER_USAGE_OPERATION_STATEMENTS = (
+    "ALTER TABLE provider_usage ADD COLUMN operation TEXT NOT NULL DEFAULT 'translation'",
+    *(f"""CREATE TRIGGER provider_usage_operation_{event.lower()} BEFORE {event} ON provider_usage
+WHEN NEW.operation NOT IN ('translation', 'review')
+BEGIN
+    SELECT RAISE(ABORT, 'invalid_usage_operation');
+END""" for event in ("INSERT", "UPDATE")),
+)
 
 _COLUMNS = ("request_id", "job_id", "document_id", "unit_id", "provider", "model", "characters", "words",
-            "input_tokens", "output_tokens", "cached_input_tokens", "cost_micro_usd", "price_version", "price_source")
+            "input_tokens", "output_tokens", "cached_input_tokens", "cost_micro_usd", "price_version", "price_source",
+            "operation")
 
 
 class ProviderUsageError(ProjectError):
@@ -95,7 +107,8 @@ class SqliteProviderUsageRepository:
 
     def record_many(self, records: tuple[UsageRecord, ...]) -> int:
         """Insert these rows in one transaction; returns how many were new. A recorded request is skipped."""
-        if type(records) is not tuple or any(type(record) is not UsageRecord for record in records):
+        if (type(records) is not tuple or any(type(record) is not UsageRecord for record in records)
+                or any(record.operation not in USAGE_OPERATIONS for record in records)):
             raise ProviderUsageError("invalid_usage_record")
         if not records:
             return 0

@@ -153,6 +153,17 @@ def test_each_result_is_one_record_with_counts_only_and_a_request_never_sent_is_
     assert writer.asked == [("job-2", "job-1")]
 
 
+def test_a_translation_meter_records_translation_and_a_review_meter_records_review():
+    writer = Writer()
+    for operation in (None, "review"):
+        meter = RunMeter("ollama", "m", PRICE, **({} if operation is None else {"operation": operation}))
+        meter.bind(f"job-{operation}", (), writer)
+        meter.record(job_id=f"job-{operation}", document_id="doc", unit_id="unit", request_id=f"r-{operation}",
+                     text="Hello.", usage=used(1, 1), delivery=DeliveryState.COMPLETED)
+        meter.flush()
+    assert [record.operation for record in writer.records] == ["translation", "review"]
+
+
 def test_a_job_total_that_cannot_be_read_is_unknown_and_the_report_still_works():
     class Broken(Writer):
         def totals(self, job_ids):

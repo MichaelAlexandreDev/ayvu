@@ -17,7 +17,9 @@ from ..provenance.store import PROVENANCE_SCHEMA_STATEMENTS, SqliteProvenanceRep
 from ..kernel.sqlite import SqliteMigration, SqliteMigrationRunner
 from .consent import REMOTE_CONSENT_SCHEMA_STATEMENTS, RemoteConsentError, SqliteRemoteConsentRepository
 from .turns import ProjectDatabaseTurns, TurnTakingRunner
-from .usage import PROVIDER_USAGE_SCHEMA_STATEMENTS, ProviderUsageError, SqliteProviderUsageRepository
+from .usage import (
+    PROVIDER_USAGE_OPERATION_STATEMENTS, PROVIDER_USAGE_SCHEMA_STATEMENTS, ProviderUsageError, SqliteProviderUsageRepository,
+)
 
 PROJECT_MIGRATIONS = (
     SqliteMigration(1),
@@ -26,6 +28,7 @@ PROJECT_MIGRATIONS = (
     SqliteMigration(4, PROVENANCE_SCHEMA_STATEMENTS),
     SqliteMigration(5, REMOTE_CONSENT_SCHEMA_STATEMENTS),
     SqliteMigration(6, PROVIDER_USAGE_SCHEMA_STATEMENTS),
+    SqliteMigration(7, PROVIDER_USAGE_OPERATION_STATEMENTS),
 )
 
 

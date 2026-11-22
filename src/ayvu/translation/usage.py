@@ -58,13 +58,14 @@ class RunMeter:
     """Thread-safe. ``price`` None is an unknown price: costs are unknown, and a cap cannot be enforced."""
 
     def __init__(self, provider: str, model: str | None, price: ResolvedPrice | None, *,
-                 max_cost_micro_usd: int | None = None) -> None:
+                 max_cost_micro_usd: int | None = None, operation: str = "translation") -> None:
         if max_cost_micro_usd is not None and (type(max_cost_micro_usd) is not int or max_cost_micro_usd < 0):
             raise ValueError("invalid_max_cost")
         if max_cost_micro_usd is not None and price is None:
             raise ValueError("unknown_price")
         self.provider, self.model, self.price = provider, model, price
         self.max_cost_micro_usd = max_cost_micro_usd
+        self.operation = operation  # "review" for an LLM review's own meter and cap (#384)
         self._lock = threading.Condition()
         self._spent = 0
         self._reserved = 0
@@ -124,7 +125,7 @@ class RunMeter:
             len(text) if usage.characters_submitted is None else usage.characters_submitted, count_words(text),
             usage.input_tokens, usage.output_tokens, usage.cached_input_tokens,
             self._cost(usage.input_tokens, usage.output_tokens, usage.cached_input_tokens),
-            None if price is None else price.version, None if price is None else price.source.value)
+            None if price is None else price.version, None if price is None else price.source.value, self.operation)
         with self._lock:
             self._totals = self._totals.plus(UsageTotals.of(record))
             self._pending.append(record)
