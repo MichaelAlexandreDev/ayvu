@@ -19,7 +19,7 @@ REDUCED_ROWS = [
 ]
 FULL_ROWS = [
     ("1", "Translate a book"), ("2", "Generate preview"), ("3", "Open library"),
-    ("4", "Settings"), ("5", "Glossaries"), ("6", "Show command help"), ("0", "Exit"),
+    ("4", "Settings"), ("5", "Glossaries"), ("6", "Show command help"), ("7", "Revisão"), ("0", "Exit"),
 ]
 
 
@@ -37,6 +37,10 @@ def menu_calls(monkeypatch):
             assert args == (() if action == "glossaries" else (config,))
             calls.append(action)
         monkeypatch.setattr(menu, f"_run_guided_{name}", execute)
+    def review(config_, ctx):
+        assert config_ is config
+        calls.append("review")
+    monkeypatch.setattr(menu, "_run_guided_review", review)
     return calls
 
 
@@ -44,7 +48,7 @@ def menu_calls(monkeypatch):
     ("lite", REDUCED_ROWS), ("free", FULL_ROWS), ("ai", FULL_ROWS),
     ("cli_free", FULL_ROWS), ("cli_pro", FULL_ROWS),
 ])
-@pytest.mark.parametrize("key", ["1", "2", "3", "4", "5", "6", "0", "9"])
+@pytest.mark.parametrize("key", ["1", "2", "3", "4", "5", "6", "7", "0", "9"])
 def test_mounted_menu_displays_and_dispatches_only_selected_rows(edition_id, rows, key, menu_calls):
     edition = get_edition(edition_id)
     surface = project_cli_surface(edition.features, execution_preset=edition.execution_preset,
@@ -54,7 +58,7 @@ def test_mounted_menu_displays_and_dispatches_only_selected_rows(edition_id, row
     assert result.exit_code == 0, result.output
     displayed = re.findall(r"│\s*(\d)\s*│\s*([^│]+?)\s*│", result.output)
     assert displayed == rows
-    actions = {"1": "translation", "2": "preview", "3": "library", "4": "settings", "5": "glossaries"}
+    actions = {"1": "translation", "2": "preview", "3": "library", "4": "settings", "5": "glossaries", "7": "review"}
     selected = key in dict(rows)
     assert menu_calls == ([actions[key]] if selected and key in actions else [])
     assert ("Unknown option." in result.output) == (not selected)
