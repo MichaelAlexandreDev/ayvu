@@ -312,6 +312,12 @@ uv run ayvu apply-review book.epub book-review.csv
 The v2 mapping accepts plain text and the placeholders issued for that package and unit; the structural
 adapter restores the EPUB's original nodes. See [`docs/architecture/modules/review.md`](../architecture/modules/review.md).
 
+An LLM can review the package first: `ayvu ai-review book.epub book-review.csv --reviewer <provider>:<model>`
+writes a version 3 package with five more columns, `ai_finding`, `ai_severity`, `ai_suggestion`, `ai_reason`
+and `ai_suggestion_fingerprint`. They are informative: `reviewed_text` still starts as the machine translation,
+and `apply-review`, which accepts version 2 and version 3 packages, never applies a suggestion that a person did
+not copy into `reviewed_text`. See [AI review](ai-review.md).
+
 ## Previews
 
 Generate a translated preview:

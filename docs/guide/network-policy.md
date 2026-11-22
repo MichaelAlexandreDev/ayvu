@@ -34,7 +34,8 @@ check; the API key is sent only to the host the run started with. Anthropic (`ap
 [Translating with Claude](claude.md)) and OpenAI (`api.openai.com`, see
 [Translating with OpenAI](openai.md)) are the remote providers.
 
-What leaves the computer: **the book's visible text and your glossary terms**, sent to that provider.
+What leaves the computer: **the book's visible text and your glossary terms**, sent to that provider; an
+[AI review](ai-review.md) also sends the machine translation, under the same policy and consent.
 File names, folders and settings are not sent. Before the first remote translation of a project, Ayvu
 says this in plain words, with the provider's own retention claim, and asks once; "no" stops with exit
 code 1 and nothing sent. The answer is recorded in the project (provider, UTC time and the version of

@@ -87,8 +87,15 @@ def test_only_frozen_provenance_ai_tags_are_technical_references(tmp_path):
     path.write_text(source)
     modules["ayvu.provenance.model"] = (path, False, ast.parse(source))
     check_edition_boundaries(modules)
-    for extra in ('selected = "ai"', 'name = "CLI Pro"', 'value = AI', '# Lite product'):
+    for extra in ('selected = "ai"', 'name = "CLI Pro"', 'value = AI', '# Lite product', 'tier = Product.AI'):
         path.write_text(source + extra)
         modules["ayvu.provenance.model"] = (path, False, ast.parse(source + extra))
         with pytest.raises(BoundaryError):
             check_edition_boundaries(modules)
+
+
+def test_reading_the_frozen_provenance_tags_elsewhere_is_technical(tmp_path):
+    check_edition_boundaries(modules_for(tmp_path, "actor, kind = ActorKind.AI, SourceKind.AI"))
+    for code in ("tier = Product.AI", "from x import AI", "actor = ActorKind.AI or 'AI'"):
+        with pytest.raises(BoundaryError):
+            check_edition_boundaries(modules_for(tmp_path, code))

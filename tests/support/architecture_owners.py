@@ -97,7 +97,7 @@ OWNERS = {
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
         "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema",
-        ".calls")},
+        ".calls", ".review", ".review_prompt", ".review_output")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),
@@ -228,6 +228,14 @@ OWNERS = {
     "ayvu.review.local_packages": Owner("infrastructure", "Review"),
     "ayvu.review.local_start": Owner("infrastructure", "Review"),
     "ayvu.review.local_operations": Owner("infrastructure", "Review"),
+    # The AI review (#384): role E's rules, its values, its cache and reviewer adapter, and its local job.
+    "ayvu.review.ai_review": Owner("application", "Review"),
+    "ayvu.review.ai_review_model": Owner("application", "Review"),
+    "ayvu.review.ai_review_cache": Owner("infrastructure", "Review"),
+    "ayvu.review.local_ai_review": Owner("infrastructure", "Review"),
+    "ayvu.composition.builders.ai_review": Owner("composition", "Review"),
+    "ayvu.interfaces.cli.commands.ai_review": Owner("interface", "CLI"),
+    "ayvu.interfaces.cli.ai_review_report": Owner("interface", "CLI"),
     "ayvu.library.service": Owner("application", "Library"),
     "ayvu.library.adapters": Owner("infrastructure", "Library"),
     "ayvu.formats.use_cases": Owner("application", "Formats"),

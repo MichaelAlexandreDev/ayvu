@@ -93,6 +93,7 @@ configuration changes. Plans and reports display both names, without credentials
 | `ayvu inspect book.epub` | Shows title, authors, language and contents, read-only |
 | `ayvu extract book.epub --output dir/` | Extracts the visible text to Markdown |
 | `ayvu apply-review book.epub review.csv` | Applies a reviewed CSV package and writes a reviewed EPUB |
+| `ayvu ai-review book.epub review.csv --reviewer ollama:qwen2.5:7b` | An LLM reviews the translation and writes its findings and suggestions to a new package; nothing is applied. See [AI review](docs/guide/ai-review.md) |
 | `ayvu cache inspect\|clean\|export\|import` | Manages the translation cache |
 | `ayvu languages` | Lists the languages your server offers; for Ollama (`--translator ollama`), the list Ayvu declares, since a model has no fixed one |
 | `ayvu consent revoke <epub>` | Removes the consent a project recorded for a remote provider; the next remote run asks again |

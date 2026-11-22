@@ -85,6 +85,9 @@ Composition (`composition.builders.remote`) decides the policy, reads the creden
 adapter's `CREDENTIAL_ENV` as an opaque `providers.RemoteCredential`, and checks the project's consent
 (`composition.builders.remote_consent`, stored by `projects.consent`) before the book is read. The
 threat assessment is the [remote egress entry](../decisions/product-threat-model.md#remote-egress-379).
+The LLM review (#384, `composition.builders.ai_review`) prepares a remote reviewer through this same preflight:
+the same decision, credential and per-project consent (the machine translation is visible text of the book),
+with no fallback to another reviewer, model or host.
 
 ## External reader
 
