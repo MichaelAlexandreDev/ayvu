@@ -205,7 +205,8 @@ marker is never reported as successful human review.
 
 Lineage records link the package fingerprint, exact source revision, machine
 artifact, reviewed unit IDs, and final artifact. Per-unit human records say
-`human_edit_validated`; the final operation marker says `review_applied` and is
+`human_edit_validated`, `human_kept_machine` or `human_accepted_ai_suggestion` (see
+[Human decisions on suggestions](#human-decisions-on-suggestions-385)); the final operation marker says `review_applied` and is
 written last. Thus a crash before the marker cannot leave a per-unit
 `human_edit_applied` success claim. Export has corresponding staged rows and a
 final `review_exported` marker. Human/provider/cache/TM/replay origins remain
@@ -272,6 +273,34 @@ producer, the machine unit's record as parent, the machine artifact, and the ref
 prepares the reviewer through the translation preflight of its provider (network policy, credential, the
 project's #379 consent, model check), so a refusal sends nothing (R03).
 
+## Human decisions on suggestions (#385)
+
+A suggestion is a candidate until a person decides (assistance authority T2). `review/acceptance.py` holds the
+rules, pure on a v3 `ReviewPackage`: accept (`reviewed_text` becomes `ai_suggestion`), edit (the person's
+text), or keep the machine translation (`reviewed_text` stays the machine text); each marks the row
+`reviewed`. The status `rejected` keeps its meaning (it stops the package); rejecting a suggestion is a
+`reviewed` row with the machine text, so the decision is recorded. Only a `pending` row can be decided
+(`already_decided` otherwise). An edit is checked at once, with the strict check a suggestion passes (its
+tokens exactly and in order, the source's protected parts, no forbidden characters), and a failing edit
+changes nothing. `matching_units` returns the bulk set (pending rows with a suggestion, by finding and
+severity) as a tuple; the person confirms its count and `accept_units` takes exactly those ids, so a
+suggestion written later is not in it (R04).
+
+`review/local_progress.py` keeps the decisions in the package file: each decision rewrites it through a
+temporary file in the same folder, `fsync`, and `os.replace`; the first write keeps one `.bak` copy of the
+original and never replaces it. Package id, identity columns and `ai_*` columns are unchanged, so the file
+stays a valid v3 package that `apply-review` accepts, and resuming is opening the same file.
+
+**Lineage at apply time** (`review/local_decisions.py`). Each reviewed row records one per-unit fact whose
+outcome is told by the row and by the project's own records, never by the `ai_*` columns alone:
+`human_kept_machine` (reviewed text equals the machine translation); `human_accepted_ai_suggestion` (the
+reviewed text equals `ai_suggestion`, its fingerprint is the hash of that text, and this project's `ai-review`
+recorded a `post_edit_candidate` fact for the unit with the same `suggestion` and `machine_translation`
+references; that fact, which names the reviewer, is added to the new fact's parents); otherwise
+`human_edit_validated`. The approval time is the application time. The per-unit facts come first and the
+`review_applied` marker last. Accepted suggestions do not enter approved translation memory: no command
+approves memory entries yet, so that is deferred to its own issue.
+
 ## Verification
 
 `tests/review/test_review_exchange_codec.py` covers canonical bytes,
@@ -281,7 +310,10 @@ duplicate/status failures, and placeholder attacks.
 `tests/review/test_review_exchange_legacy.py` covers legacy refusal.
 `tests/review/test_review_exchange_v3.py`, `test_ai_review.py`, `test_ai_review_cache.py` and
 `test_local_ai_review.py` cover version 3, the review's rules, its cache and job; the command end to end is in
-`tests/interfaces/cli/test_cli_ai_review.py` and `test_cli_ai_review_remote.py`.
+`tests/interfaces/cli/test_cli_ai_review.py` and `test_cli_ai_review_remote.py`. The decisions are covered in
+`tests/review/test_acceptance.py` and `test_local_progress.py`, and end to end (apply, provenance, forged columns,
+the `ai-review-accept` command) in `tests/interfaces/cli/test_cli_ai_review_accept.py` and
+`tests/interfaces/cli/guided/test_guided_review.py`.
 `tests/review/test_review_exchange_epub_integration.py` covers production EPUB
 extraction, namespaced and nested markup, and side-effect instrumentation. The
 tests stage structural reconstruction explicitly and do not publish an EPUB or

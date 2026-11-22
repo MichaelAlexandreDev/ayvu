@@ -14,6 +14,7 @@ from ...jobs import CancellationSource
 from ...review import ReviewUseCasePorts, ExportReviewPackage, ValidateReviewPackage, ApplyReviewPackage
 
 from ...review.local_packages import LocalReviewPackagePort
+from ...review.local_progress import ReviewProgress
 from ...review.local_start import _utc_now
 from ...review.local_operations import LocalReviewOperations
 
@@ -53,3 +54,8 @@ def open_review_use_cases(processing_dir: Path, *, source: FormatSource | None =
     ports = ReviewUseCasePorts(packages, operations)
     return ReviewUseCases(ExportReviewPackage(ports), ValidateReviewPackage(ports),
                          ApplyReviewPackage(ports), operations)
+
+
+def open_review_progress(path: Path) -> ReviewProgress:
+    """A review package file opened for human decisions on its AI suggestions (#385)."""
+    return ReviewProgress(path)

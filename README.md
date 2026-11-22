@@ -94,6 +94,7 @@ configuration changes. Plans and reports display both names, without credentials
 | `ayvu extract book.epub --output dir/` | Extracts the visible text to Markdown |
 | `ayvu apply-review book.epub review.csv` | Applies a reviewed CSV package and writes a reviewed EPUB |
 | `ayvu ai-review book.epub review.csv --reviewer ollama:qwen2.5:7b` | An LLM reviews the translation and writes its findings and suggestions to a new package; nothing is applied. See [AI review](docs/guide/ai-review.md) |
+| `ayvu ai-review-accept review-ai-review.csv --finding terminology --severity major` | Accepts, after a confirmed count (or `--yes`), the pending suggestions that match, as your decision, and saves it in the package. Nothing is applied until `apply-review`. See [AI review](docs/guide/ai-review.md) |
 | `ayvu cache inspect\|clean\|export\|import` | Manages the translation cache |
 | `ayvu languages` | Lists the languages your server offers; for Ollama (`--translator ollama`), the list Ayvu declares, since a model has no fixed one |
 | `ayvu consent revoke <epub>` | Removes the consent a project recorded for a remote provider; the next remote run asks again |

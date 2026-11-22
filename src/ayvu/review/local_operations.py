@@ -22,6 +22,7 @@ from . import ReviewExchangeError, decode_review_package
 from ..translation import TRANSLATE_COMMAND_TYPE
 from ..kernel import JobFailure, JobFailureFamily, JobWarning, CancellationToken
 
+from .local_decisions import decide_unit
 from .local_files import _safe_code, read_review_input
 from .local_context import _MappedReview
 from .local_packages import LocalReviewPackagePort
@@ -97,6 +98,7 @@ class LocalReviewOperations:
         if type(mapped) is not _MappedReview or not validation.valid:
             raise ReviewApplicationError("invalid_review_plan")
         source = mapped.source if source is None else source
+        state.reviewed_rows = {row.unit_id: row for row in mapped.package.rows}
         output_path = Path(destination)
         source_guard = LocalOutputGuard(output_path)
         if source_guard.verdict(source) is not AliasVerdict.DISTINCT:
@@ -263,9 +265,14 @@ class LocalReviewOperations:
                     parents = (match.record_id,)
                 except ProvenanceError as error:
                     raise ReviewApplicationError(_safe_code(error, "unit_provenance_unavailable")) from None
+            outcome = unit_outcome
+            if state.command_type == REVIEW_APPLY_COMMAND_TYPE and (state.reviewed_rows or {}).get(unit_id) is not None:
+                decision = decide_unit(state.provenance, state.reviewed_rows[unit_id], identity.machine_artifact_id or "")
+                outcome = decision.outcome_code
+                parents = (*parents, *((decision.ai_record_id,) if decision.ai_record_id else ()))
             state.provenance.append(ProvenanceRequest(
                 state.project.project_id, state.job_id, "review_unit", actor, kind, _UNKNOWN_PRODUCER,
-                subject=SubjectRef("translation_unit", 1, unit_id), outcome_code=unit_outcome,
+                subject=SubjectRef("translation_unit", 1, unit_id), outcome_code=outcome,
                 parents=tuple(sorted({*parents, package_record.record_id})),
                 artifacts=tuple(sorted({artifact.artifact_id, identity.machine_artifact_id or ""} - {""})),
                 operation_id=state.operation_id,

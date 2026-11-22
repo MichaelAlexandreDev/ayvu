@@ -10,6 +10,7 @@ from .application import (
 )
 from .ai_review_model import AiReviewCounts, AiReviewError, AiReviewStopped
 from .ai_review import review_package, review_units
+from .acceptance import ProgressCounts, SuggestionCard
 from .csv_export import (
     METADATA_CHAPTER_NAME, METADATA_SEGMENT_ID, METADATA_SEGMENT_KIND, ReviewSegment, format_segment_id,
 )
@@ -22,7 +23,7 @@ from .exchange import export_review_package
 from .exchange_mapping import map_review_package
 
 __all__ = [
-    "AiReviewCounts", "AiReviewError", "AiReviewStopped", "ApplyReviewPackage", "ExportReviewPackage", "LegacyReviewInspection", "METADATA_CHAPTER_NAME",
+    "ProgressCounts", "SuggestionCard", "AiReviewCounts", "AiReviewError", "AiReviewStopped", "ApplyReviewPackage", "ExportReviewPackage", "LegacyReviewInspection", "METADATA_CHAPTER_NAME",
     "METADATA_SEGMENT_ID", "METADATA_SEGMENT_KIND", "REVIEW_APPLY_COMMAND_TYPE", "REVIEW_EXPORT_COMMAND_TYPE",
     "REVIEW_PACKAGE_SCHEMA_VERSION", "REVIEW_SAFE_POINTS", "ReviewApplicationError", "ReviewApplyCommand",
     "ReviewCounts", "ReviewExchangeError", "ReviewExportCommand", "ReviewImportError", "ReviewOperation",

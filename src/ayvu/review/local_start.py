@@ -111,6 +111,7 @@ class _OperationState:
     format_service: FormatService
     terminal: ReviewOperationResult | None = None
     published_artifact: Artifact | None = None
+    reviewed_rows: dict | None = None  # unit id -> package row, kept by reconstruct for the lineage
 
 
 def _begin_review_operation(self, project_id: str, command_type: str, input_fingerprint: str, idempotency_key: str,

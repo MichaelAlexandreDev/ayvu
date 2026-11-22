@@ -316,7 +316,21 @@ An LLM can review the package first: `ayvu ai-review book.epub book-review.csv -
 writes a version 3 package with five more columns, `ai_finding`, `ai_severity`, `ai_suggestion`, `ai_reason`
 and `ai_suggestion_fingerprint`. They are informative: `reviewed_text` still starts as the machine translation,
 and `apply-review`, which accepts version 2 and version 3 packages, never applies a suggestion that a person did
-not copy into `reviewed_text`. See [AI review](ai-review.md).
+not copy into `reviewed_text`.
+
+You decide on each suggestion in one of three ways, and every way ends in `apply-review`:
+
+- **Guided:** the main menu's "Revisão" (option 7) shows each suggestion with its source, the machine
+  translation, the finding, the severity and the reason; you accept, edit, reject (keep the machine translation),
+  skip or quit. An edit is checked at once for its `__AYVU_TAG_n__` marks and protected parts.
+- **In bulk:** `ayvu ai-review-accept book-review-ai-review.csv --finding terminology --severity major` shows how
+  many pending suggestions match and asks before accepting them; `--yes` confirms without asking, for scripts.
+- **In the spreadsheet:** copy `ai_suggestion` into `reviewed_text` and mark the row `reviewed`, as before.
+
+Guided and bulk decisions are saved in the package itself after each one (a `.bak` copy of the original is kept
+once), so you can stop and open the same file later. Nothing is applied until you run `apply-review`, and a row
+with no decision keeps the machine translation. Each reviewed row is recorded as AI-suggested and human-approved,
+human-edited or machine-kept. See [AI review](ai-review.md).
 
 ## Previews
 

@@ -261,7 +261,9 @@ src/ayvu/
                    stages/ (memory_retrieval); context/ (model, execution, source)
   review/          application, exchange, exchange_model, exchange_parts, exchange_mapping,
                    exchange_codec, exchange_files, csv_export, csv_import; ai_review, ai_review_model, ai_review_cache;
-                   local_files, local_context, local_packages, local_start, local_operations, local_ai_review
+                   acceptance;
+                   local_files, local_context, local_packages, local_start, local_operations, local_ai_review,
+                   local_decisions, local_progress
   recovery/        service, store, checkpoint, checkpoint_scan
   composition/     cli, desktop, editions (later); builders/ (including checkpoint and translator selection)
   interfaces/      cli/ (app, commands/, render, progress); desktop/; server/ (later)

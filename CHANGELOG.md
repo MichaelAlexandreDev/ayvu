@@ -9,6 +9,20 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Aceitar, editar ou rejeitar as sugestões da revisão por LLM e publicar o EPUB revisado (#385). Menu guiado novo,
+  "7 Revisão" (todas as edições com `apply-review`, menos a Lite): revisar com IA (o revisor e o modelo são
+  escolhidos e o modelo fica salvo na configuração, como o do tradutor), revisar as sugestões uma a uma
+  (aceitar, editar, rejeitar mantendo a tradução de máquina, pular ou sair; uma edição que quebra marcas ou partes
+  protegidas é recusada na hora) ou em lote por achado e gravidade, com a contagem confirmada, e gerar o EPUB
+  revisado. Comando novo `ayvu ai-review-accept PACOTE [--finding ...] [--severity ...] [--yes]`: conta as sugestões
+  pendentes que casam, mostra a contagem e pede confirmação (`--yes` confirma sem perguntar); linhas já decididas
+  nunca são tocadas e o conjunto confirmado não cresce. Cada decisão regrava o próprio pacote de forma atômica e a
+  primeira guarda uma cópia `.bak`; parar e retomar é abrir o mesmo arquivo. Rejeitar uma sugestão mantém a
+  tradução de máquina e marca a linha `reviewed` (o status `rejected` continua parando o pacote). O `apply-review`
+  agora registra, por linha, `human_accepted_ai_suggestion` (o texto é exatamente a sugestão e a revisão por LLM do
+  projeto registrou essa sugestão; o registro da IA vira pai e nomeia o revisor), `human_edit_validated` ou
+  `human_kept_machine`; editar as colunas `ai_*` numa planilha não forja a origem. Nada é aplicado sem decisão. A
+  memória de tradução aprovada com as sugestões aceitas fica para uma issue própria.
 - Revisão da tradução por um LLM, `ayvu ai-review LIVRO PACOTE --reviewer <provedor>:<modelo>` (#384). O revisor
   (`ollama`, `anthropic` ou `openai`; o LibreTranslate não revisa) lê cada unidade com texto do pacote de revisão,
   menos as linhas já marcadas `reviewed`, e aponta um achado (`none`, `mistranslation`, `omission`, `addition`,

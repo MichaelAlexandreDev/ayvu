@@ -41,7 +41,15 @@ def ai_review(
     network_policy: Optional[NetworkPolicy] = typer.Option(None, "--network-policy", help=NETWORK_POLICY_HELP),
 ) -> None:
     """Review a translation with an LLM. Its findings and suggestions are written to a new package, never applied."""
-    mode = ctx.obj.get("mode", UserMode.DEVELOPER)
+    review_with_ai(ctx.obj.get("mode", UserMode.DEVELOPER), epub_path, review_csv, reviewer, output, overwrite,
+                   dry_run, glossary_path, cache_path, url, timeout, report_path, network_policy)
+
+
+def review_with_ai(mode: UserMode, epub_path: Path, review_csv: Path, reviewer: str, output: Optional[Path],
+                   overwrite: bool, dry_run: bool, glossary_path: Optional[Path], cache_path: Path,
+                   url: Optional[str], timeout: float, report_path: Optional[Path],
+                   network_policy: Optional[NetworkPolicy]) -> None:
+    """The review itself, shared by the command and the guided menu (#385)."""
     config = settings._load_existing_config_or_default()
     try:
         run = run_ai_review(

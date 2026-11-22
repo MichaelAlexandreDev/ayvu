@@ -44,6 +44,7 @@ COMMAND_RULES = (
     CommandRule(("apply-review",), Feature.REVIEW_APPLY),
     # The AI review (#384) only writes a package for this human review workflow; it applies nothing.
     CommandRule(("ai-review",), Feature.REVIEW_APPLY),
+    CommandRule(("ai-review-accept",), Feature.REVIEW_APPLY),
     CommandRule(("consent", "revoke"), Feature.TRANSLATE_EPUB),
 )
 MENU_RULES = (
@@ -53,6 +54,7 @@ MENU_RULES = (
     MenuRule("4", "settings", Feature.SETTINGS),
     MenuRule("5", "glossaries", Feature.GLOSSARY_CATALOG),
     MenuRule("6", "help", Feature.GUIDED_MENU),
+    MenuRule("7", "review", Feature.REVIEW_APPLY),
     MenuRule("0", "exit", Feature.GUIDED_MENU),
 )
 # Presentation binding names, audited separately from the feature rules above.
@@ -63,6 +65,7 @@ MENU_BINDINGS = (
     ("settings", "interfaces.cli.guided.preferences._run_guided_settings"),
     ("glossaries", "interfaces.cli.guided.glossaries._run_guided_glossaries"),
     ("help", "interfaces.cli.guided.menu._handle_guided_main_choice"),
+    ("review", "interfaces.cli.guided.review._run_guided_review"),
     ("exit", "interfaces.cli.guided.menu._handle_guided_main_choice"),
 )
 BINDING_RULES = (

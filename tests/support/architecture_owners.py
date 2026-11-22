@@ -27,7 +27,7 @@ OWNERS = {
     **{name: Owner("composition", "Edition definitions") for name in EDITION_DATA_MODULES},
     "ayvu": Owner("surface", "Package"),
     **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in ("render", "options", "settings", "report", "output", "plan", "translate_options", "run", "run_support", "run_messages", "batch", "preview", "commands",
-      "guided", "guided.menu", "guided.translation", "guided.glossaries", "guided.library", "guided.preferences", "guided.language", "commands.resume", "commands.translate", "commands.cache", "commands.cache_output", "commands.content", "commands.review", "commands.translator", "commands.consent")},
+      "guided", "guided.menu", "guided.translation", "guided.glossaries", "guided.library", "guided.preferences", "guided.language", "guided.review", "commands.ai_review_accept", "commands.resume", "commands.translate", "commands.cache", "commands.cache_output", "commands.content", "commands.review", "commands.translator", "commands.consent")},
     "ayvu.interfaces": Owner("interface", "Interfaces"), "ayvu.interfaces.cli": Owner("interface", "CLI"), "ayvu.jobs": Owner("domain", "Jobs"), "ayvu.artifacts": Owner("domain", "Artifacts"),
     "ayvu.recovery": Owner("application", "Jobs"), "ayvu.translation.resume_reuse": Owner("domain", "Translation"),
     **{f"ayvu.{name}": Owner("domain", "Knowledge") for name in ("knowledge", "knowledge.cache", "knowledge.memory",
@@ -230,6 +230,9 @@ OWNERS = {
     "ayvu.review.local_operations": Owner("infrastructure", "Review"),
     # The AI review (#384): role E's rules, its values, its cache and reviewer adapter, and its local job.
     "ayvu.review.ai_review": Owner("application", "Review"),
+    "ayvu.review.acceptance": Owner("application", "Review"),
+    "ayvu.review.local_decisions": Owner("infrastructure", "Review"),
+    "ayvu.review.local_progress": Owner("infrastructure", "Review"),
     "ayvu.review.ai_review_model": Owner("application", "Review"),
     "ayvu.review.ai_review_cache": Owner("infrastructure", "Review"),
     "ayvu.review.local_ai_review": Owner("infrastructure", "Review"),

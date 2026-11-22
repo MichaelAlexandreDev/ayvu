@@ -73,3 +73,10 @@ def normalize_ai_review(current):
         'epub_path', 'review_csv', 'reviewer', 'output', 'overwrite', 'dry_run', 'glossary_path', 'cache_path', 'url',
         'timeout', 'report_path', 'network_policy', 'help']
     assert next(item for item in command['parameters'] if item['name'] == 'reviewer')['required'] is True
+
+
+def normalize_ai_review_accept(current):
+    """#385 adds ai-review-accept: a confirmed bulk accept of the suggestions, saved in the package it was given."""
+    command = current['commands'].pop('ai-review-accept')
+    assert [item['name'] for item in command['parameters']] == ['review_csv', 'finding', 'severity', 'yes', 'help']
+    assert next(item for item in command['parameters'] if item['name'] == 'yes')['default'] is False
