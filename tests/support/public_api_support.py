@@ -42,7 +42,7 @@ ADAPTER_MODULES = frozenset({
     "projects.usage",
     "providers.session", "translation.preflight", "translation.batch_output", "review.exchange_files",
     "review.local_files", "review.local_context", "review.local_packages", "review.local_start",
-    "review.local_operations", "review.ai_review_cache", "review.local_ai_review"})
+    "review.local_operations", "review.ai_review_cache", "review.local_ai_review", "review.local_progress"})
 
 
 PUBLIC_MODULES = frozenset({"composition.cli", "composition.desktop"} | ADAPTER_MODULES)

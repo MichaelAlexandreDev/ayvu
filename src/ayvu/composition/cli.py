@@ -122,6 +122,10 @@ def read_review_input(path):
     return review_files.read_review_input(path)
 
 
+def open_review_progress(path):
+    return review.open_review_progress(path)
+
+
 def run_ai_review(**request):
     """``ayvu ai-review`` (#384): the reviewer's suggestions into a new version 3 package; nothing is applied."""
     return ai_review.run_ai_review(ai_review.AiReviewRequest(**request), book_checks=check_book_resources)

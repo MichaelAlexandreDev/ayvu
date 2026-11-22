@@ -127,6 +127,17 @@ remain presentation concerns.
       },
       "subcommands": {}
     },
+    "ai-review-accept": {
+      "use_cases": [
+        "AYVU-UC-018"
+      ],
+      "options": {
+        "--finding": "application-policy",
+        "--severity": "application-policy",
+        "--yes": "application-policy"
+      },
+      "subcommands": {}
+    },
     "apply-review": {
       "use_cases": [
         "AYVU-UC-009"

@@ -3,6 +3,7 @@ from __future__ import annotations
 from .translation import _run_guided_preview, _run_guided_translation
 from .glossaries import _run_guided_glossaries
 from .library import _run_guided_library
+from .review import _run_guided_review
 from .preferences import _prompt_path, _run_guided_settings, _save_config, _settings_with_folder_names
 from .language import _prompt_target_language_code
 
@@ -41,6 +42,9 @@ GUIDED_GLOSSARY_OPTION = "5"
 GUIDED_HELP_OPTION = "6"
 
 
+GUIDED_REVIEW_OPTION = "7"
+
+
 GUIDED_EXIT_OPTION = "0"
 
 
@@ -58,6 +62,7 @@ def _guided_main_actions(surface: CliSurface, ctx: typer.Context, config: AyvuCo
         "library": ("Open library", lambda: _run_guided_library(config)),
         "settings": ("Settings", lambda: _run_guided_settings(config)),
         "glossaries": ("Glossaries", lambda: _run_guided_glossaries()),
+        "review": ("Revisão", lambda: _run_guided_review(config, ctx)),
         "help": ("Show command help", lambda: console.print(ctx.get_help())),
         "exit": ("Exit", lambda: console.print("Canceled.")),
     }

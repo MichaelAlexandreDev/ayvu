@@ -7,7 +7,7 @@ import typer
 from .render import console
 from .options import (CONSENT_REMOTE_HELP, MAX_COST_HELP, NETWORK_POLICY_HELP, _invocation_max_cost, _invocation_network_policy,
                       _invocation_remote_consent, parse_max_cost)
-from .commands import ai_review, cache, consent, content, resume, review, translate, translator
+from .commands import ai_review, ai_review_accept, cache, consent, content, resume, review, translate, translator
 from .commands.resume import _offer_detected_translation_resume, _print_processing_translation_states
 from ...composition.cli import CliSurface, installed_cli_surface, open_job_recovery
 from ...kernel import UserMode
@@ -96,6 +96,7 @@ def create_app(surface: CliSurface) -> typer.Typer:
         ("extract",): content.extract,
         ("apply-review",): review.apply_review,
         ("ai-review",): ai_review.ai_review,
+        ("ai-review-accept",): ai_review_accept.ai_review_accept,
         ("consent", "revoke"): consent.revoke,
     }
     for path, handler in bindings.items():

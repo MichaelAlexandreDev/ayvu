@@ -87,5 +87,47 @@ from the cache), the units skipped, the findings by category and severity, the s
 dropped, the units not reviewed and why, and the reviewer's usage and cost. The report holds counts and
 codes only, never book text.
 
-Not yet: a guided-menu entry and accepting suggestions inside Ayvu (AI-11, #385), and the evaluation
-harness that compares a translation alone with a reviewed one (AI-04, #378).
+## Accepting, editing or rejecting suggestions
+
+Nothing in the package is applied by itself. You decide, and each decision marks the row `reviewed`:
+
+| Decision | `reviewed_text` becomes | Recorded by `apply-review` as |
+| --- | --- | --- |
+| Accept | the suggestion | AI-suggested, human-approved (`human_accepted_ai_suggestion`) |
+| Edit | your text | human-edited (`human_edit_validated`) |
+| Reject | the machine translation | the machine translation kept by a person (`human_kept_machine`) |
+
+Rejecting a suggestion is not the `rejected` status: that status stops the whole package. A row you do not
+decide stays `pending` and keeps the machine translation.
+
+**Guided.** In the main menu choose "Revisão" (option 7). "Revisar com IA" picks the reviewer (provider and
+model; the translator's model for that provider is offered as the default, and the reviewer is never saved, so
+choosing it cannot change your translator) and runs `ai-review`. "Revisar as
+sugestões" opens a package and goes through the pending suggestions one by one: accept, edit, reject, skip or
+quit. An edit that loses a `__AYVU_TAG_n__` mark, adds one, reorders them or changes a protected part is refused
+with the reason, and nothing is saved. The same option works in bulk by finding and severity, with a confirmed
+count. "Gerar o EPUB revisado" runs `apply-review`.
+
+**In bulk, from the command line.**
+
+```bash
+uv run ayvu ai-review-accept book-review-ai-review.csv --finding terminology --severity major
+```
+
+It counts the pending rows with a suggestion that match, shows the count and asks you to confirm; `--yes`
+confirms without asking, for scripts. Rows you already decided are never touched, and the set is fixed when you
+confirm: a suggestion added to the file later is not in it.
+
+**Progress is the package.** Each decision rewrites the package atomically (a temporary file in the same
+folder, then a replace), and the first one keeps a copy of the original next to it as `<package>.bak`. The file
+stays a valid version 3 package with the same identity, so stopping and resuming is opening it again, and
+`apply-review` accepts it.
+
+**Who suggested, who approved.** `apply-review` records "AI-suggested, human-approved" only when the accepted
+text is exactly the suggestion and this project's own `ai-review` recorded that suggestion for that unit; the
+record names the reviewer. Editing the `ai_*` columns in a spreadsheet cannot forge it: such a row counts as a
+human edit. The approval time is when you ran `apply-review`.
+
+Not yet: turning accepted suggestions into approved translation memory (no command approves memory entries
+today, so it needs its own flow), and the evaluation harness that compares a translation alone with a reviewed
+one (AI-04, #378).
