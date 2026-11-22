@@ -1,11 +1,11 @@
 # Assistance provenance, transitions and adversarial review
 
-Status: Proposed
+Status: Accepted
 Decision-Date: `2026-11-10`
 Owners: Ayvu repository owner and maintainer (human acceptance and product); Application + Policies (selection, authorization, classification and limits); Jobs (deadline, cancellation and outcome); Provenance (lineage); Knowledge (glossary); Profiles/Context (profile and deterministic selection); Formats (reconstruction/validation); Infrastructure (future execution and containment).
 Issue: [#166 — DESKTOP-135](https://github.com/DevStarrk1137/ayvu/issues/166).
 
-Companion of the [assistance authority decision](ai-assistance-authority.md), under the same `Contract-ID: ayvu-assistance-authority-v1`. It is part of that proposal, not a separate one: the human gate of the main record decides both.
+Companion of the [assistance authority decision](ai-assistance-authority.md), under the same `Contract-ID: ayvu-assistance-authority-v1`. It is part of that decision, not a separate one: the main record's acceptance on 2026-11-22 covers both. The [AI review amendment](ai-assistance-authority-review.md) states how T2 applies to the post-edit role.
 
 ## P1 and transitions: authorship, persistence and human decision
 

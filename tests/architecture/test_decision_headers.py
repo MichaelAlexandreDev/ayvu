@@ -19,7 +19,7 @@ RECORDS = {
     "decisions/adr-local-worker-isolation.md": ("Accepted", "2026-11-06", "167"),
     "decisions/adr-secret-store-adapters.md": ("Proposed", "2026-11-06", "160"),
     "decisions/content-model.md": ("Accepted", "2026-11-03", "140"),
-    "decisions/ai-assistance-authority.md": ("Proposed", "2026-11-10", "166"),
+    "decisions/ai-assistance-authority.md": ("Accepted", "2026-11-10", "166"),
     "decisions/package-structure.md": ("Accepted", "2026-11-10", "267"),
     "decisions/rights-purpose-governance.md": ("Proposed", "2026-11-05", "165"),
     "decisions/v1-retirement.md": ("Accepted", "2026-11-12", "286"),
@@ -73,6 +73,7 @@ def parse_header(text: str) -> dict[str, str]:
 # Companion records split from a decision (REF-20 C5): same header as their parent, not separate decisions.
 COMPANIONS = {
     "decisions/ai-assistance-authority-transitions.md": "decisions/ai-assistance-authority.md",
+    "decisions/ai-assistance-authority-review.md": "decisions/ai-assistance-authority.md",
     "decisions/rights-purpose-grants.md": "decisions/rights-purpose-governance.md",
     "decisions/rights-purpose-retention.md": "decisions/rights-purpose-governance.md",
     "decisions/rights-purpose-examples.md": "decisions/rights-purpose-governance.md",
@@ -96,7 +97,7 @@ def test_transitional_inventory_includes_every_decision():
     discovered = {path for path in discovered if path.relative_to(ARCHITECTURE).as_posix() not in COMPANIONS}
     assert {path.relative_to(ARCHITECTURE).as_posix() for path in discovered} == set(RECORDS)
     actual = Counter(parse_header(path.read_text(encoding="utf-8"))["status"] for path in discovered)
-    assert actual == {"Accepted": 18, "Proposed": 4}
+    assert actual == {"Accepted": 19, "Proposed": 3}
 
 
 @pytest.mark.parametrize("relative", RECORDS)
@@ -105,16 +106,17 @@ def test_decision_retains_its_original_status_date_and_issue(relative: str):
     assert (fields["status"], fields["date"], fields["issue"]) == RECORDS[relative]
 
 
-@pytest.mark.parametrize("relative, identity", [
-    ("decisions/ai-assistance-authority.md", "Contract-ID: `ayvu-assistance-authority-v1`"),
-    ("decisions/rights-purpose-governance.md", "Policy-ID: `ayvu-rights-purpose-v1`"),
+# The assistance authority moved to vocabulary 2 when it was accepted with the AI review amendment (#383).
+@pytest.mark.parametrize("relative, identity, vocabulary", [
+    ("decisions/ai-assistance-authority.md", "Contract-ID: `ayvu-assistance-authority-v1`", "2"),
+    ("decisions/rights-purpose-governance.md", "Policy-ID: `ayvu-rights-purpose-v1`", "1"),
 ])
-def test_proposed_contract_identity_and_vocabulary_are_preserved(relative: str, identity: str):
+def test_contract_identity_and_vocabulary_are_preserved(relative: str, identity: str, vocabulary: str):
     text = (ARCHITECTURE / relative).read_text(encoding="utf-8")
     parse_header(text)
     prefix = re.split(r"^## ", text, maxsplit=1, flags=re.MULTILINE)[0]
     assert re.findall(r"^(?:Contract-ID|Policy-ID): .*", prefix, re.MULTILINE) == [identity]
-    assert re.findall(r"^Vocabulary-Version: .*", prefix, re.MULTILINE) == ["Vocabulary-Version: `1`"]
+    assert re.findall(r"^Vocabulary-Version: .*", prefix, re.MULTILINE) == [f"Vocabulary-Version: `{vocabulary}`"]
 
 
 @pytest.mark.parametrize("relative, implementation", [

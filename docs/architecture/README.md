@@ -18,8 +18,9 @@ Every record opens with `Status`, `Decision-Date`, `Owners` and `Issue`. A compa
 | [ADR: Desktop technology evaluation](decisions/adr-desktop-stack.md) | Accepted |
 | [ADR: Lifecycle and IPC of trusted local workers — DESKTOP-136](decisions/adr-local-worker-isolation.md) | Accepted |
 | [ADR: Native credential storage selection (DESKTOP-129)](decisions/adr-secret-store-adapters.md) | Proposed |
-| [Assistance provenance, transitions and adversarial review](decisions/ai-assistance-authority-transitions.md) | Proposed |
-| [Bounded roles and authority of optional assistance](decisions/ai-assistance-authority.md) | Proposed |
+| [AI review amendment: the post-edit candidate role](decisions/ai-assistance-authority-review.md) | Accepted |
+| [Assistance provenance, transitions and adversarial review](decisions/ai-assistance-authority-transitions.md) | Accepted |
+| [Bounded roles and authority of optional assistance](decisions/ai-assistance-authority.md) | Accepted |
 | [ADR: Content documents and translation units](decisions/content-model.md) | Accepted |
 | [ADR: EPUB format adapter](decisions/epub-format.md) | Accepted |
 | [ADR: Format adapter contract](decisions/format-adapter.md) | Accepted |
