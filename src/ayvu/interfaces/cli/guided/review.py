@@ -1,7 +1,6 @@
 """Guided review (#385): review with the LLM, decide on the suggestions one by one or in bulk, publish the EPUB."""
 from __future__ import annotations
 
-from dataclasses import replace
 from pathlib import Path
 
 import typer
@@ -11,11 +10,9 @@ from ....composition.cli import open_review_progress
 from ....kernel import UserMode
 from ....preferences import AyvuConfig
 from ....review import ReviewExchangeError
-from .. import settings
 from ..commands import ai_review as ai_review_command, review as apply_command
 from ..options import DEFAULT_CACHE_PATH
 from ..render import console
-from .preferences import _update_guided_settings
 
 REVIEWERS = ("ollama", "anthropic", "openai")
 REVIEW_WITH_AI, REVIEW_SUGGESTIONS, REVIEW_PUBLISH, REVIEW_BACK = "1", "2", "3", "0"
@@ -63,11 +60,17 @@ def _run_guided_review(config: AyvuConfig, ctx: typer.Context | None = None) -> 
 def _paths(second: str) -> tuple[Path, Path]:
     epub = Path(typer.prompt("Caminho do EPUB original")).expanduser()
     package = Path(typer.prompt(second)).expanduser()
+    # The commands' own path checks belong to their typer options, which the menu does not go through.
+    for path in (epub, package):
+        if not path.is_file():
+            console.print(f"[red]Arquivo não encontrado:[/red] {path}")
+            raise typer.Exit(1)
     return epub, package
 
 
 def _review_with_ai(config: AyvuConfig) -> AyvuConfig:
-    """Choose the reviewer (saved like the translator's model, in translator_models) and run ai-review."""
+    """Choose the reviewer and run ai-review. The translator's model is only the default answer and is never
+    rewritten: saving the reviewer in ``translator_models`` would silently change the next translation."""
     provider = typer.prompt("Revisor (ollama, anthropic ou openai)", default=_saved_reviewer(config)).strip().lower()
     if provider not in REVIEWERS:
         console.print("[red]Revisor desconhecido.[/red] O LibreTranslate traduz, mas não revisa.")
@@ -76,10 +79,6 @@ def _review_with_ai(config: AyvuConfig) -> AyvuConfig:
     if not model:
         console.print("Cancelado: informe o modelo do revisor.")
         return config
-    if config.translator_models.get(provider) != model:
-        config = _update_guided_settings(settings.configuration_store(), config,
-                                         replace(config, translator_models={**config.translator_models,
-                                                                            provider: model}))
     epub, package = _paths("Caminho do pacote de revisão (CSV)")
     console.print("A revisão não aplica nada: as sugestões vão para um pacote novo.")
     ai_review_command.review_with_ai(UserMode.COMMON, epub, package, f"{provider}:{model}", None, False, False,

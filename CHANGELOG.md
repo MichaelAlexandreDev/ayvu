@@ -11,7 +11,7 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 - Aceitar, editar ou rejeitar as sugestões da revisão por LLM e publicar o EPUB revisado (#385). Menu guiado novo,
   "7 Revisão" (todas as edições com `apply-review`, menos a Lite): revisar com IA (o revisor e o modelo são
-  escolhidos e o modelo fica salvo na configuração, como o do tradutor), revisar as sugestões uma a uma
+  escolhidos a cada vez; o modelo do tradutor aparece como sugestão e nunca é trocado), revisar as sugestões uma a uma
   (aceitar, editar, rejeitar mantendo a tradução de máquina, pular ou sair; uma edição que quebra marcas ou partes
   protegidas é recusada na hora) ou em lote por achado e gravidade, com a contagem confirmada, e gerar o EPUB
   revisado. Comando novo `ayvu ai-review-accept PACOTE [--finding ...] [--severity ...] [--yes]`: conta as sugestões

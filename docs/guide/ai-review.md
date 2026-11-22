@@ -101,7 +101,8 @@ Rejecting a suggestion is not the `rejected` status: that status stops the whole
 decide stays `pending` and keeps the machine translation.
 
 **Guided.** In the main menu choose "Revisão" (option 7). "Revisar com IA" picks the reviewer (provider and
-model; the model is saved in the configuration like the translator's) and runs `ai-review`. "Revisar as
+model; the translator's model for that provider is offered as the default, and the reviewer is never saved, so
+choosing it cannot change your translator) and runs `ai-review`. "Revisar as
 sugestões" opens a package and goes through the pending suggestions one by one: accept, edit, reject, skip or
 quit. An edit that loses a `__AYVU_TAG_n__` mark, adds one, reorders them or changes a protected part is refused
 with the reason, and nothing is saved. The same option works in bulk by finding and severity, with a confirmed

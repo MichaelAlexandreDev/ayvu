@@ -1,6 +1,8 @@
 """The guided "Revisão" menu (#385): review with AI, decide on suggestions one by one or in bulk, publish."""
 from __future__ import annotations
 
+import json
+
 from ayvu.interfaces.cli.app import app
 from ayvu.review import decode_review_package
 from tests.support.ai_acceptance_support import ai_reviewed, unit_outcomes
@@ -84,3 +86,18 @@ def test_the_reviewed_epub_is_generated_from_the_menu(tmp_path, monkeypatch, rev
     assert result.exit_code == 0, text(result)
     assert (tmp_path / "book-reviewed.epub").exists()
     assert list(unit_outcomes(tmp_path).values()) == ["human_accepted_ai_suggestion"]
+
+
+def test_choosing_a_reviewer_model_never_changes_the_translator_model(tmp_path, monkeypatch, reviewing_ollama):
+    # A reviewer saved in translator_models.<provider> would silently change the next translation's model.
+    config = tmp_path / "config" / "ayvu" / "config.json"
+    before = json.loads(config.read_text(encoding="utf-8")) if config.exists() else None
+    missing = tmp_path / "missing"
+
+    result = _menu(tmp_path, monkeypatch, f"7\n1\nollama\nreviewer-only-model\n{missing}.epub\n{missing}.csv\n0\n0\n")
+
+    assert result.exit_code == 0, text(result)
+    assert "Arquivo não encontrado" in text(result)  # a wrong path keeps the menu open
+    after = json.loads(config.read_text(encoding="utf-8")) if config.exists() else None
+    assert after == before
+    assert "reviewer-only-model" not in json.dumps(after)

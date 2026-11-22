@@ -13,8 +13,7 @@ ACCEPTANCE_EDGES = {
         'composition.cli', 'interfaces.cli.render', 'review.exchange_model')),
     *(('ayvu.interfaces.cli.guided.review', f"ayvu.{name}") for name in (
         'composition.cli', 'interfaces.cli.commands.ai_review', 'interfaces.cli.commands.review',
-        'interfaces.cli.guided.preferences', 'interfaces.cli.options', 'interfaces.cli.render',
-        'interfaces.cli.settings', 'preferences.model', 'review.exchange_model')),
+        'interfaces.cli.options', 'interfaces.cli.render', 'preferences.model', 'review.exchange_model')),
     ('ayvu.interfaces.cli.guided.menu', 'ayvu.interfaces.cli.guided.review'),
     ('ayvu.interfaces.cli.app', 'ayvu.interfaces.cli.commands.ai_review_accept'),
 }
