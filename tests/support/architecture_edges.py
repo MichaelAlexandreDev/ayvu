@@ -7,10 +7,11 @@ from .architecture_llm_edges import LLM_EDGES
 from .architecture_remote_edges import REMOTE_EDGES
 from .architecture_usage_edges import USAGE_EDGES
 from .architecture_anthropic_edges import ANTHROPIC_EDGES
+from .architecture_openai_edges import OPENAI_EDGES
 from .architecture_checkpoint_edges import CHECKPOINT_EDGES
 from .architecture_model_label_edges import MODEL_LABEL_EDGES
 ALLOWED_INTERNAL_EDGES = {
-    *MODEL_LABEL_EDGES, *CHECKPOINT_EDGES, *TRANSIENT_EDGES, *CACHE_ONLY_EDGES, *WORKER_EDGES, *LLM_EDGES, *REMOTE_EDGES, *USAGE_EDGES, *ANTHROPIC_EDGES,
+    *MODEL_LABEL_EDGES, *CHECKPOINT_EDGES, *TRANSIENT_EDGES, *CACHE_ONLY_EDGES, *WORKER_EDGES, *LLM_EDGES, *REMOTE_EDGES, *USAGE_EDGES, *ANTHROPIC_EDGES, *OPENAI_EDGES,
     *(("ayvu.translation.local_cache_plan", f"ayvu.{name}") for name in ("knowledge.cache.cache_only", "knowledge.cache.entries", "knowledge.cache.identity", "knowledge.cache.identity_values", "knowledge.cache.scope", "provenance.model", "providers.ports", "translation.plan")),
     *((f"ayvu.knowledge.cache.{a}", f"ayvu.knowledge.cache.{b}") for a, names in (
        ("read_only", "entries identity_values read_only_queries read_only_journal scope schema"),

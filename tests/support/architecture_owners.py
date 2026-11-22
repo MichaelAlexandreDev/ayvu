@@ -96,7 +96,7 @@ OWNERS = {
     "ayvu.composition.builders.rich_options": Owner("composition", "Translation"),
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
-        "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate")},
+        "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),
@@ -109,10 +109,14 @@ OWNERS = {
     "ayvu.preferences.settings": Owner("domain", "Preferences"),
     "ayvu.composition.builders.remote_count": Owner("composition", "Providers"),
     "ayvu.providers.anthropic": Owner("provider", "Providers"),
-    "ayvu.providers.anthropic.schema": Owner("provider", "Providers"),
     "ayvu.providers.anthropic.wire": Owner("provider", "Providers"),
     "ayvu.providers.anthropic.adapter": Owner("provider", "Providers"),
     "ayvu.providers.anthropic.model": Owner("provider", "Providers"),
+    # OpenAI as a remote provider (#382).
+    "ayvu.providers.openai": Owner("provider", "Providers"),
+    "ayvu.providers.openai.wire": Owner("provider", "Providers"),
+    "ayvu.providers.openai.adapter": Owner("provider", "Providers"),
+    "ayvu.providers.openai.model": Owner("provider", "Providers"),
     "ayvu.translation.cache_only_execution": Owner("application", "Translation"),
     "ayvu.composition.builders.translate_transient": Owner("composition", "Transient translation"),
     "ayvu.translation.transient": Owner("application", "Transient translation"),

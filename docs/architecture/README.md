@@ -72,6 +72,7 @@ The operating contracts of each module.
 | [Ollama provider](modules/providers-ollama.md) |
 | [Remote providers and consented egress](modules/providers-remote.md) |
 | [Anthropic provider](modules/providers-anthropic.md) |
+| [OpenAI provider](modules/providers-openai.md) |
 | [Usage, cost and the cost cap](modules/providers-usage.md) |
 | [Recovery](modules/recovery.md) |
 | [Review exchange and application](modules/review.md) |

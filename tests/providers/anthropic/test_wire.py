@@ -7,11 +7,10 @@ import pytest
 
 from ayvu.kernel import JobOperationError
 from ayvu.network.remote_http import RemoteResponse
-from ayvu.providers.anthropic.schema import strict_schema
 from ayvu.providers.anthropic.wire import (
     count_body, call_error, message_body, model_path, parse_count, parse_limits, parse_message,
 )
-from ayvu.providers.llm import FinishReason, ModelCallError, ModelRequest, DecodingSettings, OUTPUT_SCHEMA
+from ayvu.providers.llm import FinishReason, ModelCallError, ModelRequest, DecodingSettings, OUTPUT_SCHEMA, strict_schema
 from tests.support.anthropic_fakes import MODEL, USAGE, message
 
 REQUEST = ModelRequest("system text", json.dumps({"segments": [{"id": "s0", "text": "Hi"}]}),
@@ -35,18 +34,10 @@ def test_the_body_carries_only_what_the_design_allows():
     assert set(count_body(MODEL, REQUEST)) == {"model", "system", "messages"}
 
 
-def test_the_schema_is_strict_and_loses_constraints_without_touching_the_core_copy():
-    schema = {"type": "object", "properties": {"n": {"type": "integer", "minimum": 1, "maximum": 3},
-                                               "minimum": {"type": "string", "maxLength": 4},
-                                               "xs": {"type": "array", "minItems": 1, "uniqueItems": True,
-                                                      "items": {"type": "object", "properties": {}}}}}
-    original = json.dumps(schema)
-    strict = strict_schema(schema)
-    assert json.dumps(schema) == original
-    assert strict["additionalProperties"] is False and strict["properties"]["xs"]["items"]["additionalProperties"] is False
-    assert strict["properties"]["n"] == {"type": "integer"} and strict["properties"]["minimum"] == {"type": "string"}
-    assert strict["properties"]["xs"] == {"type": "array", "items": strict["properties"]["xs"]["items"]}
-    assert message_body(MODEL, REQUEST, "max")["output_config"]["format"]["schema"] == strict_schema(OUTPUT_SCHEMA)
+def test_the_body_uses_the_cores_strict_schema():
+    schema = message_body(MODEL, REQUEST, "max")["output_config"]["format"]["schema"]
+    # The move to providers.llm changed nothing in what Anthropic is sent: the core's schema, unchanged.
+    assert schema == strict_schema(OUTPUT_SCHEMA) == OUTPUT_SCHEMA
 
 
 def test_the_model_id_is_quoted_in_its_path():

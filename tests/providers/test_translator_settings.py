@@ -20,3 +20,11 @@ def test_anything_else_is_a_code_that_never_quotes_the_value(data):
     with pytest.raises(ProviderSetupError) as caught:
         translator_settings(data)
     assert str(caught.value) == "invalid_setting"
+
+
+def test_openai_takes_the_same_effort_levels_and_never_none_or_minimal():
+    for effort in EFFORTS:
+        assert translator_settings({"openai": {"effort": effort}}) == {"openai": {"effort": effort}}
+    for effort in ("none", "minimal", "ultra"):
+        with pytest.raises(ProviderSetupError):
+            translator_settings({"openai": {"effort": effort}})

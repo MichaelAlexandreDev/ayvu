@@ -20,7 +20,7 @@ def test_the_table_is_dated_and_local_providers_cost_nothing():
         resolved = resolve_price(provider, model)
         assert resolved.source is PriceSource.TABLE and resolved.version == PRICE_TABLE_VERSION
         assert cost_micro_usd(resolved.price, 10**9, 10**9, 10**9) == 0
-    assert set(PRICE_TABLE) == {"libretranslate", "ollama", "anthropic"}
+    assert set(PRICE_TABLE) == {"libretranslate", "ollama", "anthropic", "openai"}
 
 
 def test_an_unknown_model_has_no_price_and_its_cost_is_unknown_not_zero():
@@ -93,3 +93,16 @@ def test_the_anthropic_models_are_priced_from_the_table_of_2026_11_21():
     assert resolve_price("anthropic", "claude-unknown-9") is None
     # 1M input, 1M output and 1M cached tokens of Sonnet: 2 + 10 + 0.10 dollars, in micro-dollars.
     assert cost_micro_usd(resolve_price("anthropic", "claude-sonnet-5-5").price, 1_000_000, 1_000_000, 1_000_000) == 12_100_000
+
+
+def test_the_openai_models_are_priced_from_the_table_of_2026_11_21():
+    rows = {model: (price.input, price.output, price.cached_input) for model, price in PRICE_TABLE["openai"].items()}
+    assert rows == {
+        "gpt-6.2-astra": (8, 40, Decimal("0.40")), "gpt-6-astra": (10, 50, 1),
+        "gpt-6.2-sol": (2, 10, Decimal("0.10")), "gpt-6.1-sol": (2, 10, Decimal("0.10")),
+        "gpt-6-sol": (2, 10, Decimal("0.20")), "gpt-6.1-terra": (1, 5, Decimal("0.05")),
+        "gpt-6-luna": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"))}
+    resolved = resolve_price("openai", "gpt-6-luna")
+    assert resolved.source is PriceSource.TABLE and resolved.version == "2026-11-21" == PRICE_TABLE_VERSION
+    assert resolve_price("openai", "gpt-5.4") is None and resolve_price("openai", "gpt-6.2-sol-2026-06-01") is None
+    assert cost_micro_usd(resolve_price("openai", "gpt-6.2-sol").price, 1_000_000, 1_000_000, 1_000_000) == 12_100_000

@@ -9,6 +9,22 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Tradução com OpenAI pela API Responses (#382). `--translator openai --network-policy remote`, com
+  `OPENAI_API_KEY` no ambiente (a chave nunca é gravada nem impressa; `OPENAI_BASE_URL` e as variáveis de
+  organização e projeto são ignoradas) e o modelo em `translator_models.openai`, sem modelo padrão. O texto do
+  livro sai do computador só depois do seu consentimento; o único host é `api.openai.com`, sem SDK e sem proxy
+  do ambiente. O Ayvu envia `store: false` e o cache de prompt em modo explícito sem ponto de corte, então nada
+  fica guardado como estado da aplicação e nenhum trecho do livro é cacheado. No começo da execução real ele
+  confere o modelo (`GET /v1/models/<id>`): modelo inexistente, chave recusada ou modelo já desligado
+  (`shutdown_date`) param antes de qualquer texto. O esforço é `low` por padrão e muda em
+  `translator_settings.openai.effort` (`low` a `max`); ele entra na identidade do cache. A tabela de preços
+  (`2026-11-21`) passa a incluir sete modelos GPT-6; outros modelos usam `prices.openai.<modelo>` no
+  `config.json`. Recusas e o filtro de conteúdo não são repetidos, cortes por tamanho são refeitos em pedaços
+  menores, crédito esgotado ou teto de gasto param o job, e uma resposta de outro modelo (que não seja um
+  snapshot datado do pedido) é rejeitada. O `--dry-run` segue sem requisições; só com consentimento já gravado,
+  a chave e a política `remote` ele conta os tokens de entrada com o provedor. Um rótulo de modelo declarado
+  agora pode ter ponto (`gpt-6.2-sol`). Cache de prompt e a Batches API ainda não existem. Guia: "Translating
+  with OpenAI".
 - Tradução com Claude pela API da Anthropic (#381). `--translator anthropic --network-policy remote`, com
   `ANTHROPIC_API_KEY` no ambiente (a chave nunca é gravada nem impressa) e o modelo em
   `translator_models.anthropic`, sem modelo padrão. O texto do livro sai do computador só depois do seu
