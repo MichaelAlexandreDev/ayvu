@@ -82,6 +82,7 @@ C5_DOCUMENTS = tuple(
         ("decisions", "adr-desktop-stack.md"),
         ("decisions", "adr-secret-store-adapters.md"),
         ("decisions", "ai-assistance-authority-transitions.md"),
+        ("decisions", "ai-assistance-authority-review.md"),
         ("decisions", "rights-purpose-governance.md"),
         ("decisions", "rights-purpose-grants.md"),
         ("decisions", "rights-purpose-retention.md"),

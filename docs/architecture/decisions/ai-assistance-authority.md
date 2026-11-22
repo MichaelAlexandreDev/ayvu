@@ -1,17 +1,41 @@
 # Bounded roles and authority of optional assistance
 
-Status: Proposed
+Status: Accepted
 Decision-Date: `2026-11-10`
 Owners: Ayvu repository owner and maintainer (human acceptance and product); Application + Policies (selection, authorization, classification and limits); Jobs (deadline, cancellation and outcome); Provenance (lineage); Knowledge (glossary); Profiles/Context (profile and deterministic selection); Formats (reconstruction/validation); Infrastructure (future execution and containment).
 Issue: [#166 — DESKTOP-135](https://github.com/DevStarrk1137/ayvu/issues/166).
 
 Contract-ID: `ayvu-assistance-authority-v1`
 
-Vocabulary-Version: `1`
+Vocabulary-Version: `2`
 
-## Proposed decision and scope
+Accepted on 2026-11-22 by the repository owner, with the [AI review amendment](ai-assistance-authority-review.md);
+see the [acceptance record](#acceptance-record).
 
-Propose exactly four optional roles, with `candidate_only` authority.
+## Acceptance record
+
+Accepted on 2026-11-22 by the repository owner, through explicit approval in the development session of
+[#383 (AI-09)](https://github.com/MichaelAlexandreDev/ayvu/issues/383) (translated quotation: "you can continue",
+in answer to the recommended answers Q1 to Q7). The owner accepted every item of the gate below, with these
+amendments, all kept in the [AI review amendment](ai-assistance-authority-review.md):
+
+1. AI post-editing is a fifth `candidate_only` role, `PostEditCandidateGenerator` (E), not Q and S combined.
+   Vocabulary-Version becomes `2`; the Contract-ID is unchanged.
+2. E uses the network policy of translation: Ollama on loopback, a remote provider only with the AI-05
+   consent, never a fallback.
+3. The AI-05 consent admits E's purpose, as it admits translation; #165 still governs corpus, training and export.
+4. Choosing an AI reviewer is the human decision to store its candidates (T1), with the project's retention.
+5. E uses the LLM translation core's limits and its own cost cap, not the fixed J1 ceilings.
+6. Accepting one suggestion, a confirmed bulk accept by category or severity, and marking a spreadsheet row
+   `reviewed` are the human approval (T2).
+7. T, Q, S and L are accepted as written, with no implementation planned; each needs its own issue.
+
+Acceptance implements nothing. It adds no code, runtime, SDK or dependency; #384 and #385 implement E.
+
+## Decision and scope
+
+Exactly four optional roles are defined here, with `candidate_only` authority, and the
+[AI review amendment](ai-assistance-authority-review.md) adds a fifth, E, under the same authority.
 Producing a candidate or finding does not change approved state, approve another
 result or call an application command. Every change covered by this
 matrix requires an explicit human decision, separate from production. Policy alone
@@ -19,12 +43,11 @@ does not approve terminology, quality, style or layout. A future exception requi
 another `Accepted` contract authorizing a single named transition, with its
 actor, scope and evidence; it cannot be inferred from this record.
 
-This record remains `Proposed`. There are no Python ports/DTOs, runtime,
+This record was `Proposed` until the acceptance above. There are no Python ports/DTOs, runtime,
 model catalog/download, prompts, SDK, dependencies, Ayvu AI, MCP,
-adapter, autonomous agent or mutation use case in this delivery.
-No executable assistance contract may begin before final human
-acceptance. Accepting this document in the future also does not implement or authorize
-an adapter, real content or egress.
+adapter, autonomous agent or mutation use case in this record.
+Acceptance does not implement or authorize an adapter, real content or egress for
+T, Q, S or L; E's provider calls are admitted only as the amendment states.
 
 ## Evidence and dependencies in main
 
@@ -53,8 +76,8 @@ no executable test of an assistance contract exists or is claimed.
 ## Vocabulary, names and compatibility
 
 The Contract-ID/Vocabulary-Version pair above jointly versions roles,
-categories, fields, states, authority and limits. The following matrix is the only
-v1 role vocabulary: exactly four case-sensitive literals,
+categories, fields, states, authority and limits. The following matrix and the fifth row of the
+amendment are the only role vocabulary (version 2): exactly five case-sensitive literals,
 without `other`, wildcard, aliases, `x-` extension or dynamic discovery. Unknown
 roles, versions or categories fail closed; never choose the closest match.
 Semantic change requires a new proposed version and explicit acceptance; editorial
@@ -324,6 +347,10 @@ Open questions, without provisional authorization:
    without changing claims? Profiles/Formats contracts remain the owners;
    suggestion and human decision do not dispense with their future accepted implementation.
 
+At acceptance (2026-11-22), the amendment answers questions 1 to 4 for E, and question 5 with the
+existing provider adapters and network policy. For T, Q, S and L, questions 2 to 6 stay open, and those
+roles stay unavailable until an issue answers them.
+
 ## Binary human gate and acceptance checklist
 
 An Ayvu repository owner/maintainer must explicitly accept **each**
@@ -331,7 +358,7 @@ role row, data/authority boundary, approval rule and network/resource
 owner. The exact action is a **separate reviewed change in this file**
 that literally changes `Status: Proposed` to `Status: Accepted` and records
 the acceptance date, responsible role and reviewable reference to the human act
-that accepted all items below. No acceptance is recorded in this delivery.
+that accepted all items below. The [acceptance record](#acceptance-record) is that reference.
 
 Merge, issue closure, publication, approval to publish the proposal,
 passing tests or acceptance of #129/#165 do not satisfy this gate. No executable
@@ -339,12 +366,12 @@ assistance contract may begin before that acceptance. Acceptance does not grant
 PurposeGrant, accept another proposal or authorize an adapter or
 mutation by itself. Any pending item keeps the record Proposed, without partial acceptance.
 
-- [ ] Accept each of the four rows and the closed vocabulary/categories/versioning, without generic or unknown role.
-- [ ] Accept data limits, snapshots/handles, classification, minimization and C1–C8, including forbidden fields and inert text.
-- [ ] Accept T0/T1/T2/T3/D0 separation, human act to store/decide/apply, P1 and no policy approval in this contract.
-- [ ] Accept N1, its owners, future classification under #165, independent denials and absence of transport/fallback.
-- [ ] Accept each T/Q/S/L budget, bounded configuration, CPU/RAM/byte/deadline owners, #126 cancellation and E1/F1.
-- [ ] Accept compatibility with provider/engine, #157, #164, inert style, deterministic QA and FormatAdapter #127/#144; separate runtime in Wave I.
-- [ ] Record AR, AC A01–A22, OP, PS and DV review, distinguishing documentary evidence from still nonexistent execution.
-- [ ] Resolve or safely defer open questions, preserving denial/unavailability where contract or proof is missing.
-- [ ] Record the explicit human act and make the separate status change before starting any executable assistance contract.
+- [x] Accept each of the four rows and the closed vocabulary/categories/versioning, without generic or unknown role.
+- [x] Accept data limits, snapshots/handles, classification, minimization and C1–C8, including forbidden fields and inert text.
+- [x] Accept T0/T1/T2/T3/D0 separation, human act to store/decide/apply, P1 and no policy approval in this contract.
+- [x] Accept N1, its owners, future classification under #165, independent denials and absence of transport/fallback.
+- [x] Accept each T/Q/S/L budget, bounded configuration, CPU/RAM/byte/deadline owners, #126 cancellation and E1/F1.
+- [x] Accept compatibility with provider/engine, #157, #164, inert style, deterministic QA and FormatAdapter #127/#144; separate runtime in Wave I.
+- [x] Record AR, AC A01–A22, OP, PS and DV review, distinguishing documentary evidence from still nonexistent execution.
+- [x] Resolve or safely defer open questions, preserving denial/unavailability where contract or proof is missing.
+- [x] Record the explicit human act and make the separate status change before starting any executable assistance contract.
