@@ -11,12 +11,14 @@ from collections.abc import Mapping
 
 from .errors import ProviderSetupError
 
-# Anthropic's ``output_config.effort`` levels, from the cheapest to the most thorough.
+# Anthropic's ``output_config.effort`` and OpenAI's ``reasoning.effort`` levels (``none`` and ``minimal`` are
+# left out: several models refuse them), from the cheapest to the most thorough.
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 DEFAULT_EFFORT = "low"
 
 # translator -> key -> accepted values
-TRANSLATOR_SETTINGS: Mapping[str, Mapping[str, tuple[str, ...]]] = {"anthropic": {"effort": EFFORTS}}
+TRANSLATOR_SETTINGS: Mapping[str, Mapping[str, tuple[str, ...]]] = {"anthropic": {"effort": EFFORTS},
+                                                                        "openai": {"effort": EFFORTS}}
 
 
 def validated_translator_settings(data: object) -> dict[str, dict[str, str]]:

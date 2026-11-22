@@ -23,7 +23,8 @@ UNKNOWN = "unknown"
 NOT_APPLICABLE = "not_applicable"
 _OPAQUE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
 _PRODUCER = re.compile(r"[a-z0-9][a-z0-9._+@-]{0,63}")
-_MODEL_LABEL = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
+# A dot is allowed so a provider's own id, such as ``gpt-6.2-sol``, is a label (#382).
+_MODEL_LABEL = re.compile(r"[a-z0-9][a-z0-9._-]{0,47}")
 # A model as a server names it, such as Ollama's ``qwen2.5:7b``, pinned by the digest of its weights.
 _OBSERVED_MODEL_NAME = r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}"
 _OBSERVED_MODEL = re.compile(_OBSERVED_MODEL_NAME + r"@[0-9a-f]{64}")

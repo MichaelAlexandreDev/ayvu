@@ -13,7 +13,7 @@ from ayvu.providers.libretranslate.adapter import LIBRETRANSLATE_PRODUCER
 from ayvu.translation.plan import ResolvedTranslationPlan
 
 
-@pytest.mark.parametrize("label", ["a", "model-2026_11", "0", "a" * 48])
+@pytest.mark.parametrize("label", ["a", "model-2026_11", "0", "a" * 48, "gpt-6.2-sol"])
 def test_declared_label_roundtrips_existing_preferences_in_memory(label):
     assert declared_model(label) == "declared:" + label
     original = AyvuConfig.from_dict({"translator_models": {"libretranslate": label}})
@@ -25,7 +25,7 @@ def test_declared_label_roundtrips_existing_preferences_in_memory(label):
     assert AyvuConfig.from_dict(updated.to_dict()).translator_models == original.translator_models
 
 
-@pytest.mark.parametrize("label", ["a", "model-2026_11", "0", "a" * 48])
+@pytest.mark.parametrize("label", ["a", "model-2026_11", "0", "a" * 48, "gpt-6.2-sol"])
 def test_declared_label_is_validated_namespaced_and_persisted(tmp_path, label):
     config = AyvuConfig(translator_models={"libretranslate": label})
     store = ConfigStore(tmp_path / "config.json")
@@ -40,7 +40,7 @@ def test_declared_label_is_validated_namespaced_and_persisted(tmp_path, label):
 
 
 @pytest.mark.parametrize("label", ["", "A", "a" * 49, "two words", "https://server/model", "/tmp/model", "../model",
-                                 "a.b", "a:b", "a@b", "a\nb", "árvore", 12, None])
+                                 ".a", "a:b", "a@b", "a\nb", "árvore", 12, None])
 def test_invalid_labels_are_bounded_errors_without_caller_data(label):
     with pytest.raises(ProvenanceValidationError, match="^invalid_model_label$"):
         declared_model(label)

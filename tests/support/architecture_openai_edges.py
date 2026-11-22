@@ -1,0 +1,21 @@
+"""Reviewed dependencies of OpenAI as a remote provider (#382): the adapter, composed beside Anthropic's."""
+OPENAI_EDGES = {
+    ('ayvu.composition.builders.remote', 'ayvu.providers.openai.adapter'),
+    ('ayvu.providers.openai.adapter', 'ayvu.provenance.model'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.capabilities'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.llm.model'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.llm.settings'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.llm.facts'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.remote'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.translator_settings'),
+    ('ayvu.providers.openai.adapter', 'ayvu.providers.openai.model'),
+    ('ayvu.providers.openai.model', 'ayvu.network.remote_http'),
+    ('ayvu.providers.openai.model', 'ayvu.providers.errors'),
+    ('ayvu.providers.openai.model', 'ayvu.providers.llm.model'),
+    ('ayvu.providers.openai.model', 'ayvu.providers.remote'),
+    ('ayvu.providers.openai.model', 'ayvu.providers.translator_settings'),
+    ('ayvu.providers.openai.model', 'ayvu.providers.openai.wire'),
+    ('ayvu.providers.openai.wire', 'ayvu.network.remote_http'),
+    ('ayvu.providers.openai.wire', 'ayvu.providers.llm.model'),
+    ('ayvu.providers.openai.wire', 'ayvu.providers.llm.schema'),
+}

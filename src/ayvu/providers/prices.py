@@ -69,6 +69,17 @@ PRICE_TABLE: Mapping[str, Mapping[str, ModelPrice]] = {
         "claude-sonnet-5-5": ModelPrice(Decimal("2"), Decimal("10"), Decimal("0.10")),
         "claude-haiku-5-5": ModelPrice(Decimal("0.10"), Decimal("0.50"), Decimal("0.01")),
     },
+    # OpenAI, 2026-11-21, up to 272K input tokens (above it the prices double, far above any chunk Ayvu sends).
+    # ``store`` is false and no prompt cache is requested, so cached reads are rare; written tokens are plain input.
+    "openai": {
+        "gpt-6.2-astra": ModelPrice(Decimal("8"), Decimal("40"), Decimal("0.40")),
+        "gpt-6-astra": ModelPrice(Decimal("10"), Decimal("50"), Decimal("1")),
+        "gpt-6.2-sol": ModelPrice(Decimal("2"), Decimal("10"), Decimal("0.10")),
+        "gpt-6.1-sol": ModelPrice(Decimal("2"), Decimal("10"), Decimal("0.10")),
+        "gpt-6-sol": ModelPrice(Decimal("2"), Decimal("10"), Decimal("0.20")),
+        "gpt-6.1-terra": ModelPrice(Decimal("1"), Decimal("5"), Decimal("0.05")),
+        "gpt-6-luna": ModelPrice(Decimal("0.10"), Decimal("0.50"), Decimal("0.01")),
+    },
 }
 
 

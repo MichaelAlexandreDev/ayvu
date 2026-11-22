@@ -35,7 +35,9 @@ def test_the_body_carries_only_what_the_design_allows():
 
 
 def test_the_body_uses_the_cores_strict_schema():
-    assert message_body(MODEL, REQUEST, "max")["output_config"]["format"]["schema"] == strict_schema(OUTPUT_SCHEMA)
+    schema = message_body(MODEL, REQUEST, "max")["output_config"]["format"]["schema"]
+    # The move to providers.llm changed nothing in what Anthropic is sent: the core's schema, unchanged.
+    assert schema == strict_schema(OUTPUT_SCHEMA) == OUTPUT_SCHEMA
 
 
 def test_the_model_id_is_quoted_in_its_path():

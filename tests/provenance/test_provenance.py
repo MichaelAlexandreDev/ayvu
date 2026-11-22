@@ -245,3 +245,12 @@ def test_values_are_frozen():
         value.record_id = B
     with pytest.raises(FrozenInstanceError):
         value.request.operation = 'other'
+
+
+def test_a_declared_label_may_hold_a_dot_for_a_providers_own_model_id():
+    from ayvu.provenance import ProvenanceValidationError, declared_model
+
+    assert declared_model("gpt-6.2-sol") == "declared:gpt-6.2-sol"
+    for bad in (".gpt", "gpt 6", "GPT-6", "a" * 49, "https://x"):
+        with pytest.raises(ProvenanceValidationError):
+            declared_model(bad)

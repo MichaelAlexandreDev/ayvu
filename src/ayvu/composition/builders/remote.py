@@ -7,8 +7,8 @@
 4. Check the project's consent, asking the owner once through the interface's callback.
 5. Check the book and the cache; only then build the LLM binding whose models make requests.
 
-A refusal at any step sends nothing. Anthropic (AI-07) is registered in ``REMOTE_ADAPTERS`` and OpenAI (AI-08)
-will be; without an entry, a name is not a remote provider. After the book and the cache are checked, an adapter
+A refusal at any step sends nothing. Anthropic (AI-07) and OpenAI (AI-08) are registered in ``REMOTE_ADAPTERS``;
+without an entry, a name is not a remote provider. After the book and the cache are checked, an adapter
 that offers ``verify`` checks its model once (no text is sent), and the limits it returns bound the run's settings.
 """
 from __future__ import annotations
@@ -27,13 +27,15 @@ from ...providers import ProviderSetupError, RemoteModelAdapter, check_remote_ad
 from ...providers.anthropic.adapter import AnthropicAdapter
 from ...providers.libretranslate.client import TranslationRoute, TranslatorError
 from ...providers.llm import LlmSettings
+from ...providers.openai.adapter import OpenAiAdapter
 from ...translation import PreflightError, PreflightPolicyError
 from .llm import LlmBinding
 from .ollama import transport_controls
 from .remote_consent import RemoteEgressNotice, current_gate
 
 # Remote model adapters by translator name.
-REMOTE_ADAPTERS: dict[str, RemoteModelAdapter] = {AnthropicAdapter.ADAPTER_ID: AnthropicAdapter()}
+REMOTE_ADAPTERS: dict[str, RemoteModelAdapter] = {AnthropicAdapter.ADAPTER_ID: AnthropicAdapter(),
+                                                 OpenAiAdapter.ADAPTER_ID: OpenAiAdapter()}
 
 
 def remote_adapter(translator_name: str) -> RemoteModelAdapter | None:
@@ -123,6 +125,8 @@ _CHECK_FAILURES = {
                         "Check translator_models.{name}, or pass --model with a model id the provider lists."),
     "credential_rejected": ("The {name} credential was rejected. Nothing was translated.",
                             "Check {env}. Ayvu never saves it."),
+    "model_shut_down": ("The {name} model has passed its shutdown date. Nothing was translated.",
+                        "Set translator_models.{name} to a model the provider still serves, or pass --model."),
 }
 
 

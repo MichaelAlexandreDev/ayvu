@@ -160,7 +160,7 @@ def is_valid_model_label(label: str) -> bool:
 
 # What each translator's entry names: LibreTranslate a declared label, Ollama an installed model's name.
 MODEL_TRANSLATORS = {'libretranslate': is_valid_model_label, 'ollama': valid_observed_model_name,
-                     'anthropic': valid_observed_model_name}
+                     'anthropic': valid_observed_model_name, 'openai': valid_observed_model_name}
 
 
 def preferences_from_mapping(data: object) -> tuple[GlobalPreferences, bool]:

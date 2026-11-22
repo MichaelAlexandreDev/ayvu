@@ -112,6 +112,11 @@ OWNERS = {
     "ayvu.providers.anthropic.wire": Owner("provider", "Providers"),
     "ayvu.providers.anthropic.adapter": Owner("provider", "Providers"),
     "ayvu.providers.anthropic.model": Owner("provider", "Providers"),
+    # OpenAI as a remote provider (#382).
+    "ayvu.providers.openai": Owner("provider", "Providers"),
+    "ayvu.providers.openai.wire": Owner("provider", "Providers"),
+    "ayvu.providers.openai.adapter": Owner("provider", "Providers"),
+    "ayvu.providers.openai.model": Owner("provider", "Providers"),
     "ayvu.translation.cache_only_execution": Owner("application", "Translation"),
     "ayvu.composition.builders.translate_transient": Owner("composition", "Transient translation"),
     "ayvu.translation.transient": Owner("application", "Transient translation"),
