@@ -1,4 +1,5 @@
-"""Provider usage in the project database: schema version 6, one row per request, counts only (#380)."""
+"""Provider usage in the project database: schema version 6, one row per request, counts only (#380), and the
+request's operation, translation or review, since version 7 (#384)."""
 from __future__ import annotations
 
 import sqlite3
@@ -32,17 +33,47 @@ def columns(database):
         return [row[1] for row in connection.execute("PRAGMA table_info(provider_usage)")]
 
 
-def test_a_fresh_database_gets_the_usage_table_at_version_six(tmp_path):
+def test_a_fresh_database_gets_the_usage_table_at_version_seven(tmp_path):
     database = tmp_path / "project.sqlite"
     usage = open_provider_usage(database, tmp_path / "backups", PROJECT, clock=lambda: NOW)
     assert usage.totals(("job-1",)) == UsageTotals()
     with closing(sqlite3.connect(database)) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone() == (6,)
+        assert connection.execute("PRAGMA user_version").fetchone() == (7,)
     # Counts only: no column could hold a translated or source text.
     assert columns(database) == [
         "request_id", "project_id", "job_id", "document_id", "unit_id", "provider", "model", "characters", "words",
         "input_tokens", "output_tokens", "cached_input_tokens", "cost_micro_usd", "price_version", "price_source",
-        "recorded_at"]
+        "recorded_at", "operation"]
+
+
+def test_a_version_six_database_is_upgraded_with_a_backup_and_its_rows_become_translation(tmp_path):
+    database, backups = tmp_path / "project.sqlite", tmp_path / "backups"
+    seeded(database, 6)
+    with closing(sqlite3.connect(database)) as connection, connection:
+        connection.execute(
+            "INSERT INTO provider_usage (request_id, project_id, job_id, document_id, unit_id, provider, model, characters,"
+            " words, input_tokens, output_tokens, cached_input_tokens, cost_micro_usd, price_version, price_source,"
+            " recorded_at) VALUES ('r0', ?, 'job-0', 'doc', 'unit', 'ollama', 'm', 4, 1, 1, 1, 0, 0, NULL, NULL, 'now')",
+            (PROJECT,))
+    usage = open_provider_usage(database, backups, PROJECT)
+    [backup] = backups.iterdir()
+    with closing(sqlite3.connect(backup)) as snapshot:
+        assert snapshot.execute("PRAGMA user_version").fetchone() == (6,)
+    [row] = usage.records("job-0")
+    assert row.operation == "translation"
+    assert usage.record(record("r1", "job-1", operation="review")) is True
+    assert [item.operation for item in usage.records("job-1")] == ["review"]
+
+
+def test_an_unknown_operation_is_refused_by_the_repository_and_by_the_database(tmp_path):
+    database = tmp_path / "project.sqlite"
+    usage = open_provider_usage(database, tmp_path / "backups", PROJECT)
+    with pytest.raises(ProviderUsageError, match="^invalid_usage_record$"):
+        usage.record(record(operation="summary"))
+    with closing(sqlite3.connect(database)) as connection, pytest.raises(sqlite3.IntegrityError):
+        connection.execute(
+            "INSERT INTO provider_usage (request_id, project_id, job_id, document_id, unit_id, provider, characters,"
+            " words, recorded_at, operation) VALUES ('r9', ?, 'j', 'd', 'u', 'p', 0, 0, 'now', 'summary')", (PROJECT,))
 
 
 def test_a_version_five_database_is_upgraded_with_a_backup_and_keeps_its_jobs(tmp_path):
@@ -84,9 +115,9 @@ def test_rows_belong_to_their_project(tmp_path):
     assert other.totals(("job-1",)) == UsageTotals() and other.records("job-1") == ()
 
 
-def test_a_database_below_version_six_is_refused_by_the_repository_until_migrated(tmp_path):
+def test_a_database_below_version_seven_is_refused_by_the_repository_until_migrated(tmp_path):
     database = tmp_path / "project.sqlite"
-    seeded(database, 5)
+    seeded(database, 6)
     with pytest.raises(ProviderUsageError):
         SqliteProviderUsageRepository(project_migration_runner(), database, PROJECT).record(record())
 

@@ -20,7 +20,8 @@ What each identity keys (checked against its callers at 5796e49):
 - approved memory command fingerprint: ``tm_operations.command_hash`` in the memory store;
 - raw-results reuse dimension: the raw-results payload v2 (#242);
 - LLM prompt digest: the snapshot reference of the LLM core's prompt revision, inside the v2 fingerprint (#375);
-- Ollama capability fingerprint: binds the installed model's digest into every v2 cache key of an Ollama run (#376).
+- Ollama capability fingerprint: binds the installed model's digest into every v2 cache key of an Ollama run (#376);
+- LLM review prompt digest and review semantic fingerprint: the review cache's entries (``review:v1``, #384).
 """
 
 from __future__ import annotations
@@ -49,7 +50,8 @@ from ayvu.knowledge.memory.approved.store import _digest as memory_digest
 from ayvu.knowledge.cache.identity_values import CanonicalValue, SemanticRouteHop
 from ayvu.knowledge.cache.identity import SemanticOperationV2
 from ayvu.provenance.model import ProducerIdentity
-from ayvu.providers.llm import PROMPT_V1
+from ayvu.providers.llm import PROMPT_V1, REVIEW_PROMPT_V1, LlmReviewSettings
+from ayvu.review.ai_review_cache import review_operation
 from ayvu.providers import capability_fingerprint
 from ayvu.providers.ollama.client import InstalledModel
 from ayvu.providers.ollama.discovery import ollama_snapshot
@@ -62,7 +64,7 @@ TEXT = "Olá, leitor — café."
 DOMAIN_TAGS = (
     "ayvu.content", "ayvu.translation_plan", "ayvu.semantic_operation", "ayvu.project_profile",
     "ayvu.profile_snapshot", "ayvu.translation_context", "ayvu.context_content.v1", "ayvu.context_egress.v1",
-    "ayvu.provider_network", "ayvu.llm_prompt",
+    "ayvu.provider_network", "ayvu.llm_prompt", "ayvu.llm_review_prompt",
 )
 
 
@@ -176,6 +178,13 @@ GOLDEN = {
     "llm prompt v1 digest": (
         lambda: PROMPT_V1.digest,
         "029c56321119ead6f898905c7d1202a972c6dce88e4f5319387d10c2360aec0e"),
+    "llm review prompt v1 digest": (
+        lambda: REVIEW_PROMPT_V1.digest,
+        "08bbaf3d81afaf25b8c0e8d54b3d4eaedde60c8e3ad356a2ac86b0bce6bec248"),
+    "review semantic fingerprint": (
+        lambda: review_operation("en", "pt", ProducerIdentity("provider@1", "model@1", "adapter@1", "pipeline@1"),
+                                 "capfp:v1:" + "a" * 64, LlmReviewSettings().semantics()).fingerprint,
+        "sha256:a88ec9d72af37bee5217a69e9a42459734fd110db056b8d9d0839a454f4a4442"),
     "ollama capability fingerprint": (
         lambda: capability_fingerprint(ollama_snapshot(InstalledModel("qwen2.5:7b", "a" * 64),
                                                        datetime(2026, 1, 1, tzinfo=UTC), timeout_seconds=30.0)),

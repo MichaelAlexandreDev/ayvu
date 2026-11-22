@@ -9,6 +9,22 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Revisão da tradução por um LLM, `ayvu ai-review LIVRO PACOTE --reviewer <provedor>:<modelo>` (#384). O revisor
+  (`ollama`, `anthropic` ou `openai`; o LibreTranslate não revisa) lê cada unidade com texto do pacote de revisão,
+  menos as linhas já marcadas `reviewed`, e aponta um achado (`none`, `mistranslation`, `omission`, `addition`,
+  `terminology`, `fluency` ou `style`), a gravidade e, quando tem, uma tradução corrigida. Tudo vai para um pacote
+  novo, de versão 3, com cinco colunas a mais (`ai_finding`, `ai_severity`, `ai_suggestion`, `ai_reason` e
+  `ai_suggestion_fingerprint`); `reviewed_text` continua com a tradução de máquina e `review_status` com `pending`.
+  Nada é aplicado sozinho: o pacote de entrada, a tradução, o cache de tradução e o EPUB não mudam, e o
+  `apply-review` aceita pacotes v2 e v3 sem aplicar nenhuma coluna `ai_*`. Uma sugestão que perde um marcador ou
+  uma parte protegida é descartada com aviso, e o achado fica; uma recusa ou resposta inválida deixa a unidade sem
+  achado, com o código do motivo. O revisor remoto usa a mesma política `remote` e o mesmo consentimento por
+  projeto da tradução (o texto da ajuda de `--consent-remote` agora cita a revisão). As revisões ficam no cache,
+  com identidade própria, e repetir não paga de novo. O uso do revisor vai para `provider_usage` com a coluna nova
+  `operation` (`translation` ou `review`, migração 7 com backup) e um job próprio, e o `--max-cost` é um teto só da
+  revisão: ao atingi-lo, nada é gravado. `--dry-run` estima tokens e custo sem requisições. O relatório, no
+  terminal e em Markdown com `--report`, mostra os achados por categoria e gravidade e o uso do revisor. Guia:
+  "AI review". O harness de avaliação fica para a AI-04 (#378) e o menu guiado para a AI-11 (#385).
 - Tradução com OpenAI pela API Responses (#382). `--translator openai --network-policy remote`, com
   `OPENAI_API_KEY` no ambiente (a chave nunca é gravada nem impressa; `OPENAI_BASE_URL` e as variáveis de
   organização e projeto são ignoradas) e o modelo em `translator_models.openai`, sem modelo padrão. O texto do

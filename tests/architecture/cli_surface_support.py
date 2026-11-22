@@ -64,3 +64,12 @@ def normalize_cost_cap(current):
     assert [(item['opts'], item['default'], item['is_flag'], item['required']) for item in added] == [
         (['--max-cost'], None, False, False)]
     current['parameters'].remove(added[0])
+
+
+def normalize_ai_review(current):
+    """#384 adds the ai-review command: a reviewer writes suggestions into a new v3 package and applies nothing."""
+    command = current['commands'].pop('ai-review')
+    assert [item['name'] for item in command['parameters']] == [
+        'epub_path', 'review_csv', 'reviewer', 'output', 'overwrite', 'dry_run', 'glossary_path', 'cache_path', 'url',
+        'timeout', 'report_path', 'network_policy', 'help']
+    assert next(item for item in command['parameters'] if item['name'] == 'reviewer')['required'] is True

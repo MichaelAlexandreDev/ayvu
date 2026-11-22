@@ -37,7 +37,11 @@ def _identity(value: str, *, comment=False) -> bool:
 def _technical_ai_nodes(source, tree):
     # D9 freezes these two provenance tags. Exempt only their exact enum member,
     # not the module, class, AI attributes elsewhere or commercial selectors.
-    allowed = set()
+    # Reading the frozen tag as ``ActorKind.AI`` or ``SourceKind.AI`` is technical too: the post-edit
+    # candidate role (#384) records its suggestions with that actor. Any other ``.AI`` stays refused.
+    allowed = {node for node in ast.walk(tree)
+               if isinstance(node, ast.Attribute) and node.attr == "AI" and isinstance(node.value, ast.Name)
+               and node.value.id in {"ActorKind", "SourceKind"}}
     if source == "ayvu.provenance.model":
         for node in tree.body:
             if not isinstance(node, ast.ClassDef) or node.name not in {"ActorKind", "SourceKind"}:

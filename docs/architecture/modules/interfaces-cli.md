@@ -53,6 +53,7 @@ the capability it exposes.
 | `AYVU-UC-015` | Preferences: first use, Settings and configuration reading | `preferences.service.get_preferences` / `update_preferences`, via `composition.cli.configuration_store`; facade `config.ConfigStore`, values `preferences.model`; `tests/preferences/test_preferences.py`, `tests/preferences/test_preferences_store.py`, `tests/preferences/test_config.py`, `tests/interfaces/cli/test_cli_root_processing.py` | V1 values and expected revision; resolved prompts | Selected JSON repository; reading creates no configuration; writing validates revision | Snapshot, warnings, refusal and persistence result; presentation retains messages and menus | CLI and framework-free consumer |
 | `AYVU-UC-016` | Create, edit, preview, and select managed glossaries | [`knowledge/glossary/catalog.py`](../../../src/ayvu/knowledge/glossary/catalog.py), [`knowledge/glossary/catalog_store.py`](../../../src/ayvu/knowledge/glossary/catalog_store.py), [`composition/builders/glossary.py`](../../../src/ayvu/composition/builders/glossary.py), [`interfaces/cli/app.py`](../../../src/ayvu/interfaces/cli/app.py) | Trusted managed root, opaque references, entries and revisions | Bounded local JSON catalog; no network | Normalized failures and cooperative cancellation; divergent updates are unavailable; presentation owns prompts and paths | Guided CLI and framework-free consumers with a supplied repository |
 | `AYVU-UC-017` | Revoke remote egress consent: `consent revoke <epub or project id>` | `composition/builders/remote_consent.py`, `projects/consent.py`; `tests/interfaces/cli/test_cli_remote_consent.py` | An EPUB path or a project id; optional provider | Deletes the consent rows of the matching projects in their project databases; no network | Counts of projects and removed records; an unknown project is a bounded failure | CLI and framework-free consumers |
+| `AYVU-UC-018` | Review a translation with an LLM: `ai-review <epub> <package> --reviewer <provider>:<model>` | `review/ai_review.py`, `review/local_ai_review.py`, `review/ai_review_cache.py`, `composition/builders/ai_review.py`; `tests/interfaces/cli/test_cli_ai_review.py` | A v2 or v3 package, its EPUB, the reviewer, optional glossary, output and overwrite policy, dry run | Reads the package and the book; sends units to the reviewer under the translation's network policy and AI-05 consent; writes a new v3 package; records the review job, its usage (`operation = review`), provenance and review cache entries | Its own job and `--max-cost` cap; a stop at the cap writes nothing; failures are bounded codes; nothing is applied | CLI now; the guided menu in AI-11 (#385) |
 
 ## Proposed target ownership
 
@@ -73,6 +74,7 @@ proposals below now point to actually delivered contracts.
 | `AYVU-UC-015` | `preferences.service` | `config.ConfigStore` over `JsonPreferencesRepository`; values in `preferences.model` |
 | `AYVU-UC-016` | `knowledge.glossary.catalog` | `composition.builders.glossary`: managed JSON catalog |
 | `AYVU-UC-017` | `projects.consent` | `composition.builders.remote_consent`: the project database's consent rows |
+| `AYVU-UC-018` | `review.ai_review` | `composition.builders.ai_review`: the reviewer's preflight, `review.local_ai_review` and `review.ai_review_cache` |
 
 ## Interface-only behavior
 
@@ -235,6 +237,7 @@ rendering and selecting paths remain presentation responsibilities.
 | `AYVU-UC-006` | `_run_preview`, `_prepare_preview` |
 | `AYVU-UC-008` | `extract` |
 | `AYVU-UC-009` | `apply_review`, `_print_review_apply_failure` |
+| `AYVU-UC-018` | `ai_review`, `_print_table`, `_review_consent`, `_print_review_failure` |
 | `AYVU-UC-004`, `AYVU-UC-006`, `AYVU-UC-009` | `_validate_with_progress`, `_print_validation_warnings`, `_print_report`, `_has_glossary_summary`, `_print_glossary_warnings`, `_resolve_review_output_path`, `_print_review_export_failure`, `_export_review`, `_finish_translation`, `_with_selection`, `_remote_consent`, `parse_max_cost` |
 | `AYVU-UC-007` | `_print_interrupted_translation`, `_partial_chapter_value`, `_interrupted_output_message`, `_print_processing_translation_states` |
 | `AYVU-UI-004` | `_run_guided_main_flow` |

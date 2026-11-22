@@ -42,6 +42,8 @@ COMMAND_RULES = (
     CommandRule(("resume",), Feature.RESUME_TRANSLATION),
     CommandRule(("extract",), Feature.EXTRACT_MARKDOWN),
     CommandRule(("apply-review",), Feature.REVIEW_APPLY),
+    # The AI review (#384) only writes a package for this human review workflow; it applies nothing.
+    CommandRule(("ai-review",), Feature.REVIEW_APPLY),
     CommandRule(("consent", "revoke"), Feature.TRANSLATE_EPUB),
 )
 MENU_RULES = (

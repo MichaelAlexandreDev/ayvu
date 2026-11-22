@@ -74,3 +74,11 @@ to `config.json`, in US dollars per million tokens:
 
 `cached_input` is optional; `"*"` prices every model of a translator. A price you set wins over the table,
 and the report says `config.json`. An invalid price stops the command with a message before any work.
+
+## An AI review's usage
+
+An [AI review](ai-review.md) is counted and capped apart from the translation it reviews. Its requests are
+recorded with `operation = review` and its own job, its report has its own usage rows, and
+`ayvu --max-cost <amount> ai-review ...` caps the review alone: at the cap it stops and writes nothing,
+and the reviews already paid for stay in the cache. Its `--dry-run` estimates the review's tokens and cost
+with zero requests.

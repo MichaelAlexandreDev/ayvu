@@ -23,7 +23,7 @@ REVIEW_EXPORT_COMMAND_TYPE = "export_review_package"
 REVIEW_VALIDATE_COMMAND_TYPE = "validate_review_package"
 REVIEW_APPLY_COMMAND_TYPE = "apply_review_package"
 REVIEW_COMMAND_VERSION = 1
-REVIEW_PACKAGE_SCHEMA_VERSION = 2
+REVIEW_PACKAGE_SCHEMA_VERSION = 2  # what an export writes; an LLM review writes version 3 (#384)
 MAX_REVIEW_ROWS = 100_000
 MAX_REVIEW_DOCUMENTS = 32_768
 MAX_REVIEW_PACKAGE_BYTES = 64 * 1024 * 1024
@@ -72,11 +72,11 @@ class ReviewPackageIdentity:
     unit_count: int = 0
 
     def __post_init__(self) -> None:
-        if type(self.schema_version) is not int or self.schema_version not in (1, REVIEW_PACKAGE_SCHEMA_VERSION):
+        if type(self.schema_version) is not int or self.schema_version not in (1, REVIEW_PACKAGE_SCHEMA_VERSION, 3):
             raise ReviewApplicationError("unsupported_schema_version")
         if not isinstance(self.package_fingerprint, str) or not _FINGERPRINT.fullmatch(self.package_fingerprint):
             raise ReviewApplicationError("invalid_package_fingerprint")
-        if self.schema_version == REVIEW_PACKAGE_SCHEMA_VERSION:
+        if self.schema_version != 1:
             if (not isinstance(self.package_id, str) or not _PACKAGE_ID.fullmatch(self.package_id)
                     or not isinstance(self.project_id, str) or not isinstance(self.machine_artifact_id, str)
                     or type(self.project_revision) is not int or self.project_revision < 1

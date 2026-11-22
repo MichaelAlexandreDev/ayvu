@@ -14,7 +14,7 @@ from .exchange_model import (
     ReviewPackageRow,
     ReviewReconstructionPlan,
     _hash_text,
-    _header_fields,
+    _identity_fields,
     _locator_fingerprint,
     _validate_package_shape,
 )
@@ -33,8 +33,8 @@ def _expected_context(project: ProjectManifest, machine_artifact: Artifact, desc
                       format_version: str, documents: Sequence[ContentDocument], machine_translations: Mapping[str, str],
                       header: ReviewPackageHeader) -> tuple[list[tuple[ContentDocument, TranslationUnit, str, str, str]], str]:
     expected_header = _project_header(project, machine_artifact, descriptor, header.format_id, format_version)
-    expected_values = _header_fields(expected_header, include_package_id=False)
-    actual_values = _header_fields(header, include_package_id=False)
+    expected_values = _identity_fields(expected_header)
+    actual_values = _identity_fields(header)
     if actual_values != expected_values:
         if header.project_id != project.project_id:
             raise ReviewExchangeError("ownership_mismatch")

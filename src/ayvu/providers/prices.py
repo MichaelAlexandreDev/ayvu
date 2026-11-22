@@ -157,7 +157,10 @@ def _add(left: int | None, right: int | None) -> int | None:
 
 @dataclass(frozen=True)
 class UsageRecord:
-    """One provider request of one job: counts only, never text. ``None`` is unknown."""
+    """One provider request of one job: counts only, never text. ``None`` is unknown.
+
+    ``operation`` says what the request did: ``translation`` or, for an LLM review (#384), ``review``.
+    """
 
     request_id: str
     job_id: str
@@ -173,6 +176,7 @@ class UsageRecord:
     cost_micro_usd: int | None
     price_version: str | None
     price_source: str | None
+    operation: str = "translation"
 
 
 @dataclass(frozen=True)

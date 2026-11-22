@@ -76,6 +76,13 @@ class LlmBinding:
     def __repr__(self) -> str:
         return "LlmBinding()"
 
+    def model(self) -> ModelPort:
+        """A new model, as each worker's provider gets one; the AI review (#384) reviews through it."""
+        return self._model_factory()
+
+    def capabilities(self) -> ProviderCapabilitySnapshot:
+        return self._snapshot(self._clock())
+
     def plan(self, prepared, options):
         return resolve_plan(self._snapshot(self._clock()), LLM_REQUIREMENTS, self.producer,
                             ProviderRoute(options.source, options.target), chunk_limit=options.chunk_limit,

@@ -11,6 +11,7 @@ The package schema and CSV codec have independent versions:
 | Version | Value | Owns |
 | --- | --- | --- |
 | `schema_version` | `2` | Project, source, machine-artifact, format, document, locator, unit, text and protected-part contract |
+| `schema_version` | `3` | Version 2 plus the five informative columns of an LLM review (#384); see [LLM review](#llm-review-384) |
 | `codec_version` | `1` | CSV preamble, metadata spelling, columns, escaping, nulls and byte encoding |
 
 The first CSV record is `AYVU-REVIEW-PACKAGE,2,<canonical JSON metadata>`. The
@@ -221,6 +222,56 @@ as new work under that same policy, with its lineage keyed to the new job. The C
 validation, conflict, cancellation, or application failure. `--overwrite`
 allows replacing an earlier reviewed output, not the source or machine output.
 
+## LLM review (#384)
+
+`ayvu ai-review BOOK PACKAGE --reviewer <provider>:<model>` is role E of the
+[assistance authority amendment](../decisions/ai-assistance-authority-review.md) (`PostEditCandidateGenerator`).
+It reads a v2 or v3 package and writes a new v3 package; it never changes the input package, the machine
+translation, its cache entries or any EPUB.
+
+**Version 3.** The header and the 15 columns of v2, then `ai_finding` (`none`, `mistranslation`, `omission`,
+`addition`, `terminology`, `fluency`, `style`, or empty when not reviewed), `ai_severity` (`minor`, `major`,
+`critical`; empty for none), `ai_suggestion`, `ai_reason` and `ai_suggestion_fingerprint` (SHA-256 of the
+suggestion). The package id and its placeholders are the v2 origin's: `_identity_fields` pins
+`schema_version` to 2 in what the id covers, so v2 identities are unchanged (D9). A v2 package can carry no
+`ai_*` value (`ai_columns_need_v3`). The codec checks the shape only: a severity exactly when the finding is
+not `none`, no suggestion without a finding, a reason without a finding only as Ayvu's code `ayvu:<code>`,
+a fingerprint matching the suggestion, and the row's placeholders in order. `apply-review` accepts v2 and v3
+and never applies an `ai_*` column; `reviewed_text` and `review_status` keep their v2 rules.
+
+**Selection and check** (`review/ai_review.py`). Every unit with visible text is sent, in reading order,
+except rows already `reviewed`; each carries its source and machine translation in local tokens
+(`__AYVU_TAG_n__`), the glossary rules whose term occurs in it and the source of its neighbours. A
+suggestion gets the machine translation's outer whitespace back and passes the translation's strict check
+against the source (`protected_content_is_intact`, the exact tag sequence, no XML-forbidden character) and the
+package placeholder check, or it is dropped and counted while the finding stays (R01). A failed unit gets no
+finding and `ai_reason = ayvu:<code>`. Only the `ai_*` columns change. An answer with an `approved` or
+`review_status` key is invalid as a whole (R02).
+
+**Prompt and reviewer** (`providers/llm/review_prompt.py`, `review_output.py`, `review.py`). The prompt has
+its own revision and digest (tag `ayvu.llm_review_prompt`) and strict schema
+`reviews[{id, finding, severity, suggested_text, reason}]`, all required, the optional ones nullable. Book
+text travels as JSON data. `LlmReviewer` batches one document's units with the run's batch policy and calls
+its model through `calls.call_model`, shared with translation (cost cap, 429 wait, cancellation); a truncated
+or invalid batch is retried unit by unit, and a refusal leaves units without an answer.
+
+**Cache** (`review/ai_review_cache.py`). Reviews live in the v2 cache under value kind `review:v1` and the
+semantic operation `post_edit_review`: reviewer producer and capabilities, review prompt revision, batch and
+decoding settings. The entry's source is the unit's source, machine translation, glossary rules and context,
+so any change of them is another entry. Failed reviews are not cached; a repeated or resumed run pays only
+for what is new.
+
+**Job, usage and lineage** (`review/local_ai_review.py`). The package is first bound to the book by the
+validation `apply-review` runs, on a copy that keeps the machine translation in every row. A review is its
+own job (`ai_review_package`, one per project at a time; a killed one is settled `interrupted` by the next),
+with its own `RunMeter(operation="review")`, so its `provider_usage` rows (schema 7) carry `operation =
+review` and its job id, and `--max-cost` is its own cap (R05: a stop writes nothing). Each review appends one
+provenance record: operation `post_edit_candidate`, actor `ai`, source `ai` (or `cache`), the reviewer as
+producer, the machine unit's record as parent, the machine artifact, and the references `review_prompt`,
+`machine_translation` and, with a suggestion, `suggestion`. Composition (`composition/builders/ai_review.py`)
+prepares the reviewer through the translation preflight of its provider (network policy, credential, the
+project's #379 consent, model check), so a refusal sends nothing (R03).
+
 ## Verification
 
 `tests/review/test_review_exchange_codec.py` covers canonical bytes,
@@ -228,6 +279,9 @@ encoding/version/null rules, formula round-trip, bounds, and redaction.
 `tests/review/test_review_exchange_mapping.py` covers identities/fingerprints,
 duplicate/status failures, and placeholder attacks.
 `tests/review/test_review_exchange_legacy.py` covers legacy refusal.
+`tests/review/test_review_exchange_v3.py`, `test_ai_review.py`, `test_ai_review_cache.py` and
+`test_local_ai_review.py` cover version 3, the review's rules, its cache and job; the command end to end is in
+`tests/interfaces/cli/test_cli_ai_review.py` and `test_cli_ai_review_remote.py`.
 `tests/review/test_review_exchange_epub_integration.py` covers production EPUB
 extraction, namespaced and nested markup, and side-effect instrumentation. The
 tests stage structural reconstruction explicitly and do not publish an EPUB or

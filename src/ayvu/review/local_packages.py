@@ -19,7 +19,8 @@ from ..projects.store import ProjectJsonRepository
 from ..provenance import ProvenanceError, SourceKind, SubjectRef
 from ..provenance.store import SqliteProvenanceRepository
 from . import ReviewApplicationError, ReviewCounts, ReviewPackageExport, ReviewPackageIdentity, ReviewValidationMaterial
-from . import REVIEW_PACKAGE_SCHEMA_VERSION, ReviewExchangeError, ReviewPackage, decode_review_package, encode_review_package, export_review_package
+from . import ReviewExchangeError, ReviewPackage, decode_review_package, encode_review_package, export_review_package
+from .exchange_model import REVIEW_PACKAGE_SCHEMA_VERSIONS
 from . import ReviewImportError, read_review_csv_bytes
 from ..translation import TranslateProjectResult
 from ..translation import OUTPUT_ROLE, RECONSTRUCT_STAGE, RECONSTRUCT_STAGE_VERSION, TRANSLATE_COMMAND_TYPE
@@ -144,7 +145,7 @@ class LocalReviewPackagePort:
         current_identity = self._identity(package, raw)
         if current_identity != identity:
             raise ReviewApplicationError("package_changed")
-        if identity.schema_version != REVIEW_PACKAGE_SCHEMA_VERSION:
+        if identity.schema_version not in REVIEW_PACKAGE_SCHEMA_VERSIONS:
             raise ReviewApplicationError("legacy_reexport_required")
         try:
             context = self._map_context(package, identity, source, cancellation)

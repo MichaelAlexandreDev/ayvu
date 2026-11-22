@@ -12,7 +12,7 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
 | `providers/llm/estimate.py` | The `TokenCounter` and `CostMeter` ports, `estimate_call` and `LlmUsageEstimator` |
 | `providers/llm/core.py` | Fills each result's tokens from `ModelResponse` and reserves from the meter before every call |
 | `preferences/prices.py` | The `prices` preference: validated through `providers.prices`, kept immutable, written back as strings |
-| `projects/usage.py` | The `provider_usage` table (project schema version 6) and `SqliteProviderUsageRepository` |
+| `projects/usage.py` | The `provider_usage` table (project schema version 6, `operation` since 7) and `SqliteProviderUsageRepository` |
 | `translation/usage.py` | `RunMeter`, the invocation's cost cap and usage recorder, `UsageSummary` and `count_words` |
 | `translation/document_bindings.py` | `_ContractProvider` hands each provider result to the recorder port (`UsageRecorder`) |
 | `composition/builders/usage.py` | The price of the selected model, the meter, the binding that carries it and a dry run's estimate |
@@ -90,3 +90,12 @@ The terminal report and the Markdown report (section `## Usage`) show provider c
 tokens in, out and cached, the cost, the cost per 1,000 words, the price table and, with a cap, the cap and
 what was counted against it. A resume also shows the job's total over the jobs it continues. A dry run
 shows `## Usage estimate`: calls, approximate tokens and cost, the worst case and the price table.
+
+## Review usage (#384)
+
+Project schema version 7 adds `provider_usage.operation`, `translation` or `review`; every earlier row is a
+translation's (the column's default), and two triggers refuse any other value, since SQLite checks a new
+column's `CHECK` with a pragma the migration runner refuses. `UsageRecord.operation` defaults to
+`translation`. An LLM review runs its own `RunMeter(operation="review")` bound to its own job id, so its rows,
+its totals and its `--max-cost` are apart from the translation's. A review's dry run uses
+`LlmReviewEstimator`, which renders the batches the review would send, with the same approximations.

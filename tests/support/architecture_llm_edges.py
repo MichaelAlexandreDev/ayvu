@@ -31,6 +31,9 @@ LLM_EDGES = {
     ('ayvu.providers.llm.core', 'ayvu.content.protection'),
     ('ayvu.providers.llm.core', 'ayvu.provenance.model'),
     ('ayvu.providers.llm.core', 'ayvu.providers.llm.batching'),
+    ('ayvu.providers.llm.core', 'ayvu.providers.llm.calls'),
+    *(('ayvu.providers.llm.calls', f"ayvu.{name}") for name in (
+        'providers.llm.estimate', 'providers.llm.failures', 'providers.llm.model', 'providers.ports')),
     ('ayvu.providers.llm.core', 'ayvu.providers.llm.facts'),
     ('ayvu.providers.llm.core', 'ayvu.providers.llm.failures'),
     ('ayvu.providers.llm.core', 'ayvu.providers.llm.model'),

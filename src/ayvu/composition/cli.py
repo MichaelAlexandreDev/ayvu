@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from . import editions, surface_rules
-from .builders import cache_admin, content, glossary, providers, reports, review, rich_provider, translate_project, translate_transient
+from .builders import ai_review, cache_admin, content, glossary, providers, reports, review, rich_provider, translate_project, translate_transient
 from ..review import local_files as review_files
 from .builders.translate_batch import LocalBatchItem, LocalTranslateBatch, project_item_outcome
 from .builders.translate_project import LegacyResources, ProjectTranslation
@@ -120,6 +120,15 @@ def destination_fingerprint(path):
 
 def read_review_input(path):
     return review_files.read_review_input(path)
+
+
+def run_ai_review(**request):
+    """``ayvu ai-review`` (#384): the reviewer's suggestions into a new version 3 package; nothing is applied."""
+    return ai_review.run_ai_review(ai_review.AiReviewRequest(**request), book_checks=check_book_resources)
+
+
+def default_ai_review_output(package_path):
+    return ai_review.default_output(package_path)
 
 
 def _no_cache_check(_path) -> None:

@@ -254,13 +254,14 @@ src/ayvu/
   knowledge/       cache/ (identity, schema, protocol_names, legacy_schema, legacy_format, legacy_stream, legacy_admin_store, repository, interchange, admin, admin_store, admin_v2_store, admin_v2_queries, admin_v2_files, admin_v2_export, admin_v2_records, admin_v2_import);
                    memory/ (fuzzy; approved/ model, service, store); glossary/ (rules, catalog, catalog_store)
   providers/       ports, capabilities, discovery, service, network, session, prices, translator_settings;
-                   libretranslate/ (client, adapter); anthropic/ (adapter, model, wire); openai/ (adapter, model, wire); llm/ (model, prompt, batching, output, failures, facts, settings, core, estimate, schema)
+                   libretranslate/ (client, adapter); anthropic/ (adapter, model, wire); openai/ (adapter, model, wire); llm/ (model, prompt, batching, output, failures, facts, settings, core, calls, estimate, schema,
+                   review, review_prompt, review_output)
   projects/        model, service, store, schema, usage; profiles/ (model, service, store, glossary_store)
   translation/     ports, plan, pipeline, engine, document, chunking, preflight, project, batch, batch_output, report, usage;
                    stages/ (memory_retrieval); context/ (model, execution, source)
   review/          application, exchange, exchange_model, exchange_parts, exchange_mapping,
-                   exchange_codec, exchange_files, csv_export, csv_import;
-                   local_files, local_context, local_packages, local_start, local_operations
+                   exchange_codec, exchange_files, csv_export, csv_import; ai_review, ai_review_model, ai_review_cache;
+                   local_files, local_context, local_packages, local_start, local_operations, local_ai_review
   recovery/        service, store, checkpoint, checkpoint_scan
   composition/     cli, desktop, editions (later); builders/ (including checkpoint and translator selection)
   interfaces/      cli/ (app, commands/, render, progress); desktop/; server/ (later)

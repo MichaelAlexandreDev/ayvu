@@ -45,21 +45,24 @@ remain presentation concerns.
         "AYVU-UC-004",
         "AYVU-UC-005",
         "AYVU-UC-006",
-        "AYVU-UC-007"
+        "AYVU-UC-007",
+        "AYVU-UC-018"
       ]
     },
     "--consent-remote": {
       "kind": "application-policy",
       "mappings": [
         "AYVU-UC-004",
-        "AYVU-UC-005"
+        "AYVU-UC-005",
+        "AYVU-UC-018"
       ]
     },
     "--max-cost": {
       "kind": "application-policy",
       "mappings": [
         "AYVU-UC-004",
-        "AYVU-UC-005"
+        "AYVU-UC-005",
+        "AYVU-UC-018"
       ]
     },
     "--install-completion": {
@@ -106,6 +109,24 @@ remain presentation concerns.
     }
   },
   "commands": {
+    "ai-review": {
+      "use_cases": [
+        "AYVU-UC-018"
+      ],
+      "options": {
+        "--reviewer": "adapter-configuration",
+        "--output": "artifact-destination",
+        "--overwrite": "application-policy",
+        "--dry-run": "application-policy",
+        "--glossary": "domain-input",
+        "--cache": "artifact-destination",
+        "--url": "adapter-configuration",
+        "--timeout": "application-policy",
+        "--report": "artifact-destination",
+        "--network-policy": "application-policy"
+      },
+      "subcommands": {}
+    },
     "apply-review": {
       "use_cases": [
         "AYVU-UC-009"

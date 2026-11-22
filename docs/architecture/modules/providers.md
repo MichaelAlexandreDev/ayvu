@@ -374,6 +374,7 @@ codes only.
 
 The first model adapter, Ollama ([#376](https://github.com/MichaelAlexandreDev/ayvu/issues/376)), has its own
 contract: [Ollama provider](providers-ollama.md). Remote model adapters follow [Remote providers](providers-remote.md).
+The LLM review's prompt, schema and reviewer (`llm/review*.py`, #384) are in [Review](review.md#llm-review-384).
 
 ## Enforced contracts
 
@@ -395,5 +396,5 @@ contract: [Ollama provider](providers-ollama.md). Remote model adapters follow [
 - [test_provider_service](../../../tests/providers/test_provider_service.py).
 - [test_core_batches](../../../tests/providers/llm/test_core_batches.py) and [test_core_failures](../../../tests/providers/llm/test_core_failures.py).
 - [test_prompt](../../../tests/providers/llm/test_prompt.py), [test_batching](../../../tests/providers/llm/test_batching.py) and [test_output](../../../tests/providers/llm/test_output.py).
-- [test_facts](../../../tests/providers/llm/test_facts.py) and [test_settings](../../../tests/providers/llm/test_settings.py).
+- [test_facts](../../../tests/providers/llm/test_facts.py), [test_settings](../../../tests/providers/llm/test_settings.py) and [test_review](../../../tests/providers/llm/test_review.py).
 - [test_llm_binding_identity](../../../tests/composition/test_llm_binding_identity.py) and [test_llm_rich_runtime](../../../tests/composition/test_llm_rich_runtime.py).
