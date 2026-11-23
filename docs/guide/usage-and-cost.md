@@ -10,7 +10,7 @@ After a translation or a resume, the terminal report and the Markdown report hav
 
 | Row | Meaning |
 | --- | --- |
-| Provider calls | Requests sent to the translator in this run |
+| Provider calls | Requests sent to the translator in this run; a batch counts once per text it carried |
 | Characters sent | The characters of those requests |
 | Tokens in / out / cached | What the model reported; `unknown` when it reported nothing, never a guessed zero |
 | Cost (USD) | The cost of this run; `unknown` when the model has no known price |
@@ -57,6 +57,35 @@ The report shows the estimated calls, tokens and cost, labelled **approximate**,
 which is what `--max-cost` would set aside. The estimate assumes nothing is cached yet and counts a repeated
 text once. Tokens are approximated from characters, so a real run usually costs somewhat less than the
 estimate and never more than the worst case. A LibreTranslate dry run is unchanged and shows no estimate.
+
+## Batches: a chapter's texts per request
+
+An LLM translator (Ollama, Claude, OpenAI) sends a chapter's texts in batches by default: up to 16 texts per
+request, fewer when they would pass the request's token budget. The instructions are sent once per batch
+instead of once per text, which cut the cost of a test book by a third to a half without lowering the judged
+quality. Every text still passes the same checks and glossary, and is cached, recorded and priced on its own:
+its usage row holds its share of the batch's tokens, so the shares of a batch add up to what the model
+reported, and **Provider calls** counts one per text. A text that the cache or the translation memory already
+serves is never sent. LibreTranslate is not affected.
+
+The model sees a text's neighbours in a batch, so a batched translation can differ from one made alone: the
+two are cached apart and never serve each other. Before each batch Ayvu checks for cancellation, and a batch's
+answers are cached as each text is finished, so an interrupted run loses at most one batch; `resume` asks for
+those texts again. The cost cap sets aside a batch's whole worst case; when it does not fit, the batch's texts
+are sent one by one, each with its own worst case. A dry run estimates the batches a real run would send.
+
+To send one text per request, as before batching, use the root option `--no-batch` for one run, or set
+`translator_settings.<translator>.batch` to `"off"` in `config.json` (`"chapter"` is the default):
+
+```bash
+uv run ayvu --no-batch translate book.epub --translator ollama
+```
+
+```json
+{"translator_settings": {"ollama": {"batch": "off"}, "anthropic": {"effort": "low", "batch": "off"}}}
+```
+
+A preview, and a run with a translation context, always send one text per request.
 
 ## Setting your own prices
 

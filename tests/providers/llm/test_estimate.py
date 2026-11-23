@@ -92,3 +92,35 @@ def test_a_counter_answer_that_is_not_a_count_falls_back_to_the_approximation(an
     request = render_prompt(settings.prompt, "en", "pt", segments, settings.decoding)
     estimate = estimate_call(request, segments, settings.batch, FakeCounter(answer))
     assert estimate.approximate and estimate.input_tokens == estimate_call(request, segments, settings.batch).input_tokens
+
+
+def test_a_batched_estimate_groups_each_document_as_the_core_sends_its_batches():
+    """#410: one call per planned group of a document, and the calls match what the core really sends."""
+    estimator = LlmUsageEstimator(LlmSettings(), "en", "pt", batched=True)
+    chapters = (PARAGRAPHS[:3], PARAGRAPHS[3:20])
+    model = CountingModel()
+    provider = LlmTranslationProvider(model, LLM_PRODUCER)
+    sent = 0
+    for texts in chapters:
+        for text in texts:
+            estimator.add(text)
+        assert estimator.calls == sent  # nothing counts until the document ends
+        estimator.end_document()
+        requests = tuple(unit_request(index, text) for index, text in enumerate(texts))
+        for group in provider.plan_batch(requests):
+            provider.execute_batch(tuple(requests[index] for index in group))
+        sent = len(model.requests)
+        assert estimator.calls == sent
+    estimator.end_document()
+    assert estimator.calls == len(model.requests) < len(PARAGRAPHS)
+    assert estimator.characters == sum(map(len, PARAGRAPHS))
+    assert within(estimator.input_tokens, sum(tokens for tokens, _ in model.log))
+    assert estimator.worst_output_tokens == len(model.requests) * LlmSettings().decoding.max_output_tokens
+
+
+def test_an_unbatched_estimate_still_counts_one_call_per_text():
+    estimator = LlmUsageEstimator(LlmSettings(), "en", "pt")
+    estimator.add("Hello reader.")
+    estimator.add("Goodbye reader.")
+    estimator.end_document()
+    assert estimator.calls == 2

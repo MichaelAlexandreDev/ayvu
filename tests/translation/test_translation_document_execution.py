@@ -8,7 +8,7 @@ from ayvu.jobs.execution import CancellationSource
 from ayvu.provenance.model import ProducerIdentity
 from ayvu.providers.ports import ProviderRoute
 from ayvu.providers.service import failed_result
-from ayvu.translation.document_contracts import PIPELINE_SAFE_POINTS, SAFE_POINTS, ExecutionContext, TranslationCancelled, TranslationExecutionError
+from ayvu.translation.document_contracts import PIPELINE_BEFORE_BATCH, PIPELINE_SAFE_POINTS, SAFE_POINTS, ExecutionContext, TranslationCancelled, TranslationExecutionError
 from ayvu.translation.document import DocumentTranslator
 from ayvu.kernel import JobFailureFamily, JobWarning, JobCancellationError, JobFailure
 from tests.support.translation_document_support import Glossed, NOW
@@ -161,7 +161,8 @@ def test_a_source_must_declare_the_safe_points(env):
     with pytest.raises(JobCancellationError, match='^undeclared_safe_point$'):
         env.translate(context=env.context(cancellation=CancellationSource(('other',))))
     assert not (env.root / 'ready').exists()
-    assert set(PIPELINE_SAFE_POINTS) | set(ARTIFACT_SAFE_POINTS) == set(SAFE_POINTS)
+    # A run in chapter batches (#410) also declares the point before each batch.
+    assert set(PIPELINE_SAFE_POINTS) | {PIPELINE_BEFORE_BATCH} | set(ARTIFACT_SAFE_POINTS) == set(SAFE_POINTS)
 
 
 def test_a_late_cancellation_does_not_retract_a_finished_document(env):

@@ -17,14 +17,14 @@ from ..ports import (
     ContextFeature, DeliveryState, ProviderRoute, ProviderStatus, TranslationProviderRequest, TranslationProviderResult,
 )
 from ..service import FeatureDecision, decide_features, failed_result
-from .batching import estimate_tokens, plan_batches
+from .batching import plan_batches, prompt_overhead
 from .calls import Outcome, call_model, plus, shares
 from .estimate import CostMeter
 from .facts import CORE_FEATURES
 from .failures import EMPTY_RESULT, OUTPUT_INVALID, OUTPUT_TRUNCATED, PLACEHOLDER_MISMATCH, REFUSAL
 from .model import FinishReason, GlossaryHint, LlmCoreError, ModelPort
 from .output import StructuredOutputError, parse_translations
-from .prompt import PromptSegment, render_prompt, render_user
+from .prompt import PromptSegment, render_prompt
 from .settings import LlmSettings
 
 LLM_SAFE_POINT = "provider_before_request"
@@ -103,13 +103,30 @@ class LlmTranslationProvider:
             segment = PromptSegment(f"s{len(units)}", request.text, _context(request))
             units.append(_Unit(request, segment, route, decision.ignored_advisory))
         if units:
-            source, target = units[0].route.source, units[0].route.target
-            policy = self._settings.batch
-            overhead = estimate_tokens(self._settings.prompt.system + render_user(source, target, (), self._glossary),
-                                       policy)
-            for group in plan_batches(tuple(unit.segment for unit in units), policy, overhead):
+            for group in self._groups(units[0].route, tuple(unit.segment for unit in units)):
                 results.update(self._run(tuple(units[index] for index in group)))
         return tuple(results[item.request_id] for item in requests)
+
+    def plan_batch(self, requests: tuple[TranslationProviderRequest, ...]) -> tuple[tuple[int, ...], ...]:
+        """Indices of ``requests``, grouped in order as ``execute_batch`` would send them, sending nothing (#410).
+
+        A caller sends each group alone; ``execute_batch`` then keeps it as one call, since a segment's id in a
+        group's own call is never longer than its id here. Requests of one language pair only.
+        """
+        if type(requests) is not tuple or any(type(item) is not TranslationProviderRequest for item in requests):
+            raise LlmCoreError("invalid_batch")
+        if not requests:
+            return ()
+        if len({(item.source_locale, item.target_locale) for item in requests}) != 1:
+            raise LlmCoreError("mixed_languages")
+        route = ProviderRoute(requests[0].source_locale, requests[0].target_locale)
+        return self._groups(route, tuple(PromptSegment(f"s{index}", item.text, _context(item))
+                                         for index, item in enumerate(requests)))
+
+    def _groups(self, route: ProviderRoute, segments: tuple[PromptSegment, ...]) -> tuple[tuple[int, ...], ...]:
+        policy = self._settings.batch
+        return plan_batches(segments, policy, prompt_overhead(self._settings.prompt.system, route.source,
+                                                              route.target, self._glossary, policy))
 
     def _failed(self, unit: _Unit, failure: JobFailure, delivery: DeliveryState) -> TranslationProviderResult:
         return failed_result(unit.request, failure, producer=self._producer, delivery=delivery,

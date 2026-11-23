@@ -43,7 +43,8 @@ value of `None` means not known, never zero.
 
 `providers.service.execute` runs a provider so that nothing it does can pass as a
 translation. A value of the wrong type, a different request ID, a conflicting route and
-a raised exception all become typed failures. `KeyboardInterrupt` still propagates.
+a raised exception all become typed failures. `KeyboardInterrupt` still propagates. `execute_batch` does the
+same for a `BatchingProvider` (#410), one checked result per request; a broken batch fails every request.
 
 ### Registry
 
@@ -340,7 +341,7 @@ of [#375](https://github.com/MichaelAlexandreDev/ayvu/issues/375). `ayvu.provide
 | `failures` | Mapping to existing `JobFailure` families |
 | `facts` | Core capability facts and the snapshot that requires every transport fact from the adapter |
 | `settings` | Run settings and the plain semantic values the v2 fingerprint covers |
-| `core` | `LlmTranslationProvider`: pre-request refusals, calls, per-unit fallback, strict result check |
+| `core` | `LlmTranslationProvider`: pre-request refusals, calls, per-unit fallback, strict result check; `plan_batch` names a chapter's groups (#410) |
 | `estimate` | Token estimates, the `TokenCounter` and `CostMeter` ports; usage and cost: [providers-usage](providers-usage.md) |
 
 **Before a call**, with nothing sent: a required feature other than context is `unsupported_required_feature`,
@@ -364,13 +365,12 @@ is restored, since chunks are joined on it.
 
 **Identity.** The plan's `prompt_strategy` is `llm_structured_batch`, its prompt revision is backed by the
 template digest, and its generation parameters hold the batch policy, decoding settings, core version and
-schema revision. A glossary hint makes the glossary native, with a terminology revision bound to its
-reference; the pipeline still applies it after translation. `composition.builders.llm.LlmBinding` builds
-that plan and the provider; `RichTranslationRuntime(binding=...)` uses it, and LibreTranslate stays the
-default binding.
+schema revision, plus `batch_scope=chapter` when a book's units go in chapter batches (#410; absent for one unit
+per request, so those fingerprints did not change). A glossary hint makes the glossary native, with a terminology
+revision bound to its reference; the pipeline still applies it after translation. `composition.builders.llm.LlmBinding`
+builds that plan and the provider; `RichTranslationRuntime(binding=...)` uses it; LibreTranslate is the default.
 
-**Privacy.** Requests, responses, templates and hints have redacted `repr`; parse errors and failures carry
-codes only.
+**Privacy.** Requests, responses, templates and hints have redacted `repr`; parse errors and failures carry codes only.
 
 The first model adapter, Ollama ([#376](https://github.com/MichaelAlexandreDev/ayvu/issues/376)), has its own
 contract: [Ollama provider](providers-ollama.md). Remote model adapters follow [Remote providers](providers-remote.md).

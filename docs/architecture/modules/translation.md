@@ -76,6 +76,7 @@ See [runtime selection](translation-project.md#explicit-runtime-selection-252).
 | `ayvu.translation.document_replay` | Application | Proving and replaying current and ancestor raw results |
 | `ayvu.translation.document_provenance` | Application | Document production and replay lineage |
 | `ayvu.translation.document_bindings` | Application | Provider, cache and memory bindings for the current unit and plan |
+| `ayvu.translation.document_batches` | Application | A document's provider requests planned and sent in batches ahead of its units (#410) |
 | `ayvu.translation.engine` | Application | One book through a format adapter and a unit executor, under the current flow's rules |
 | `ayvu.formats.epub.html_structure` | Format | Traversal, durable units and markup-safe reconstruction |
 
@@ -300,6 +301,21 @@ events, logs and checkpoints. A continuation reuses the previous job's proven ra
 Migration outside this production selection preserves `translations` as `legacy-v1`, without promoting its rows to exact entries. See
 [standalone cache v2](knowledge-cache.md) for locking, recovery and limits.
 
+## Chapter batches (#410)
+
+With a batching provider (`providers.BatchingProvider`: the LLM core), `DocumentTranslator` plans a document's
+requests before its units run. `document_batches.plan_chapter` takes each unit through its stages with
+`dry_run`, so nothing is sent: exact cache, approved memory and legacy memory hits make no request, and a unit
+that reaches the provider makes the requests `pipeline.provider_chunks` names, after protection; a repeated
+text is planned once. The provider's `plan_batch` groups them as its core would. A group is sent through
+`providers.execute_batch` when a unit first asks for one of its answers, after the `pipeline_before_batch` safe
+point, and each answer is recorded at once, per unit. `_ContractProvider` takes a held answer only for an equal
+request (`request_key`: text, languages, route, features, references) and checks it as any other; any other
+request is sent alone. A failed answer is held, so a rejection is never sent twice; one never sent (a batch
+past the cost cap) is not, and its units go alone. Units keep their normal flow; `TranslationEngine` does not
+change. Composition passes the provider only when the plan's `batch_scope` is `chapter`; dry runs, cache-only
+runs and runs with a translation context, whose features are authorized per request, keep one unit per request.
+
 ## Replay
 
 If the semantic fingerprint, document revision and job all match, only post-processing runs. The artifact's
@@ -321,7 +337,8 @@ Because a phase cannot return in one event stream, a second run in the same stre
 
 ## Cancellation
 
-It is observed before each unit, between stages, between chunks and at the artifact's safe points, and a
+It is observed before each unit, between stages, between chunks, before each chapter batch (#410) and at the
+artifact's safe points, and a
 `CancellationSource` must declare `SAFE_POINTS`. It emits the request and its acknowledgement and publishes
 nothing. A call already running finishes first, and emitting the job's outcome stays with the job's owner.
 

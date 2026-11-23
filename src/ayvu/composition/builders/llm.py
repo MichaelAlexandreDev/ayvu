@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import time
 from copy import copy
+from dataclasses import replace
 from datetime import datetime
 from typing import Callable
 
@@ -18,14 +19,32 @@ from ...knowledge.glossary import Glossary, effective_glossary_reference
 from ...provenance import ProducerIdentity
 from ...providers import Capability, ProviderCapabilitySnapshot, ProviderRequirements, ProviderRoute
 from ...providers.llm import (
-    PROMPT_REVISION_NAMESPACE, PROMPT_REVISION_OWNER, GlossaryHint, GlossaryRule, LlmSettings, LlmTranslationProvider,
-    ModelPort,
+    CHAPTER_BATCH_SCOPE, PROMPT_REVISION_NAMESPACE, PROMPT_REVISION_OWNER, GlossaryHint, GlossaryRule, LlmSettings,
+    LlmTranslationProvider, ModelPort,
 )
 from ...translation import resolve_plan
 
 LLM_REQUIREMENTS = ProviderRequirements((Capability.PLAIN_TEXT_INPUT, Capability.PLAIN_TEXT_OUTPUT,
                                          Capability.STRUCTURED_OUTPUT))
 GLOSSARY_HINT_REVISION = ("ayvu", "llm_glossary", 1, "glossary-prompt-hint-v1")
+BATCH_SETTING, BATCH_OFF = "batch", "off"  # translator_settings.<translator>.batch (#410)
+
+
+def chapter_batching(book) -> bool:
+    """A model translator sends a chapter's units in batches unless ``--no-batch`` or ``batch: "off"`` says not to.
+
+    One unit per request is then exactly the run before batching, with the same cache identity.
+    """
+    name = str(getattr(book, "translator_name", "")).strip().lower()
+    settings = (getattr(book, "translator_settings", None) or {}).get(name) or {}
+    return not getattr(book, "no_batch", False) and settings.get(BATCH_SETTING) != BATCH_OFF
+
+
+def batched(binding, book):
+    """The run's binding, batching a chapter's units when it is an LLM binding and batching is on."""
+    if isinstance(binding, LlmBinding) and chapter_batching(book):
+        return binding.with_batch_scope(CHAPTER_BATCH_SCOPE)
+    return binding
 
 
 def glossary_hints(glossary: object) -> tuple[GlossaryHint, ...]:
@@ -68,9 +87,20 @@ class LlmBinding:
     def settings(self) -> LlmSettings:
         return self._settings
 
+    @property
+    def batches(self) -> bool:
+        """Whether each worker hands its provider to the document translator as a batching provider (#410)."""
+        return self._settings.batch_scope is not None
+
     def with_usage(self, meter) -> LlmBinding:
         bound = copy(self)
         bound.usage = meter
+        return bound
+
+    def with_batch_scope(self, scope: str | None) -> LlmBinding:
+        """The scope is in the settings, so the plan's fingerprint names it and the caches of each mode stay apart."""
+        bound = copy(self)
+        bound._settings = replace(self._settings, batch_scope=scope)
         return bound
 
     def __repr__(self) -> str:

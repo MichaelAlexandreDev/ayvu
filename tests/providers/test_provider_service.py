@@ -1,5 +1,6 @@
 import ast
 import logging
+from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
 
@@ -262,3 +263,51 @@ def test_a_refusal_keeps_its_own_code_and_delivery_state_when_routes_differ():
                                             delivery=DeliveryState.NOT_SENT, route=ProviderRoute('en', 'pt', 'es'))
     result = execute(FakeProvider(refusal), item)
     assert result.failure.code == 'route_conflict' and result.delivery is DeliveryState.NOT_SENT
+
+
+class Batching:
+    """A batching provider (#410) answering with whatever ``answer`` builds from the requests."""
+
+    def __init__(self, answer):
+        self.answer, self.seen = answer, []
+
+    def execute_batch(self, requests):
+        self.seen.append(requests)
+        return self.answer(requests)
+
+
+def pair():
+    return request('One'), request('Two', request_id=str(UUID(int=2)))
+
+
+def test_execute_batch_checks_every_result_as_execute_does():
+    from ayvu.providers.service import execute_batch
+    first, second = pair()
+    routed = tuple(replace(item, route=ProviderRoute('en', 'pt')) for item in (first, second))
+    results = execute_batch(Batching(lambda items: (success(items[0]), success(items[1], route=ProviderRoute('en', 'es')))),
+                            routed)
+    assert results[0].status is ProviderStatus.SUCCEEDED
+    assert results[1].failure.code == 'result_route_conflict'
+    swapped = execute_batch(Batching(lambda items: (success(items[1]), success(items[0]))), (first, second))
+    assert [item.failure.code for item in swapped] == ['result_identity_conflict'] * 2
+
+
+@pytest.mark.parametrize('answer,code', [
+    (lambda items: (_ for _ in ()).throw(RuntimeError('quoted book text')), None),
+    (lambda items: (success(items[0]),), 'malformed_provider_result'),
+    (lambda items: [success(item) for item in items], 'malformed_provider_result'),
+], ids=['raises', 'too_few', 'not_a_tuple'])
+def test_a_broken_batch_fails_every_request_and_is_never_a_translation(answer, code):
+    from ayvu.providers.service import execute_batch
+    results = execute_batch(Batching(answer), pair())
+    assert [item.request_id for item in results] == [item.request_id for item in pair()]
+    assert all(item.status is ProviderStatus.FAILED and item.text is None for item in results)
+    assert code is None or {item.failure.code for item in results} == {code}
+    assert all('quoted' not in repr(item) for item in results)
+
+
+@pytest.mark.parametrize('requests', [(), [request()], (request(), 'text')])
+def test_execute_batch_refuses_what_is_not_a_batch_of_requests(requests):
+    from ayvu.providers.service import execute_batch
+    with pytest.raises(ProviderRegistryError, match='invalid_request'):
+        execute_batch(Batching(lambda items: items), requests)

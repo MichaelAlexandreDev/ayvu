@@ -174,6 +174,8 @@ uv run ayvu translate book.epub \
 
 With Ollama or a remote provider, a dry run also estimates tokens and cost without sending anything, and
 `ayvu --max-cost <USD> translate ...` caps a run's cost; see [usage, cost and the cost cap](usage-and-cost.md).
+These LLM translators send a chapter's texts in batches; `ayvu --no-batch translate ...` sends one text per
+request, as before.
 
 Rebuild from the cache only, without calling the translator (see
 [Cache, resume and cache-only](cache-and-resume.md#cache-only-mode)):

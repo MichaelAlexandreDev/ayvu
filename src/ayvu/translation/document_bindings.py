@@ -23,8 +23,34 @@ from ..kernel import LanguagePair, JobFailure, JobFailureFamily
 from .document_contracts import ExactCachePort, MemoryPort, _ProviderStopped
 
 
+def provider_request(translator: Any, document: Any, unit: TranslationUnit, plan: ResolvedTranslationPlan, text: str,
+                     source: str, target: str, features: tuple = ()) -> TranslationProviderRequest:
+    """The request a unit sends for ``text`` under ``plan``; a chapter's batch plan (#410) builds the same."""
+    return TranslationProviderRequest(
+        translator._new_id(), text, source, target, route=plan.route,
+        unit=UnitReference(document.document_id, document.revision_id, unit.unit_id),
+        policy_ref=plan.policy_ref, features=features)
+
+
+def record_usage(translator: Any, run: Any, unit_id: str, request: TranslationProviderRequest, result) -> None:
+    usage = translator._usage
+    if usage is None:
+        return
+    try:
+        usage.record(job_id=run.context.job.job_id, document_id=run.document.document_id,
+                     unit_id=unit_id, request_id=request.request_id, text=request.text,
+                     usage=result.usage, delivery=result.delivery)
+    except Exception:
+        # The request was made; without its record the job's usage would be wrong, so the job stops.
+        raise _ProviderStopped(JobFailure(JobFailureFamily.RESOURCE, "usage_record_failed")) from None
+
+
 class _ContractProvider:
-    """Presents the rich provider as text calls to the stages, checking each result against the plan."""
+    """Presents the rich provider as text calls to the stages, checking each result against the plan.
+
+    A request the chapter's batches already answered (#410) takes that answer, which was recorded when its
+    batch was sent; any other request is sent alone.
+    """
 
     def __init__(self, translator: Any, run: Any, unit: TranslationUnit, plan=None, context=None) -> None:
         self._translator = translator
@@ -44,13 +70,13 @@ class _ContractProvider:
                 execution.authorize(self._context, self._translator._clock())
             except ContextError as error:
                 raise _ProviderStopped(JobFailure(JobFailureFamily.INPUT, error.code)) from None
-        request = TranslationProviderRequest(
-            self._translator._new_id(), text, source, target, route=plan.route,
-            unit=UnitReference(document.document_id, document.revision_id, self._unit.unit_id),
-            policy_ref=plan.policy_ref,
-            features=() if self._context is None or self._context.feature is None else (self._context.feature,))
-        result = execute(self._translator._provider, request)
-        self._record(request, result)
+        request = provider_request(self._translator, document, self._unit, plan, text, source, target,
+            () if self._context is None or self._context.feature is None else (self._context.feature,))
+        batches = self._run.batches
+        result = None if batches is None else batches.take(request)
+        if result is None:
+            result = execute(self._translator._provider, request)
+            record_usage(self._translator, self._run, self._unit.unit_id, request, result)
         for warning in result.warnings:
             self._run.emit(warning)
         if result.status is not ProviderStatus.SUCCEEDED:
@@ -59,18 +85,6 @@ class _ContractProvider:
             # What really ran differs from what was resolved, so a new plan is needed.
             raise _ProviderStopped(JobFailure(JobFailureFamily.PROVIDER_PERMANENT, "plan_invalidated"))
         return result.text
-
-    def _record(self, request: TranslationProviderRequest, result) -> None:
-        usage = self._translator._usage
-        if usage is None:
-            return
-        try:
-            usage.record(job_id=self._run.context.job.job_id, document_id=self._run.document.document_id,
-                         unit_id=self._unit.unit_id, request_id=request.request_id, text=request.text,
-                         usage=result.usage, delivery=result.delivery)
-        except Exception:
-            # The request was made; without its record the job's usage would be wrong, so the job stops.
-            raise _ProviderStopped(JobFailure(JobFailureFamily.RESOURCE, "usage_record_failed")) from None
 
 
 class _PlanBoundCache:

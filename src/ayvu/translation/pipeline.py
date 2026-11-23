@@ -151,6 +151,22 @@ def _translate_around_protected_terms(text: str, provider: TextProvider, source:
     return "".join(output)
 
 
+def _tokens_fit(chunks: list[str], expected_tokens: list[str]) -> bool:
+    """Small chunk limits can split a token. Never send those broken tokens."""
+    return [token for chunk in chunks for token in PROTECTED_TOKEN_PATTERN.findall(chunk)] == expected_tokens
+
+
+def provider_chunks(core: str, chunk_limit: int) -> tuple[str, ...]:
+    """The texts the stages first send to a provider for ``core``, in order (#410).
+
+    Empty when protection cannot keep its tokens whole: the stages then send only the plain fragments of
+    their bounded recovery, which depend on the provider's answers and cannot be known beforehand.
+    """
+    protected = protect_special_terms(core)
+    chunks = split_text(protected.text, limit=chunk_limit)
+    return tuple(chunks) if _tokens_fit(chunks, [token for token, _ in protected.terms]) else ()
+
+
 class LinguisticStages:
     """Runs the fixed stages for one call. It holds no document, project or job identity."""
 
@@ -235,11 +251,7 @@ class LinguisticStages:
         protected = protect_special_terms(core)
         chunks = split_text(protected.text, limit=chunk_limit)
         expected_tokens = [token for token, _ in protected.terms]
-        # Small chunk limits can split a token. Never send those broken tokens.
-        chunk_tokens = [
-            token for chunk in chunks for token in PROTECTED_TOKEN_PATTERN.findall(chunk)
-        ]
-        tokens_fit = chunk_tokens == expected_tokens
+        tokens_fit = _tokens_fit(chunks, expected_tokens)
         translated = None
         self._enter("provider_chunks")
         if tokens_fit:

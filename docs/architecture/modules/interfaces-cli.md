@@ -322,3 +322,6 @@ into micro-dollars and `options._invocation_max_cost` carries it, which `run_sup
 hands to composition with the book; `run.py` adds the configuration's `prices`. `usage_report.py` renders the
 usage rows and the `## Usage` or `## Usage estimate` Markdown section, and the line `run_messages` prints when a
 job stops at its cap (`cost_budget_reached`). The usage contract is `docs/architecture/modules/providers-usage.md`.
+The root `--no-batch` (#410), invocation-scoped and never saved like `--max-cost`, is carried by
+`options._invocation_no_batch` into the book request (`no_batch`) for `translate`, its dry run and `resume`;
+composition then keeps one unit per request for an LLM translator.

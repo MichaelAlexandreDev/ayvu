@@ -21,7 +21,7 @@ from ..projects import resolve_project
 from ..projects.store import ProjectJsonRepository, build_project_request, translation_selections
 from ..translation.preflight import run_translation_preflight as _preflight, run_local_translation_preflight as _local_preflight
 from ..translation.preflight import check_book_resources
-from .builders import checkpoint, remote, remote_consent, selection, usage
+from .builders import checkpoint, llm, remote, remote_consent, selection, usage
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
 from ..translation import EngineObserver, TranslationReport
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
@@ -61,6 +61,7 @@ class _BookRequest:
     prices: dict = field(default_factory=dict, repr=False)  # prices.<translator>.<model> from the configuration
     translator_settings: dict = field(default_factory=dict, repr=False)  # translator_settings.<translator> (#381)
     network_policy: object | None = None  # the invocation's --network-policy, for a dry run's exact count
+    no_batch: bool = False  # the invocation's --no-batch: one unit per request (#410)
 
 
 @dataclass(frozen=True, repr=False)
@@ -240,7 +241,7 @@ def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome
             rich_provider.selected_model(book.translator_models, book.translator_name),
             book.cache_path,
             prepare_offline=book.prepare,
-            binding=usage.metered_binding(getattr(model, "binding", None),
+            binding=usage.metered_binding(llm.batched(getattr(model, "binding", None), book),
                                           rich_provider.selected_model(book.translator_models, book.translator_name), meter),
         ),
         TranslateObserver(

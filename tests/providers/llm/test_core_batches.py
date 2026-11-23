@@ -139,3 +139,29 @@ def test_a_malformed_batch_is_refused_before_any_call(requests, code):
     with pytest.raises(LlmCoreError, match=code):
         provider(model).execute_batch(requests)
     assert model.requests == []
+
+
+def test_plan_batch_names_the_groups_execute_batch_sends_and_sends_nothing():
+    """#410: a caller sends each planned group alone, and each group is then exactly one call."""
+    texts = tuple(f"Paragraph {index}: " + "word " * (5 + index * 7) for index in range(30))
+    model = FakeModel()
+    core = provider(model, batch=BatchPolicy(token_budget=900))
+    requests = batch(*texts)
+    groups = core.plan_batch(requests)
+    assert model.requests == []
+    assert [index for group in groups for index in group] == list(range(len(texts))) and len(groups) > 2
+    for group in groups:
+        core.execute_batch(tuple(requests[index] for index in group))
+    assert [len(ids) for ids in model.batches()] == [len(group) for group in groups]
+    whole = FakeModel()
+    provider(whole, batch=BatchPolicy(token_budget=900)).execute_batch(requests)
+    assert len(whole.requests) == len(groups)
+
+
+def test_plan_batch_refuses_what_execute_batch_refuses():
+    core = provider(FakeModel())
+    assert core.plan_batch(()) == ()
+    with pytest.raises(LlmCoreError, match="mixed_languages"):
+        core.plan_batch((unit_request(0, "One"), unit_request(1, "Two", target="es")))
+    with pytest.raises(LlmCoreError, match="invalid_batch"):
+        core.plan_batch([unit_request(0, "One")])
