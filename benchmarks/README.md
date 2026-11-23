@@ -2,8 +2,10 @@
 
 This harness compares LibreTranslate with LLM providers and models on one corpus, in quality, safety, glossary
 adherence, latency and cost ([#378](https://github.com/MichaelAlexandreDev/ayvu/issues/378)). It writes a
-Markdown report and a JSON file with every per-segment result, and a private form for a blind human review. A
-decision record about the recommended defaults is a separate step that uses these reports.
+Markdown report and a JSON file with every per-segment result, and a private form for a blind human review. The
+runs of 2026-11-23 are summarized in [`reports/2026-11-23-summary.md`](reports/2026-11-23-summary.md), and the
+recommended translator per use case is the Proposed
+[decision record](../docs/architecture/decisions/llm-provider-defaults.md).
 
 The harness lives outside `src/`. It is not part of the installed package, and nothing in CI ever runs a real
 provider. Its unit and smoke tests in `tests/benchmarks/` run in the default `pytest` run with fake providers
