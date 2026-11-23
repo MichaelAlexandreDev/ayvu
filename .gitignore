@@ -45,3 +45,6 @@ AGENTS.local.md
 .claude/settings.local.json
 .claude/skills/graphify/
 .claude/CLAUDE.md
+
+# Rehearsal reports of the evaluation harness (benchmarks/README.md); real reports are committed
+benchmarks/reports/*-fake.*

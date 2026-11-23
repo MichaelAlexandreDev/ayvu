@@ -9,6 +9,17 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Harness de avaliação de provedores em `benchmarks/` (#378), fora do pacote instalado e do CI com provedores
+  reais: `uv run python benchmarks/run_eval.py --models PROVEDOR:MODELO ... (--dry-run | --fake | --real)`.
+  O `--dry-run` estima chamadas, tokens e custo por modelo com o estimador do Ayvu e a tabela de preços datada,
+  sem enviar nada; o `--fake` ensaia tudo com modelos falsos; o `--real` usa os adaptadores reais montados
+  pela composição da CLI, com a política de rede e o consentimento de envio remoto (`--network-policy remote`
+  e `--consent-remote PROVEDOR`), e o `--max-cost` limita cada modelo com o medidor do Ayvu, parando de forma
+  limpa. O relatório (Markdown e JSON por segmento) registra a identidade do produtor como servida, a revisão
+  do prompt, a decodificação, a versão da tabela de preços e o hash do corpus, e mede a checagem estrita do
+  Ayvu, chrF++ (compatível com o sacrebleu, sem dependência nova), aderência ao glossário, latência p50/p95,
+  tokens e custo. Corpus de 30 segmentos em inglês (domínio público e textos do projeto) com 10 referências
+  em português do Brasil ainda em rascunho. O limite de tamanho (D10) passa a valer também para `benchmarks/`.
 - Aceitar, editar ou rejeitar as sugestões da revisão por LLM e publicar o EPUB revisado (#385). Menu guiado novo,
   "7 Revisão" (todas as edições com `apply-review`, menos a Lite): revisar com IA (o revisor e o modelo são
   escolhidos a cada vez; o modelo do tradutor aparece como sugestão e nunca é trocado), revisar as sugestões uma a uma

@@ -1,0 +1,166 @@
+{
+  "corpus_id": "ayvu-eval-en-pt-br-v1",
+  "source_language": "en",
+  "target_language": "pt",
+  "target_variant": "pt-BR",
+  "glossary": "terms.json",
+  "licences": {
+    "public-domain": "Short excerpts of works whose authors died before 1956, so the works are in the public domain in Brazil (author's life plus 70 years) and in the United States (published before 1931). Transcribed from the cited editions with straight quotation marks; no licence or trademark text of any distributor is included.",
+    "project-authored": "Written for this corpus by the Ayvu project and distributed under the project's licence."
+  },
+  "segments": [
+    {
+      "id": "lit-01", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "Pride and Prejudice", "author": "Jane Austen", "death_year": 1817, "url": "https://www.gutenberg.org/ebooks/1342"},
+      "html": "<p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>",
+      "reference": {"text": "É uma verdade universalmente reconhecida que um homem solteiro, dono de uma bela fortuna, deve estar à procura de uma esposa.", "status": "reviewed"}
+    },
+    {
+      "id": "lit-02", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "Pride and Prejudice", "author": "Jane Austen", "death_year": 1817, "url": "https://www.gutenberg.org/ebooks/1342"},
+      "html": "<p>\"My dear Mr. Bennet,\" said his lady to him one day, \"have you heard that Netherfield Park is let at last?\"</p>",
+      "reference": {"text": "\"Meu caro Sr. Bennet\", disse-lhe a esposa certo dia, \"já soube que Netherfield Park finalmente foi alugada?\"", "status": "reviewed"},
+      "glossary_checks": {"required": ["Netherfield Park"], "forbidden": ["Parque Netherfield"]}
+    },
+    {
+      "id": "lit-03", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "A Tale of Two Cities", "author": "Charles Dickens", "death_year": 1870, "url": "https://www.gutenberg.org/ebooks/98"},
+      "html": "<p>It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity.</p>"
+    },
+    {
+      "id": "lit-04", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "Moby-Dick; or, The Whale", "author": "Herman Melville", "death_year": 1891, "url": "https://www.gutenberg.org/ebooks/2701"},
+      "html": "<p>Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.</p>",
+      "reference": {"text": "Chamem-me Ismael. Há alguns anos — não importa quantos exatamente —, tendo pouco ou nenhum dinheiro no bolso e nada de especial que me interessasse em terra, pensei em navegar um pouco e conhecer a parte aquática do mundo.", "status": "reviewed"}
+    },
+    {
+      "id": "lit-05", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "Alice's Adventures in Wonderland", "author": "Lewis Carroll", "death_year": 1898, "url": "https://www.gutenberg.org/ebooks/11"},
+      "html": "<p>Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it.</p>"
+    },
+    {
+      "id": "lit-06", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "Alice's Adventures in Wonderland", "author": "Lewis Carroll", "death_year": 1898, "url": "https://www.gutenberg.org/ebooks/11"},
+      "html": "<p>\"Would you tell me, please, which way I ought to go from here?\" \"That depends a good deal on where you want to get to,\" said the Cat.</p>",
+      "reference": {"text": "\"Poderia me dizer, por favor, que caminho devo tomar daqui?\" \"Isso depende muito de aonde você quer chegar\", disse o Gato.", "status": "reviewed"}
+    },
+    {
+      "id": "lit-07", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "The Adventures of Sherlock Holmes (A Scandal in Bohemia)", "author": "Arthur Conan Doyle", "death_year": 1930, "url": "https://www.gutenberg.org/ebooks/1661"},
+      "html": "<p>To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name.</p>",
+      "reference": {"text": "Para Sherlock Holmes, ela é sempre a mulher. Raramente o ouvi mencioná-la por qualquer outro nome.", "status": "reviewed"},
+      "glossary_checks": {"required": ["Sherlock Holmes"], "forbidden": []}
+    },
+    {
+      "id": "lit-08", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "The Adventures of Sherlock Holmes (A Scandal in Bohemia)", "author": "Arthur Conan Doyle", "death_year": 1930, "url": "https://www.gutenberg.org/ebooks/1661"},
+      "html": "<p>\"You see, but you do not observe. The distinction is clear.\"</p>"
+    },
+    {
+      "id": "lit-09", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "A Christmas Carol", "author": "Charles Dickens", "death_year": 1870, "url": "https://www.gutenberg.org/ebooks/46"},
+      "html": "<p>Marley was dead: to begin with. There is no doubt whatever about that.</p>",
+      "reference": {"text": "Marley estava morto, para começar. Não há a menor dúvida quanto a isso.", "status": "reviewed"}
+    },
+    {
+      "id": "lit-10", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "death_year": 1910, "url": "https://www.gutenberg.org/ebooks/74"},
+      "html": "<p>\"TOM!\" No answer. \"TOM!\" No answer. \"What's gone with that boy, I wonder? You TOM!\"</p>"
+    },
+    {
+      "id": "lit-11", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "The Time Machine", "author": "H. G. Wells", "death_year": 1946, "url": "https://www.gutenberg.org/ebooks/35"},
+      "html": "<p>The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us.</p>"
+    },
+    {
+      "id": "lit-12", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "The Call of the Wild", "author": "Jack London", "death_year": 1916, "url": "https://www.gutenberg.org/ebooks/215"},
+      "html": "<p>Buck did not read the newspapers, or he would have known that trouble was brewing, not alone for himself, but for every tide-water dog, strong of muscle and with warm, long hair, from Puget Sound to San Diego.</p>"
+    },
+    {
+      "id": "lit-13", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "Dracula", "author": "Bram Stoker", "death_year": 1912, "url": "https://www.gutenberg.org/ebooks/345"},
+      "html": "<p>\"Welcome to my house! Enter freely and of your own will!\"</p>"
+    },
+    {
+      "id": "lit-14", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "Frankenstein; or, The Modern Prometheus", "author": "Mary Wollstonecraft Shelley", "death_year": 1851, "url": "https://www.gutenberg.org/ebooks/84"},
+      "html": "<p>You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.</p>"
+    },
+    {
+      "id": "lit-15", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "The Importance of Being Earnest", "author": "Oscar Wilde", "death_year": 1900, "url": "https://www.gutenberg.org/ebooks/844"},
+      "html": "<p>Algernon. Did you hear what I was playing, Lane? Lane. I didn't think it polite to listen, sir.</p>"
+    },
+    {
+      "id": "lit-16", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "The Wind in the Willows", "author": "Kenneth Grahame", "death_year": 1932, "url": "https://www.gutenberg.org/ebooks/289"},
+      "html": "<p>The Mole had been working very hard all the morning, spring-cleaning his little home.</p>"
+    },
+    {
+      "id": "lit-17", "kind": "prose", "licence": "public-domain",
+      "work": {"title": "The Wonderful Wizard of Oz", "author": "L. Frank Baum", "death_year": 1919, "url": "https://www.gutenberg.org/ebooks/55"},
+      "html": "<p>Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer's wife.</p>",
+      "reference": {"text": "Dorothy morava no meio das grandes pradarias do Kansas, com o tio Henry, que era fazendeiro, e a tia Em, que era a esposa do fazendeiro.", "status": "reviewed"}
+    },
+    {
+      "id": "lit-18", "kind": "dialogue", "licence": "public-domain",
+      "work": {"title": "A Christmas Carol", "author": "Charles Dickens", "death_year": 1870, "url": "https://www.gutenberg.org/ebooks/46"},
+      "html": "<p>\"Bah!\" said Scrooge, \"Humbug!\"</p>"
+    },
+    {
+      "id": "tec-01", "kind": "technical", "licence": "project-authored",
+      "html": "<p>Run `uv sync --extra dev` to install the development tools, then run `uv run pytest -q` before you push.</p>",
+      "reference": {"text": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento e depois execute `uv run pytest -q` antes de enviar as alterações.", "status": "reviewed"}
+    },
+    {
+      "id": "tec-02", "kind": "technical", "licence": "project-authored",
+      "html": "<p>The settings live in ~/.config/ayvu/config.json; set translator_models.ollama to the name of an installed model.</p>"
+    },
+    {
+      "id": "tec-03", "kind": "technical", "licence": "project-authored",
+      "html": "<p>If the server answers with HTTP 429, wait for the time given in the Retry-After header before you send the request again.</p>"
+    },
+    {
+      "id": "tec-04", "kind": "technical", "licence": "project-authored",
+      "html": "<p>Open https://example.org/docs/api in your browser to read the reference, and call the /translate endpoint once per request.</p>"
+    },
+    {
+      "id": "tec-05", "kind": "technical", "licence": "project-authored",
+      "html": "<p>Every commit that changes the cache key must also bump SCHEMA_VERSION and add a migration test.</p>",
+      "glossary_checks": {"required": ["commit", "cache"], "forbidden": ["comprometimento"]}
+    },
+    {
+      "id": "tec-06", "kind": "technical", "licence": "project-authored",
+      "html": "<p>Clone the repository with git clone https://example.org/ayvu.git, create a branch, and open a pull request when the tests pass.</p>",
+      "reference": {"text": "Clone o repositório com git clone https://example.org/ayvu.git, crie uma branch e abra um pull request quando os testes passarem.", "status": "reviewed"},
+      "glossary_checks": {"required": ["repositório", "pull request", "branch"], "forbidden": ["solicitação de pull", "solicitação de recebimento"]}
+    },
+    {
+      "id": "mkp-01", "kind": "markup", "licence": "project-authored",
+      "html": "<p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save the file, or choose <em>Save As</em> from the <strong>File</strong> menu.</p>",
+      "reference": {"text": "Pressione Ctrl+S para salvar o arquivo ou escolha Salvar como no menu Arquivo.", "status": "reviewed"}
+    },
+    {
+      "id": "mkp-02", "kind": "markup", "licence": "project-authored",
+      "html": "<p>The <a href=\"https://example.org/library\">online library</a> keeps thousands of books that anyone may read for free.</p>"
+    },
+    {
+      "id": "mkp-03", "kind": "markup", "licence": "project-authored",
+      "html": "<p>She whispered, <em>\"Not yet,\"</em> and closed the door behind her without a sound.</p>"
+    },
+    {
+      "id": "mkp-04", "kind": "markup", "licence": "project-authored",
+      "html": "<p>See <a href=\"#chapter-2\">the second chapter</a> for the full list of <strong>supported formats</strong>.</p>"
+    },
+    {
+      "id": "mkp-05", "kind": "markup", "licence": "project-authored",
+      "html": "<p>The function returns <code>None</code> when the <em>cache</em> is empty, and raises an error otherwise.</p>",
+      "glossary_checks": {"required": ["cache"], "forbidden": []}
+    },
+    {
+      "id": "mkp-06", "kind": "markup", "licence": "project-authored",
+      "html": "<p>Water, or H<sub>2</sub>O, boils at a lower temperature on a high mountain than at sea level.</p>"
+    }
+  ]
+}

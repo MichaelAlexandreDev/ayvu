@@ -118,6 +118,8 @@ Run `uv run ayvu --help` or `uv run ayvu <command> --help` for every option.
   (system Python, 3.11 and 3.14), Debian, Fedora, Arch and a constrained target (1 CPU, 1 GB).
 - A size ratchet keeps files under 400 lines and functions under 80; legacy outliers may only shrink.
 - Behaviour changes ship with accepted decision records and side-by-side comparisons of real CLI runs.
+- A [provider evaluation harness](benchmarks/README.md) compares LibreTranslate and LLM models on a small
+  public-domain corpus in quality, safety, glossary adherence, latency and cost; it never runs in CI.
 
 To run the tests:
 
