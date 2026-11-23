@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "tests" / "size_ratchet.json"
-SCOPES = ("src/ayvu", "tests", "scripts")
+SCOPES = ("src/ayvu", "tests", "scripts", "benchmarks")
 FILE_LIMIT = 400
 FUNCTION_LIMIT = 80
 
