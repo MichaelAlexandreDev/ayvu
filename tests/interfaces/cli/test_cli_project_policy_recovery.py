@@ -22,7 +22,7 @@ def test_a_protected_book_is_refused_before_anything_starts(tmp_path, monkeypatc
     result, session = _run(tmp_path, monkeypatch, *arguments, source=source)
 
     assert result.exit_code == 1
-    assert "protegido" in result.output and "encrypted_content" in result.output
+    assert "DRM" in result.output and "encrypted_content" in result.output
     assert not session.posts and not (tmp_path / "out.epub").exists() and source.read_bytes() == before
     assert not ResumeStateStore(tmp_path / "processing").scan().running
 
@@ -39,7 +39,7 @@ def test_a_protected_book_is_refused_by_the_preview_too(tmp_path, monkeypatch):
     source = _book(tmp_path / "book.epub", extra=(("META-INF/encryption.xml", ENCRYPTED_DOCUMENT),))
     result, session = _run(tmp_path, monkeypatch, mode_args=["--mode", "developer", "--preview", str(source)], source=source)
 
-    assert result.exit_code == 1 and "protegido" in result.output and not session.posts
+    assert result.exit_code == 1 and "DRM" in result.output and not session.posts
 
 
 def test_the_resume_command_cannot_get_a_protected_book_through(tmp_path, monkeypatch):
@@ -52,7 +52,7 @@ def test_the_resume_command_cannot_get_a_protected_book_through(tmp_path, monkey
     monkeypatch.setattr("ayvu.providers.libretranslate.client.requests.Session", lambda: session)
     result = runner.invoke(app, ["--mode", "developer", "resume", str(plain), "--target", "pt"])
 
-    assert result.exit_code == 1 and "protegido" in result.output and not session.posts
+    assert result.exit_code == 1 and "DRM" in result.output and not session.posts
 
 
 def test_a_font_with_the_standard_obfuscation_is_not_a_protected_book(tmp_path, monkeypatch):

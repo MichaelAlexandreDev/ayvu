@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from rich.console import Console
 from rich.table import Table
+from pathlib import Path
+from ...composition.cli import open_content_use_cases
 from ...kernel import UserMode
 from ...providers import DiscoveredLanguage
 
@@ -18,6 +20,37 @@ _BOOK_PROTECTED = (
     "Este EPUB tem conteúdo protegido ou criptografado.",
     "O Ayvu não traduz nem remove essa proteção. Escolha um EPUB sem proteção. O original não foi alterado.",
 )
+
+
+_DRM_CODES = frozenset({"encrypted_content", "encrypted_member"})
+_DRM_KINDS = {
+    "adobe_adept": ", tipo Adobe ADEPT, usado por várias lojas de e-books",
+    "readium_lcp": ", tipo Readium LCP, usado por bibliotecas e livrarias digitais",
+    "apple_fairplay": ", tipo Apple FairPlay, usado pela Apple Books",
+}
+
+
+def _drm_refusal(scheme: str | None) -> tuple[str, str]:
+    """Explains a DRM refusal and points to copies Ayvu can translate. It names no way around the protection."""
+    return (
+        f"Este livro tem DRM (proteção da loja{_DRM_KINDS.get(scheme, '')}): "
+        "o texto está cifrado e só um leitor autorizado consegue lê-lo.",
+        "O Ayvu não remove DRM, então não consegue traduzir este arquivo. O original não foi alterado.\n"
+        "Para traduzir: procure uma edição sem DRM na loja ou na editora "
+        '(algumas lojas indicam "sem DRM" ou "DRM-free"), '
+        "ou use uma fonte de domínio público, como o Project Gutenberg ou o Standard Ebooks.",
+    )
+
+
+def _drm_scheme_of(source: Path | None) -> str | None:
+    return None if source is None else open_content_use_cases().drm_scheme(source)
+
+
+def _failure_template(code: str, source: Path | None) -> tuple[str, str] | None:
+    """The text for a book the Ayvu refuses to open as protected, naming the protection when the file says."""
+    if code in _DRM_CODES:
+        return _drm_refusal(_drm_scheme_of(source))
+    return _TRANSLATION_FAILURES.get(code) if _TRANSLATION_FAILURES.get(code) is _BOOK_PROTECTED else None
 
 
 _BOOK_UNSAFE = (
@@ -183,7 +216,7 @@ def _print_epub_read_error(detail: str, mode: UserMode) -> None:
 _CONTENT_NAME_FAILURES = frozenset({"unsafe_output_name", "duplicate_output_target"})
 
 
-def _print_content_failure(code: str, mode: UserMode) -> None:
+def _print_content_failure(code: str, mode: UserMode, source: Path | None = None) -> None:
     """Says which side failed: the book, a chapter's name or the chosen output."""
     if code in _CONTENT_NAME_FAILURES:
         _print_expected_error(
@@ -206,10 +239,9 @@ def _print_content_failure(code: str, mode: UserMode) -> None:
             mode,
             detail=code,
         )
-    elif _TRANSLATION_FAILURES.get(code) is _BOOK_PROTECTED:
+    elif (template := _failure_template(code, source)) is not None:
         # A protected book is not a broken one, so "confirm that it is valid" would send the person the wrong way.
-        message, hint = _BOOK_PROTECTED
-        _print_expected_error(message, hint, mode, detail=code)
+        _print_expected_error(template[0], template[1], mode, detail=code)
     else:
         _print_epub_read_error(code, mode)
 

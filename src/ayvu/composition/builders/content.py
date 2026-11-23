@@ -8,6 +8,7 @@ from ...formats import (
     ExportVisibleContent, ExportVisibleContentRequest, ExportVisibleContentResult, InspectContent,
     InspectContentRequest, InspectContentResult, OutputDirectoryRef, SourceRef,
 )
+from ...formats.epub.drm import detect_drm_scheme
 from ...formats.epub.adapter import EPUB_REGISTRATION, epub_format_adapter
 from ...formats.local import LocalFormatSource
 from ...formats import FormatRegistry, FormatService
@@ -21,6 +22,15 @@ class ContentUseCases:
 
     def __repr__(self) -> str:
         return "ContentUseCases()"
+
+    def drm_scheme(self, path: Path) -> str | None:
+        """The protection a refused book declares (``DrmScheme.value``), read from the package only."""
+        try:
+            with path.open("rb") as stream:
+                scheme = detect_drm_scheme(stream)
+        except OSError:
+            return None
+        return None if scheme is None else scheme.value
 
     def inspect_path(self, path: Path) -> InspectContentResult:
         return self.inspect.execute(InspectContentRequest(SourceRef("cli_input"), LocalFormatSource(path)))
@@ -36,6 +46,7 @@ def open_content_use_cases() -> ContentUseCases:
     registry.register(EPUB_REGISTRATION, epub_format_adapter())
     formats = FormatService(registry)
     return ContentUseCases(InspectContent(formats), ExportVisibleContent(formats, MarkdownDirectoryWriter()))
+
 
 
 __all__ = ["ContentUseCases", "LocalFormatSource", "open_content_use_cases"]

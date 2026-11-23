@@ -10,7 +10,7 @@ from .contracts import TranslationReport
 from ...composition.cli import _BookOutcome, legacy_cache_notice
 from ...kernel import UserMode
 
-from .render import _TRANSLATION_FAILURES, _print_expected_error, console
+from .render import _DRM_CODES, _TRANSLATION_FAILURES, _drm_refusal, _drm_scheme_of, _print_expected_error, console
 from .usage_report import budget_line
 
 
@@ -50,9 +50,13 @@ def _print_project_failure(code: str, mode: UserMode) -> None:
     _print_expected_error("Não foi possível resolver o projeto local.", next_step, mode, detail=code)
 
 
-def _print_translation_failure(outcome: _BookOutcome, output_path: Path, mode: UserMode) -> None:
+def _print_translation_failure(outcome: _BookOutcome, output_path: Path, mode: UserMode,
+                               source: Path | None = None) -> None:
     code = outcome.failure or outcome.warning or "unexpected_error"
-    template = _TRANSLATION_FAILURES.get(code) or _TRANSLATION_FAILURES["unexpected_error"]
+    if code in _DRM_CODES:
+        template = _drm_refusal(_drm_scheme_of(source))
+    else:
+        template = _TRANSLATION_FAILURES.get(code) or _TRANSLATION_FAILURES["unexpected_error"]
     detail = str(outcome.raised) if outcome.raised is not None and str(outcome.raised) else code
     _print_expected_error(template[0], template[1].format(output=output_path), mode, detail=detail)
     if code == "cost_budget_reached" and outcome.usage is not None:

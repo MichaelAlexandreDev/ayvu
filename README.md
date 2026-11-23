@@ -133,7 +133,9 @@ uv run pytest
 ## Usage notice
 
 Ayvu is meant for personal use, study and accessibility with EPUB files you provide. It does not
-remove DRM, does not download books, and must not be used to distribute copyrighted content. Books,
+remove DRM, does not download books, and must not be used to distribute copyrighted content. A book with DRM is
+refused with an explanation and a pointer to DRM-free and public-domain editions (see
+[Books with DRM](docs/guide/translating.md#books-with-drm)). Books,
 caches and private glossaries stay out of Git by default.
 
 ## Limitations
