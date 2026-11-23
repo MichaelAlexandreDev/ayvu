@@ -97,7 +97,8 @@ OWNERS = {
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
         "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema",
-        ".calls", ".review", ".review_prompt", ".review_output", ".work_profile", ".profile_prompt", ".profiler")},
+        ".calls", ".review", ".review_prompt", ".review_output", ".work_profile", ".profile_prompt", ".profiler",
+        ".style", ".style_passages", ".style_sampler")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),
@@ -253,4 +254,10 @@ OWNERS = {
     "ayvu.composition.builders.translation_preparation": Owner("composition", "Translation"),
     **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
         "commands.work_profile", "guided.work_profile", "work_profile_view")},
+    # The translation style (#419): its store, its composition, the perfil options and the guided screen.
+    "ayvu.projects.translation_style_store": Owner("infrastructure", "Projects"),
+    **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in (
+        "translation_style", "style_samples")},
+    **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
+        "commands.translation_style", "guided.translation_style", "translation_style_view")},
 }

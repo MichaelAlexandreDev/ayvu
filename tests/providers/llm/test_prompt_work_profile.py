@@ -1,5 +1,6 @@
-"""The approved work profile in the translation request (#418): prompt v2, the ``work_profile`` data key and the
-semantic identity. Without a profile, requests and identity are byte-identical to main before #418."""
+"""The approved work profile in the translation request (#418): the ``work_profile`` data key, its rule and the
+semantic identity. Prompts v1 and v2 still render as they did; since #419 every LLM run uses prompt v3 of its style,
+which keeps the profile rule as v2 wrote it."""
 from __future__ import annotations
 
 import hashlib
@@ -8,7 +9,7 @@ import json
 import pytest
 
 from ayvu.providers.llm import (
-    DEFAULT_PROMPT, PROMPT_V1, PROMPT_V2, WORK_PROFILE_PROMPT, DecodingSettings, GlossaryHint, GlossaryRule,
+    DEFAULT_PROMPT, PROMPT_V1, PROMPT_V2, STYLE_PROMPTS, DecodingSettings, GlossaryHint, GlossaryRule,
     LlmCoreError, LlmSettings, LlmTranslationProvider, PromptSegment, render_prompt,
 )
 from tests.support.llm_fakes import LLM_PRODUCER, FakeModel, unit_request
@@ -28,15 +29,21 @@ def digest(request) -> str:
     return hashlib.sha256(json.dumps([request.system, request.user, request.response_schema_json]).encode()).hexdigest()
 
 
-def test_without_a_profile_the_request_is_byte_identical_to_main():
+def test_prompt_v1_still_renders_the_request_of_main_byte_for_byte():
     request = render_prompt(PROMPT_V1, "en", "pt", SEGMENTS, DecodingSettings(), GLOSSARY)
     assert digest(request) == MAIN_REQUEST_DIGEST
     assert digest(render_prompt(PROMPT_V1, "en", "pt", SEGMENTS, DecodingSettings(), GLOSSARY, None)) == MAIN_REQUEST_DIGEST
-    assert DEFAULT_PROMPT is PROMPT_V1 and "work_profile" not in PROMPT_V1.system
+    assert "work_profile" not in PROMPT_V1.system
+
+
+def test_since_419_the_default_prompt_is_v3_balanced_and_keeps_the_profile_rule():
+    # Deliberate (#419): with no choice, a run uses the balanced style, so it no longer sends main's prompt v1.
+    assert DEFAULT_PROMPT is STYLE_PROMPTS["equilibrado"] and DEFAULT_PROMPT.revision == 3
+    assert DEFAULT_PROMPT != PROMPT_V1 and PROFILE_RULE in DEFAULT_PROMPT.system
 
 
 def test_prompt_v2_adds_the_profile_rule_and_keeps_the_answer_rule_last():
-    assert WORK_PROFILE_PROMPT is PROMPT_V2 and PROMPT_V2.revision == 2
+    assert PROMPT_V2.revision == 2
     rules, answer = PROMPT_V2.system.rsplit(" Answer only", 1)
     assert rules == PROMPT_V1.system.rsplit(" Answer only", 1)[0] + " " + PROFILE_RULE
     assert answer == PROMPT_V1.system.rsplit(" Answer only", 1)[1]
@@ -45,32 +52,33 @@ def test_prompt_v2_adds_the_profile_rule_and_keeps_the_answer_rule_last():
 
 def test_the_profile_travels_as_data_after_the_glossary():
     profile = work_profile()
-    request = render_prompt(PROMPT_V2, "en", "pt", SEGMENTS, DecodingSettings(), GLOSSARY, profile)
+    request = render_prompt(DEFAULT_PROMPT, "en", "pt", SEGMENTS, DecodingSettings(), GLOSSARY, profile)
     document = json.loads(request.user)
     assert list(document) == ["source_language", "target_language", "segments", "glossary", "work_profile"]
     assert document["work_profile"] == profile.to_mapping()
     assert "Scrooge" not in request.system
     with pytest.raises(LlmCoreError, match="invalid_prompt_input"):
-        render_prompt(PROMPT_V2, "en", "pt", SEGMENTS, DecodingSettings(), (), profile.to_mapping())
+        render_prompt(DEFAULT_PROMPT, "en", "pt", SEGMENTS, DecodingSettings(), (), profile.to_mapping())
 
 
-def test_without_a_profile_the_semantics_are_unchanged_and_with_one_its_digest_is_identity():
+def test_without_a_profile_no_profile_is_identity_and_with_one_its_digest_is():
     plain = LlmSettings()
     assert plain.with_work_profile(None) is plain
     assert "work_profile" not in {key for key, _, _ in plain.semantics().generation_parameters}
     first, second = plain.with_work_profile(work_profile()), plain.with_work_profile(work_profile(notes=""))
-    assert first.prompt is PROMPT_V2 and first.semantics().prompt_version == 2
+    assert first.prompt is DEFAULT_PROMPT and first.semantics().prompt_version == 3
     assert ("work_profile", "string", work_profile().reference) in first.semantics().generation_parameters
     assert first.semantics() != plain.semantics() and first.semantics() != second.semantics()
     assert first.semantics() == plain.with_work_profile(work_profile()).semantics()
     assert "Scrooge" not in repr(first)
 
 
-def test_a_profile_needs_the_prompt_that_carries_it():
+def test_a_profile_needs_a_prompt_that_carries_it():
     with pytest.raises(LlmCoreError, match="invalid_llm_settings"):
-        LlmSettings(work_profile=work_profile())
+        LlmSettings(prompt=PROMPT_V1, work_profile=work_profile())
     with pytest.raises(LlmCoreError, match="invalid_llm_settings"):
-        LlmSettings(prompt=PROMPT_V2, work_profile=work_profile().to_mapping())
+        LlmSettings(work_profile=work_profile().to_mapping())
+    assert LlmSettings(prompt=PROMPT_V2, work_profile=work_profile()).work_profile == work_profile()
 
 
 def test_the_provider_sends_the_profile_in_every_batch_and_counts_it_in_the_batch_budget():
@@ -83,5 +91,5 @@ def test_the_provider_sends_the_profile_in_every_batch_and_counts_it_in_the_batc
     assert all(result.text.startswith("PT[") for result in results)
     assert all("work_profile" not in json.loads(request.user) for request in plain_model.requests)
     assert all(json.loads(request.user)["work_profile"] == work_profile().to_mapping()
-               and request.system == PROMPT_V2.system for request in profiled_model.requests)
+               and request.system == DEFAULT_PROMPT.system for request in profiled_model.requests)
     assert len(profiled_model.requests) >= len(plain_model.requests)

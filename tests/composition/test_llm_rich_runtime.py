@@ -18,7 +18,7 @@ from ayvu.jobs.model import JobState
 from ayvu.kernel import LanguagePair, OutputPlan, TranslationOptions
 from ayvu.knowledge.glossary import Glossary
 from ayvu.projects.store import ProjectJsonRepository, build_project_request
-from ayvu.providers.llm import PROMPT_V1, LlmSettings
+from ayvu.providers.llm import DEFAULT_PROMPT, PROMPT_V1, LlmSettings
 from ayvu.translation.project_contracts import TranslateProjectCommand
 from tests.support.cli_translate_project_support import _book
 from tests.support.llm_fakes import LLM_PRODUCER, FakeModel, fake_snapshot
@@ -76,7 +76,7 @@ def test_an_epub_is_translated_through_the_core_with_its_structure_preserved(tmp
     # The model never applied the glossary: the pipeline did, after translation, as for LibreTranslate.
     assert "<p>PT[Hello leitor.]</p>" in chapter_one
     assert '<a href="c1.xhtml#top">' in chapter_two and "<em>" in chapter_two
-    assert model.requests and all(request.system == PROMPT_V1.system for request in model.requests)
+    assert model.requests and all(request.system == DEFAULT_PROMPT.system for request in model.requests)
     assert json.loads(model.requests[0].user)["glossary"] == [
         {"rule": "translate", "term": "reader", "translation": "leitor"}]
     assert model.closed >= 1

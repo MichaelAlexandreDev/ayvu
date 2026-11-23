@@ -22,6 +22,8 @@ What each identity keys (checked against its callers at 5796e49):
 - LLM prompt digest: the snapshot reference of the LLM core's prompt revision, inside the v2 fingerprint (#375);
 - Ollama capability fingerprint: binds the installed model's digest into every v2 cache key of an Ollama run (#376);
 - LLM review prompt digest and review semantic fingerprint: the review cache's entries (``review:v1``, #384).
+- LLM prompt v3 digests and the style note reference: the style a run translates in, and the reader's note, inside
+  the v2 fingerprint (#419).
 """
 
 from __future__ import annotations
@@ -50,7 +52,9 @@ from ayvu.knowledge.memory.approved.store import _digest as memory_digest
 from ayvu.knowledge.cache.identity_values import CanonicalValue, SemanticRouteHop
 from ayvu.knowledge.cache.identity import SemanticOperationV2
 from ayvu.provenance.model import ProducerIdentity
-from ayvu.providers.llm import PROFILE_PROMPT_V1, PROMPT_V1, PROMPT_V2, REVIEW_PROMPT_V1, LlmReviewSettings
+from ayvu.providers.llm import (
+    PROFILE_PROMPT_V1, PROMPT_V1, PROMPT_V2, REVIEW_PROMPT_V1, STYLE_PROMPTS, LlmReviewSettings, note_reference,
+)
 from ayvu.review.ai_review_cache import review_operation
 from ayvu.providers import capability_fingerprint
 from ayvu.providers.ollama.client import InstalledModel
@@ -67,6 +71,8 @@ DOMAIN_TAGS = (
     "ayvu.provider_network", "ayvu.llm_prompt", "ayvu.llm_review_prompt",
     # The work profile (#418): its prompt's digest, a profile's digest and the file a book's profiles live in.
     "ayvu.llm_profile_prompt", "ayvu.work_profile", "ayvu.work_profiles",
+    # The translation style (#419): the reader's note's digest and the file a book's choice lives in.
+    "ayvu.style_note", "ayvu.translation_style",
 )
 
 
@@ -183,6 +189,18 @@ GOLDEN = {
     "llm prompt v2 digest (work profile, #418)": (
         lambda: PROMPT_V2.digest,
         "e49f47763ac519f811cc755b5f15092bb2126d958a9444aee2b5cf6bfecbf603"),
+    "llm prompt v3 digest, fluente (#419)": (
+        lambda: STYLE_PROMPTS["fluente"].digest,
+        "8e8b90e937ca2fca99de824eb4687cdf357278d04c4ec8dd8de971b4a265345b"),
+    "llm prompt v3 digest, equilibrado (#419)": (
+        lambda: STYLE_PROMPTS["equilibrado"].digest,
+        "282d0fa12d064849ad1c420b57e92982ec322c8249efc383a1457692433d2134"),
+    "llm prompt v3 digest, epoca (#419)": (
+        lambda: STYLE_PROMPTS["epoca"].digest,
+        "05348ca2df3ea6daf007390c7b703e4fd595d22b404b4cde40ee67aafb74c26a"),
+    "style note reference (#419)": (
+        lambda: note_reference("diálogos com travessão, sem tu"),
+        "style_note:170b8915488a156b1b2a41d210f738c9732287480cfe04b11242c69e4edc771f"),
     "work profile prompt v1 digest": (
         lambda: PROFILE_PROMPT_V1.digest,
         "dda93c2eaacbc29744486a5c2a7c3733d4ab2d0eba3b8c81a5f794680dbda31d"),

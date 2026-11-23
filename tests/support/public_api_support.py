@@ -39,7 +39,7 @@ ADAPTER_MODULES = frozenset({
     "formats.epub.reader", "formats.epub.drm",
     "formats.markdown.writer", "providers.libretranslate.client", "providers.libretranslate.adapter",
     "providers.anthropic.adapter", "providers.openai.adapter", "providers.ollama.client", "providers.ollama.chat", "providers.ollama.discovery", "network.remote_http", "projects.consent",
-    "projects.usage", "projects.work_profile_store",
+    "projects.usage", "projects.work_profile_store", "projects.translation_style_store",
     "providers.session", "translation.preflight", "translation.batch_output", "review.exchange_files",
     "review.local_files", "review.local_context", "review.local_packages", "review.local_start",
     "review.local_operations", "review.ai_review_cache", "review.local_ai_review", "review.local_progress"})

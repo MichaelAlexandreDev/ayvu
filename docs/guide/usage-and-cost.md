@@ -119,3 +119,8 @@ work_profile`): `ayvu perfil book.epub --generate --max-cost <amount>` refuses i
 worst case does not fit, and `--dry-run` estimates it with zero requests. Its report shows its tokens and cost;
 it is not added to a translation job's totals. An approved profile travels with every translation request of the
 book, so a dry run of the translation estimates those requests with it.
+
+The [style samples](translation-style.md#the-samples) are metered and capped the same way, on their own
+(`operation = style_samples`): six translations, their review, and at most one more translation and review for
+each version with an error. `ayvu perfil book.epub --samples --dry-run` estimates them, and the worst case of
+redoing every version, with zero requests. A dry run of a translation estimates its requests with the run's style.

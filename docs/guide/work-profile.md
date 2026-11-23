@@ -62,10 +62,10 @@ shows its tokens and cost.
 ## In translations
 
 Once approved, the profile goes with every LLM translation request of the book (Ollama, Anthropic and OpenAI),
-as data under `work_profile`, with a prompt revision that tells the model to keep the translation consistent with
-it and that it is reference only. The profile's digest is part of the cache identity: changing the approved
-profile translates the book again, and keeping it reuses the cache. A book without an approved profile is
-translated exactly as before, with the same cache.
+as data under `work_profile`, with a prompt rule that tells the model to keep the translation consistent with it
+and that it is reference only. The profile's digest is part of the cache identity: changing the approved profile
+translates the book again, and keeping it reuses the cache. The book's [translation style](translation-style.md)
+goes with every request too, with or without a profile.
 
 **LibreTranslate has no profile.** It follows only the [glossary](glossary.md); `ayvu perfil` and the guided
 screen say so.
@@ -73,7 +73,8 @@ screen say so.
 ## Guided mode
 
 Before an LLM translation of a book that has no approved profile, the guided translation offers to write one,
-shows it and asks you to approve (`a`), edit (`e`) or skip (`p`) it. Skipping translates without a profile.
+shows it and asks you to approve (`a`), edit (`e`) or skip (`p`) it. Skipping translates without a profile. The
+[style screen](translation-style.md#guided-mode) comes next.
 
 ## Privacy
 

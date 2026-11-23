@@ -35,8 +35,9 @@ def run(tmp_path, monkeypatch, answers):
     source = _book(tmp_path / 'book.epub')
     session = ProfilingOllama()
     monkeypatch.setattr('requests.Session', lambda: session)
-    # Menu, book, translation profile, translator, target; then the offer's answers; then the run's own prompts.
-    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n1\n{answers}y\nn\n')
+    # Menu, book, translation profile, translator, target; then the offer's answers; then the style screen's (no
+    # samples, the default style, #419); then the run's own prompts.
+    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n1\n{answers}n\n\ny\nn\n')
     _size, digest = source_digest(source)
     return result, session, WorkProfileStore(tmp_path / 'processing').load(digest, 'pt')
 

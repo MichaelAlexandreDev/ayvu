@@ -255,8 +255,9 @@ src/ayvu/
                    memory/ (fuzzy; approved/ model, service, store); glossary/ (rules, catalog, catalog_store)
   providers/       ports, capabilities, discovery, service, network, session, prices, translator_settings;
                    libretranslate/ (client, adapter); anthropic/ (adapter, model, wire); openai/ (adapter, model, wire); llm/ (model, prompt, batching, output, failures, facts, settings, core, calls, estimate, schema,
-                   review, review_prompt, review_output, work_profile, profile_prompt, profiler)
-  projects/        model, service, store, schema, consent, usage, book_files, work_profile_store; profiles/ (model, service, store, glossary_store)
+                   review, review_prompt, review_output, work_profile, profile_prompt, profiler, style, style_passages,
+                   style_sampler)
+  projects/        model, service, store, schema, consent, usage, book_files, work_profile_store, translation_style_store; profiles/ (model, service, store, glossary_store)
   translation/     ports, plan, pipeline, engine, document, chunking, preflight, project, batch, batch_output, report, usage;
                    stages/ (memory_retrieval); context/ (model, execution, source)
   review/          application, exchange, exchange_model, exchange_parts, exchange_mapping,

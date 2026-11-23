@@ -103,14 +103,15 @@ class LlmUsageEstimator:
         policy = self._settings.batch
         segments = tuple(PromptSegment(f"s{index}", text) for index, text in enumerate(texts))
         overhead = prompt_overhead(self._settings.prompt.system, self._source, self._target, self._glossary, policy,
-                                   self._settings.work_profile)
+                                   self._settings.work_profile, self._settings.style_note)
         for group in plan_batches(segments, policy, overhead):
             self._estimate(tuple(texts[index] for index in group))
 
     def _estimate(self, texts: tuple[str, ...]) -> None:
         segments = tuple(PromptSegment(f"s{index}", text) for index, text in enumerate(texts))
         request = render_prompt(self._settings.prompt, self._source, self._target, segments,
-                                self._settings.decoding, self._glossary, self._settings.work_profile)
+                                self._settings.decoding, self._glossary, self._settings.work_profile,
+                                self._settings.style_note)
         estimate = estimate_call(request, segments, self._settings.batch, self._counter)
         self.calls += 1
         self.characters += sum(len(text) for text in texts)

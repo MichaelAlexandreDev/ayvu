@@ -31,7 +31,8 @@ def test_a_chapter_of_n_cache_misses_takes_ceil_n_over_16_requests_in_order(env,
 
 def test_the_token_budget_closes_a_batch_before_sixteen_units_as_the_core_plans_it(env):
     model, sources = FakeModel(), tuple(f"{index} " + "word " * 40 for index in range(10))
-    provider = llm(model, batch=BatchPolicy(token_budget=600))
+    # The budget leaves room for a few units after prompt v3's instructions (#419), about 600 tokens on their own.
+    provider = llm(model, batch=BatchPolicy(token_budget=900))
     groups = provider.plan_batch(tuple(unit_request(index, text.strip()) for index, text in enumerate(sources)))
     run(env, chapter(*sources), provider)
     assert 1 < len(model.requests) == len(groups) < len(sources)

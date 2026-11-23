@@ -22,11 +22,11 @@ from tests.composition.test_llm_rich_runtime import translate, v2_rows
 from tests.support.cli_translate_project_support import _book
 from tests.support.llm_fakes import LLM_PRODUCER, FakeModel, fake_snapshot, segments_of
 
-# The fingerprints of one unit per request on main (a820320), before batching existed: they must not move,
-# or every per-unit translation already cached would be asked for again.
+# The fingerprints of one unit per request: batching adds nothing to them. They were main's (a820320) until #419
+# gave every LLM run a style (the balanced one by default), which deliberately changed them once.
 PER_UNIT_FINGERPRINTS = {
-    "default": "sha256:9e2af4f555239982e6084dd3e20262bc84e23ffc2569284b90a71aa1beb3e8d4",
-    "anthropic": "sha256:d27985419b0b851635f64dcda4982ed40a6c8d01d0229a9a25320308fb819161",
+    "default": "sha256:897446bb1c7437acf687b0bcfc95c42cbc4d8e4c3f477fdf779d8369860dc2ce",
+    "anthropic": "sha256:a76172fc9a487fb27e40587d69db8882636a003d48727045b0c2f3634e2b9214",
 }
 
 

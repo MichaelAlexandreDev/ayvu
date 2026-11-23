@@ -231,20 +231,46 @@ The file is format `ayvu.work_profiles` version 1, at most 64 KiB, written under
 does not match is refused with a bounded code. A new draft keeps the approved profile until `approve` replaces
 it; an edit that breaks the schema is refused with the field named and changes nothing.
 
-**Identity (D9).** Only the approved profile is sent. With one, the run uses translation prompt v2 (the v1 rules
-plus a `work_profile` rule, the JSON answer rule last), sends the profile as data under `work_profile` in the
-user JSON, and adds the generation parameter `work_profile=work_profile:<digest>`. Without one, prompt v1, the
-requests and every fingerprint are those of main before #418 (pinned in
-[test_work_profile_binding](../../../tests/composition/test_work_profile_binding.py)). The profile itself never
-goes to a log, a report, provenance or an error; only its digest may.
+**Identity (D9).** Only the approved profile is sent, as data under `work_profile` in the user JSON, with the
+generation parameter `work_profile=work_profile:<digest>`. Prompt v2 (the v1 rules plus the `work_profile` rule)
+carried it until #419; since then every prompt v3 keeps that rule word for word. Without a profile, no profile is
+identity (pinned in [test_work_profile_binding](../../../tests/composition/test_work_profile_binding.py)). The
+profile itself never goes to a log, a report, provenance or an error; only its digest may.
 
 **Consent.** A remote generation records its consent in the project a default translation of the book with the
 same translator, URL and languages resolves (`composition/builders/project_resolution.py`). Its usage is
 reported but not recorded in `provider_usage`, whose `operation` knows only translations and reviews.
 
+## Translation style (#419)
+
+A book's translation style (`fluente`, `equilibrado`, the default, or `epoca`) and the reader's note decide how
+every LLM request of the book is worded. The reader chooses after reading checked style samples of the book.
+
+| Module | Role |
+| --- | --- |
+| `providers/llm/style.py` | The styles, their fixed text, `StyleChoice`, the note's bounds (500 characters) and its digest; no I/O |
+| `providers/llm/prompt.py` | Prompt v3: one template per style (the v1 rules, the profile rule, the style, the note rule); the redo template of a sample |
+| `providers/llm/style_passages.py` | `select_passages`: a narrative and a dialogue passage of 100 words or more, or the longest ones |
+| `providers/llm/style_sampler.py` | `StyleSampler`: three styles per passage, the LLM review, one redo with the reviewer's reason, the filter rule (`hides`) and the estimate |
+| `projects/translation_style_store.py` | `TranslationStyleStore`: the choice of one book and target language |
+| `composition/builders/translation_style.py` | The precedence (run option, book's choice, default) and the style an LLM binding carries |
+| `composition/builders/style_samples.py` | `ayvu perfil --samples`: dry-run estimate, meter (`operation = style_samples`), model preflight, consent and reviewer |
+
+**Storage.** `translation-styles/<sha256>.<target>.json` beside `work-profiles/`, format `ayvu.translation_style`
+version 1, at most 8 KiB, written through the same `BookFiles` as a work profile.
+
+**Identity (D9).** Every LLM run uses prompt v3 of its style, so the style's text is in the prompt digest, plus the
+generation parameter `translation_style=<id>`; a note adds `style_note=style_note:<digest>` and travels as data
+under `style_note`. This deliberately moved every LLM fingerprint once (the default style is identity too); the
+new values are pinned in [test_work_profile_binding](../../../tests/composition/test_work_profile_binding.py) and
+the prompt digests in [test_persisted_identities](../../../tests/architecture/test_persisted_identities.py).
+LibreTranslate has no style and is unchanged. A sample's redo prompt (rule 9, `reviewer_note`) never reaches a
+cache, a job or a run.
+
 ## Enforced contracts
 
 - [test_work_profile_store](../../../tests/projects/test_work_profile_store.py) and [test_work_profile](../../../tests/providers/llm/test_work_profile.py).
+- [test_translation_style_store](../../../tests/projects/test_translation_style_store.py), [test_style](../../../tests/providers/llm/test_style.py) and [test_style_sampler](../../../tests/providers/llm/test_style_sampler.py).
 - [test_project](../../../tests/projects/test_project.py).
 - [test_project_store_catalog](../../../tests/projects/test_project_store_catalog.py).
 - [test_project_store_resolution](../../../tests/projects/test_project_store_resolution.py).

@@ -5,19 +5,19 @@ from dataclasses import replace
 
 import pytest
 
-from ayvu.providers.llm import PROMPT_V1, BatchPolicy, DecodingSettings, LlmCoreError, LlmSettings
+from ayvu.providers.llm import DEFAULT_PROMPT, PROMPT_V1, BatchPolicy, DecodingSettings, LlmCoreError, LlmSettings
 
 
 def test_semantics_name_the_prompt_revision_and_every_output_changing_value():
     semantics = LlmSettings().semantics()
     assert (semantics.prompt_strategy, semantics.prompt_version, semantics.prompt_value) == (
-        "llm_structured_batch", 1, "llm-prompt-v1")
-    assert semantics.prompt_snapshot == "llm_prompt:" + PROMPT_V1.digest
+        "llm_structured_batch", 3, "llm-prompt-v3")
+    assert semantics.prompt_snapshot == "llm_prompt:" + DEFAULT_PROMPT.digest
     assert dict((key, (kind, value)) for key, kind, value in semantics.generation_parameters) == {
         "batch_chars_per_token": ("integer", 3), "batch_max_units": ("integer", 16),
         "batch_token_budget": ("integer", 2048), "decoding_max_output_tokens": ("integer", 4096),
         "decoding_temperature": ("decimal", "0"), "llm_core_version": ("integer", 1),
-        "output_schema_revision": ("integer", 1),
+        "output_schema_revision": ("integer", 1), "translation_style": ("string", "equilibrado"),
     }
 
 

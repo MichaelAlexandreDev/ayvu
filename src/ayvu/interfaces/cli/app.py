@@ -7,6 +7,7 @@ import typer
 from .render import console
 from .options import (CONSENT_REMOTE_HELP, MAX_COST_HELP, NETWORK_POLICY_HELP, NO_BATCH_HELP, _invocation_max_cost,
                       _invocation_network_policy, _invocation_no_batch, _invocation_remote_consent, parse_max_cost)
+from .options import STYLE_HELP, STYLE_NOTE_HELP, _invocation_style, parse_style, parse_style_note
 from .commands import ai_review, ai_review_accept, cache, consent, content, resume, review, translate, translator
 from .commands import work_profile
 from .commands.resume import _offer_detected_translation_resume, _print_processing_translation_states
@@ -21,6 +22,8 @@ def main(
     consent_remote: bool = typer.Option(False, "--consent-remote", help=CONSENT_REMOTE_HELP),
     max_cost: Optional[str] = typer.Option(None, "--max-cost", metavar="USD", help=MAX_COST_HELP, callback=parse_max_cost),
     no_batch: bool = typer.Option(False, "--no-batch", help=NO_BATCH_HELP),
+    style: Optional[str] = typer.Option(None, "--style", help=STYLE_HELP, callback=parse_style),
+    style_note: Optional[str] = typer.Option(None, "--style-note", help=STYLE_NOTE_HELP, callback=parse_style_note),
     mode: Optional[UserMode] = typer.Option(
         None,
         "--mode",
@@ -41,7 +44,7 @@ def main(
         # COMMON mode is only when running 'ayvu' without subcommands or options (except for help)
         # Typer sets invoked_subcommand when a subcommand is used.
         # ctx.params contains options of the callback itself.
-        if ctx.invoked_subcommand is None and not any(v for k, v in ctx.params.items() if k not in {"mode", "network_policy", "consent_remote", "max_cost", "no_batch"}):
+        if ctx.invoked_subcommand is None and not any(v for k, v in ctx.params.items() if k not in {"mode", "network_policy", "consent_remote", "max_cost", "no_batch", "style", "style_note"}):
             mode = UserMode.COMMON
     surface = ctx.obj
     ctx.ensure_object(dict)
@@ -55,6 +58,8 @@ def main(
     ctx.call_on_close(lambda: _invocation_max_cost.reset(cost_token))
     batch_token = _invocation_no_batch.set(no_batch)
     ctx.call_on_close(lambda: _invocation_no_batch.reset(batch_token))
+    style_token = _invocation_style.set((style, style_note))
+    ctx.call_on_close(lambda: _invocation_style.reset(style_token))
 
     if ctx.invoked_subcommand is not None:
         return

@@ -20,7 +20,7 @@ from ..library import LibraryService
 from ..translation.preflight import run_translation_preflight as _preflight, run_local_translation_preflight as _local_preflight
 from ..translation.preflight import check_book_resources
 from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage, work_profile_generation
-from .builders import translation_preparation
+from .builders import style_samples, translation_preparation
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
 from ..translation import EngineObserver, TranslationReport
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
@@ -61,6 +61,8 @@ class _BookRequest:
     translator_settings: dict = field(default_factory=dict, repr=False)  # translator_settings.<translator> (#381)
     network_policy: object | None = None  # the invocation's --network-policy, for a dry run's exact count
     no_batch: bool = False  # the invocation's --no-batch: one unit per request (#410)
+    style: str | None = None  # the invocation's --style, over the book's choice (#419); never saved
+    style_note: str | None = None  # the invocation's --style-note; "" sends no note
 
 
 @dataclass(frozen=True, repr=False)
@@ -138,6 +140,11 @@ def default_ai_review_output(package_path):
 def work_profile_commands(processing_dir):
     """``ayvu perfil`` and the guided offer (#418): a book's work profiles and their generation."""
     return work_profile_generation.WorkProfileCommands(processing_dir)
+
+
+def translation_style_commands(processing_dir):
+    """The style choice of a book and its checked samples (#419), for ``ayvu perfil`` and the guided screen."""
+    return style_samples.StyleCommands(processing_dir)
 
 
 def _no_cache_check(_path) -> None:

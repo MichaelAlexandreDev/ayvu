@@ -6,6 +6,7 @@ from pathlib import Path
 import typer
 from ...network import NetworkPolicy
 from ...providers import ProviderSetupError, micro_usd
+from ...providers.llm import STYLES, LlmCoreError, check_note
 
 
 DEFAULT_SOURCE_LANGUAGE = "en"
@@ -20,6 +21,10 @@ MAX_COST_HELP = ("Stop this translate, resume or LLM review before a request wou
 NO_BATCH_HELP = ("Send one text per request to an LLM translator in this translate or resume, instead of a chapter's "
                  "texts in batches. Batched and single translations are stored apart. Not saved; "
                  "translator_settings.<translator>.batch \"off\" in config.json sets it for good.")
+STYLE_HELP = ("Translation style of an LLM translator for this translate or resume: fluente, equilibrado or epoca. "
+              "It overrides the book's choice ('ayvu perfil <book> --style') for this run only and is not saved.")
+STYLE_NOTE_HELP = ("The reader's note sent to an LLM translator in this translate or resume, over the book's note; "
+                   "\"\" sends none. Not saved.")
 CONSENT_REMOTE_HELP = ("Developer mode: record this project's consent to send the book's visible text and glossary terms "
                        "(and, for an LLM review, the machine translation) to the selected remote provider. Without it, "
                        "a remote translation or review is refused.")
@@ -33,6 +38,8 @@ _invocation_remote_consent: ContextVar[bool | None] = ContextVar("remote_consent
 _invocation_max_cost: ContextVar[int | None] = ContextVar("max_cost", default=None)
 # This invocation's --no-batch: one unit per request to an LLM translator (#410). Never saved.
 _invocation_no_batch: ContextVar[bool] = ContextVar("no_batch", default=False)
+# This invocation's --style and --style-note (#419), or None when not given. Never saved.
+_invocation_style: ContextVar[tuple[str | None, str | None]] = ContextVar("style", default=(None, None))
 DEFAULT_CACHE_PATH = Path(".cache/traducoes.sqlite")
 DEFAULT_PREVIEW_DOCUMENT_LIMIT = 12
 DEFAULT_RETRY_BACKOFF = 0.5
@@ -48,6 +55,26 @@ def _selected_network_policy(value: NetworkPolicy | None = None) -> NetworkPolic
     if value is not None:
         return value
     return _invocation_network_policy.get()
+
+
+def parse_style(value: str | None) -> str | None:
+    if value is None:
+        return None
+    style = value.strip().lower()
+    if style not in STYLES:
+        raise typer.BadParameter("use fluente, equilibrado ou epoca")
+    return style
+
+
+def parse_style_note(value: str | None) -> str | None:
+    """The note as typed; "" means no note. A note too long or with control characters is refused."""
+    if value is None:
+        return None
+    try:
+        check_note(value)
+    except LlmCoreError:
+        raise typer.BadParameter("use uma nota de até 500 caracteres, sem caracteres de controle") from None
+    return value
 
 
 def parse_max_cost(value: str | None) -> int | None:

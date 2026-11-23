@@ -14,7 +14,7 @@ from . import settings
 from ...translation import PreflightError
 from .progress import TranslationProgress
 
-from .options import _invocation_max_cost, _invocation_no_batch, _invocation_remote_consent
+from .options import _invocation_max_cost, _invocation_no_batch, _invocation_remote_consent, _invocation_style
 from .render import _print_expected_error, console
 
 
@@ -71,14 +71,16 @@ def _validate_with_progress(output_path: Path) -> ValidationResult:
 
 
 def _translate_without_project(book: _BookRequest, hooks: _BookHooks, *, validate: bool = True) -> _BookOutcome:
-    return _with_selection(book, execute_translate_without_project(replace(book, no_batch=_invocation_no_batch.get()),
-                                                                   hooks, validate=validate))
+    style, note = _invocation_style.get()
+    return _with_selection(book, execute_translate_without_project(
+        replace(book, no_batch=_invocation_no_batch.get(), style=style, style_note=note), hooks, validate=validate))
 
 
 def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome:
+    style, note = _invocation_style.get()
     return _with_selection(book, execute_translate_in_project(
         replace(book, remote_consent=_remote_consent, max_cost=_invocation_max_cost.get(),
-                no_batch=_invocation_no_batch.get()), hooks))
+                no_batch=_invocation_no_batch.get(), style=style, style_note=note), hooks))
 
 
 def _remote_consent(notice) -> bool:

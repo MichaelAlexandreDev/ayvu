@@ -52,8 +52,9 @@ def test_guided_translation_uses_an_ollama_profile_without_a_libretranslate_labe
     source = _book(tmp_path / 'book.epub')
     session = OllamaTransport()
     monkeypatch.setattr('requests.Session', lambda: session)
-    # The 'n' after the target declines the work profile offer (#418).
-    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n1\nn\ny\nn\n')
+    # After the target: 'n' declines the work profile offer (#418), then 'n' and an empty answer keep the
+    # default translation style without samples (#419).
+    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n1\nn\nn\n\ny\nn\n')
     assert result.exit_code == 0, text(result)
     job = next(job for job in _jobs(tmp_path) if job.request.command_type == 'translate_project')
     assert {record.producer.provider for record in records(tmp_path, job)} == {'ollama'}
@@ -67,8 +68,9 @@ def test_guided_translation_discovers_and_saves_a_missing_ollama_model(tmp_path,
     source = _book(tmp_path / 'book.epub')
     session = OllamaTransport()
     monkeypatch.setattr('requests.Session', lambda: session)
-    # The 'n' after the target declines the work profile offer (#418).
-    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n2\n1\nn\ny\nn\n')
+    # After the target: 'n' declines the work profile offer (#418), then 'n' and an empty answer keep the
+    # default translation style without samples (#419).
+    result = runner.invoke(app, [], input=f'1\n{source}\n1\n\n2\n1\nn\nn\n\ny\nn\n')
     assert result.exit_code == 0, text(result)
     assert json.loads(path.read_text())['translator_models'] == {'ollama': MODEL}
     assert f'2. {MODEL}' in text(result) and 'Settings saved.' in text(result)

@@ -8,7 +8,7 @@ from ayvu.jobs.execution import CancellationSource
 from ayvu.kernel import JobFailureFamily
 from ayvu.network import resolve_network_policy
 from ayvu.network.http import NetworkAuthorization
-from ayvu.providers.llm import LLM_SAFE_POINTS, OUTPUT_SCHEMA, PROMPT_V1, DecodingSettings, LlmSettings, LlmTranslationProvider
+from ayvu.providers.llm import LLM_SAFE_POINTS, OUTPUT_SCHEMA, DEFAULT_PROMPT, DecodingSettings, LlmSettings, LlmTranslationProvider
 from ayvu.providers.ollama.chat import OllamaChatModel, chat_options
 from ayvu.providers.ollama.client import InstalledModel, OllamaClient
 from ayvu.providers.ollama.discovery import ollama_producer
@@ -35,7 +35,7 @@ def test_a_structured_answer_is_asked_for_with_the_schema_and_mapped_by_id(fake_
     body = fake_ollama.chat_bodies[0]
     assert body["model"] == MODEL and body["stream"] is False and body["format"] == OUTPUT_SCHEMA
     assert [message["role"] for message in body["messages"]] == ["system", "user"]
-    assert body["messages"][0]["content"] == PROMPT_V1.system
+    assert body["messages"][0]["content"] == DEFAULT_PROMPT.system
     assert json.loads(body["messages"][1]["content"])["segments"] == [{"id": "s0", "text": "Hello reader."}]
     assert body["options"] == {"temperature": 0.0, "num_predict": 4096}
 

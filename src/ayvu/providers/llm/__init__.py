@@ -1,5 +1,6 @@
 """The provider-neutral LLM core: prompt, batching, structured output, validation and failures, for a
-translation, for an LLM review of one (#384) and for a book's work profile (#418).
+translation, for an LLM review of one (#384), for a book's work profile (#418) and for its translation style and
+style samples (#419).
 
 A model adapter implements ``ModelPort`` and declares its transport facts; composition wires both.
 The core holds no vendor, network or credential.
@@ -21,8 +22,8 @@ from .profile_prompt import (
 )
 from .profiler import ProfileOutcome, WorkProfiler, estimate_profile, sample_budget
 from .prompt import (
-    DEFAULT_PROMPT, OUTPUT_SCHEMA, PROMPT_STRATEGY, PROMPT_V1, PROMPT_V2, WORK_PROFILE_PROMPT, PromptSegment,
-    PromptTemplate, render_prompt,
+    DEFAULT_PROMPT, OUTPUT_SCHEMA, PROMPT_STRATEGY, PROMPT_V1, PROMPT_V2, REDO_PROMPTS, STYLE_PROMPT_REVISION,
+    STYLE_PROMPTS, PromptSegment, PromptTemplate, render_prompt,
 )
 from .review import LlmReviewEstimator, LlmReviewer, LlmReviewSettings, ReviewResult
 from .review_output import ReviewAnswer, answer_from_mapping, parse_reviews
@@ -31,6 +32,14 @@ from .review_prompt import (
     render_review_prompt,
 )
 from .schema import strict_schema
+from .style import (
+    DEFAULT_STYLE, MAX_STYLE_NOTE_CHARS, STYLE_TEXT, STYLES, StyleChoice, check_note, check_style, note_reference,
+)
+from .style_passages import SAMPLE_WORDS, SamplePassage, StylePassages, select_passages
+from .style_sampler import (
+    ACCURACY_FINDINGS, CHECKED, FAILED, GRAVE_SEVERITIES, HIDDEN, REDONE, UNCHECKED, SampleCall, SamplesEstimate,
+    SamplesOutcome, SampleVersion, StyleSampler, estimate_samples, hides,
+)
 from .settings import CHAPTER_BATCH_SCOPE, PROMPT_REVISION_NAMESPACE, PROMPT_REVISION_OWNER, LlmSemantics, LlmSettings
 from .work_profile import (
     DIALOGUE_CONVENTIONS, NAME_DECISIONS, WORK_PROFILE_SCHEMA, RecurringName, WorkProfile, WorkProfileError,
@@ -52,7 +61,12 @@ __all__ = [
     # The work profile (#418): the book's description, the prompt that writes it and the translation revision
     # that carries it.
     "DEFAULT_PROFILE_PROMPT", "DIALOGUE_CONVENTIONS", "NAME_DECISIONS", "PROFILE_PROMPT_V1", "PROMPT_V2",
-    "ProfileOutcome", "ProfilePromptTemplate", "ProfileSource", "RecurringName", "WORK_PROFILE_PROMPT",
-    "WORK_PROFILE_SCHEMA", "WorkProfile", "WorkProfileError", "WorkProfiler", "estimate_profile", "parse_profile",
+    "ProfileOutcome", "ProfilePromptTemplate", "ProfileSource", "RecurringName", "WORK_PROFILE_SCHEMA", "WorkProfile", "WorkProfileError", "WorkProfiler", "estimate_profile", "parse_profile",
     "profile_from_json", "profile_from_mapping", "render_profile_prompt", "sample_budget", "select_sample",
+    # The translation style (#419): the styles, the reader's note, prompt v3 and the checked style samples.
+    "ACCURACY_FINDINGS", "CHECKED", "DEFAULT_STYLE", "FAILED", "GRAVE_SEVERITIES", "HIDDEN", "MAX_STYLE_NOTE_CHARS",
+    "REDO_PROMPTS", "REDONE", "SAMPLE_WORDS", "STYLES", "STYLE_PROMPTS", "STYLE_PROMPT_REVISION", "STYLE_TEXT",
+    "SampleCall", "SamplePassage", "SampleVersion", "SamplesEstimate", "SamplesOutcome", "StyleChoice",
+    "StylePassages", "StyleSampler", "UNCHECKED", "check_note", "check_style", "estimate_samples", "hides",
+    "note_reference", "select_passages",
 ]
