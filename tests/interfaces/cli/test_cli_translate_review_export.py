@@ -36,8 +36,8 @@ def test_translate_command_delegates_v2_review_export_from_exact_project_result(
     report = TranslationReport(output_path=output_path, input_path=epub_path, output_written=True,
                                detected_language="en", target_language="pt")
     monkeypatch.setattr("ayvu.interfaces.cli.settings._processing_dir", lambda _config: processing_dir)
-    monkeypatch.setattr("ayvu.composition.cli.build_project_request", lambda *_args, **_kwargs: object())
-    monkeypatch.setattr("ayvu.composition.cli.resolve_project", lambda *_args, **_kwargs: SimpleNamespace(
+    monkeypatch.setattr("ayvu.composition.builders.project_resolution.build_project_request", lambda *_args, **_kwargs: object())
+    monkeypatch.setattr("ayvu.composition.builders.project_resolution.resolve_project", lambda *_args, **_kwargs: SimpleNamespace(
         project=SimpleNamespace(project_id=project_id, source_sha256="b" * 64)))
     monkeypatch.setattr("ayvu.interfaces.cli.run_support._translate_in_project", lambda *_args, **_kwargs:
                         _BookOutcome(report=report, validation=OutputValidation(True, (), 1), job_result=translation))

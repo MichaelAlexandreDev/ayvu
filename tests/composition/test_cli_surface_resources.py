@@ -46,9 +46,9 @@ def audit(event, args):
             raise AssertionError('user store opened')
 sys.addaudithook(audit)
 from ayvu.composition import cli as root
-for name in ('ProjectJsonRepository', 'ConfigStore',
-             'LocalLibraryFilesystem', 'ReaderLauncher'):
+for name in ('ConfigStore', 'LocalLibraryFilesystem', 'ReaderLauncher'):
     setattr(root, name, deny)
+root.project_resolution.ProjectJsonRepository = deny
 root.providers.LibreTranslateTranslator = deny
 root.glossary.managed_glossary_repository = deny
 from ayvu.interfaces.cli.app import app, create_app

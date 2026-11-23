@@ -1,5 +1,5 @@
 """The provider-neutral LLM core: prompt, batching, structured output, validation and failures, for a
-translation and for an LLM review of one (#384).
+translation, for an LLM review of one (#384) and for a book's work profile (#418).
 
 A model adapter implements ``ModelPort`` and declares its transport facts; composition wires both.
 The core holds no vendor, network or credential.
@@ -15,7 +15,15 @@ from .model import (
     ModelCallError, ModelPort, ModelRequest, ModelResponse, TransportReason,
 )
 from .output import StructuredOutputError, parse_translations
-from .prompt import DEFAULT_PROMPT, OUTPUT_SCHEMA, PROMPT_STRATEGY, PROMPT_V1, PromptSegment, PromptTemplate, render_prompt
+from .profile_prompt import (
+    DEFAULT_PROFILE_PROMPT, PROFILE_PROMPT_V1, ProfilePromptTemplate, ProfileSource, parse_profile, render_profile_prompt,
+    select_sample,
+)
+from .profiler import ProfileOutcome, WorkProfiler, estimate_profile, sample_budget
+from .prompt import (
+    DEFAULT_PROMPT, OUTPUT_SCHEMA, PROMPT_STRATEGY, PROMPT_V1, PROMPT_V2, WORK_PROFILE_PROMPT, PromptSegment,
+    PromptTemplate, render_prompt,
+)
 from .review import LlmReviewEstimator, LlmReviewer, LlmReviewSettings, ReviewResult
 from .review_output import ReviewAnswer, answer_from_mapping, parse_reviews
 from .review_prompt import (
@@ -24,6 +32,10 @@ from .review_prompt import (
 )
 from .schema import strict_schema
 from .settings import CHAPTER_BATCH_SCOPE, PROMPT_REVISION_NAMESPACE, PROMPT_REVISION_OWNER, LlmSemantics, LlmSettings
+from .work_profile import (
+    DIALOGUE_CONVENTIONS, NAME_DECISIONS, WORK_PROFILE_SCHEMA, RecurringName, WorkProfile, WorkProfileError,
+    profile_from_json, profile_from_mapping,
+)
 
 __all__ = [
     "BatchPolicy", "CHAPTER_BATCH_SCOPE", "CORE_FACTS", "CallEstimate", "CostMeter", "LlmUsageEstimator", "OUTPUT_TOKEN_FACTOR", "TokenCounter",
@@ -37,4 +49,10 @@ __all__ = [
     "DEFAULT_REVIEW_PROMPT", "FINDINGS", "LlmReviewEstimator", "LlmReviewSettings", "LlmReviewer", "REVIEW_OUTPUT_SCHEMA",
     "REVIEW_PROMPT_V1", "ReviewAnswer", "ReviewItem", "ReviewPromptTemplate", "ReviewResult", "SEVERITIES",
     "answer_from_mapping", "parse_reviews", "render_review_prompt",
+    # The work profile (#418): the book's description, the prompt that writes it and the translation revision
+    # that carries it.
+    "DEFAULT_PROFILE_PROMPT", "DIALOGUE_CONVENTIONS", "NAME_DECISIONS", "PROFILE_PROMPT_V1", "PROMPT_V2",
+    "ProfileOutcome", "ProfilePromptTemplate", "ProfileSource", "RecurringName", "WORK_PROFILE_PROMPT",
+    "WORK_PROFILE_SCHEMA", "WorkProfile", "WorkProfileError", "WorkProfiler", "estimate_profile", "parse_profile",
+    "profile_from_json", "profile_from_mapping", "render_profile_prompt", "sample_budget", "select_sample",
 ]

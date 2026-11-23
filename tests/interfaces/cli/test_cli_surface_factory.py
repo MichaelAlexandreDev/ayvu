@@ -15,15 +15,15 @@ from tests.composition.test_cli_composition import deny_resources
 
 
 TREES = (
-    ("lite", {"translate", "resume", "test-translator", "consent", "consent revoke"}),
-    ("free", {"translate", "resume", "test-translator", "inspect", "extract", "apply-review", "ai-review", "ai-review-accept", "consent", "consent revoke"}),
-    ("ai", {"translate", "resume", "test-translator", "inspect", "extract", "apply-review", "ai-review", "ai-review-accept", "consent", "consent revoke"}),
+    ("lite", {"translate", "resume", "test-translator", "consent", "consent revoke", "perfil"}),
+    ("free", {"translate", "resume", "test-translator", "inspect", "extract", "apply-review", "ai-review", "ai-review-accept", "consent", "consent revoke", "perfil"}),
+    ("ai", {"translate", "resume", "test-translator", "inspect", "extract", "apply-review", "ai-review", "ai-review-accept", "consent", "consent revoke", "perfil"}),
     ("cli_free", {"inspect", "test-translator", "languages", "cache", "cache inspect", "cache clean",
                   "cache export", "cache import", "translate", "resume", "extract", "apply-review", "ai-review", "ai-review-accept", "consent",
-                  "consent revoke"}),
+                  "consent revoke", "perfil"}),
     ("cli_pro", {"inspect", "test-translator", "languages", "cache", "cache inspect", "cache clean",
                  "cache export", "cache import", "translate", "resume", "extract", "apply-review", "ai-review", "ai-review-accept", "consent",
-                 "consent revoke"}),
+                 "consent revoke", "perfil"}),
 )
 
 
@@ -129,6 +129,7 @@ def test_partial_cache_group_has_no_unselected_help_dispatch_or_completions(monk
 
 def test_factories_keep_registration_order_identity_and_independent_groups():
     from ayvu.interfaces.cli.commands import ai_review, ai_review_accept, cache, consent, content, resume, review, translate, translator
+    from ayvu.interfaces.cli.commands import work_profile
     surface = installed_cli_surface()
     first = cli.create_app(surface)
     reduced = cli.create_app(projected("lite"))
@@ -139,7 +140,7 @@ def test_factories_keep_registration_order_identity_and_independent_groups():
     assert [group.name for group in reduced.registered_groups] == ["consent"]
     callbacks = [content.inspect, translator.test_translator, translator.languages, translate.translate,
                  resume.resume, content.extract, review.apply_review, ai_review.ai_review,
-                 ai_review_accept.ai_review_accept]
+                 ai_review_accept.ai_review_accept, work_profile.perfil]
     for application in (first, second, cli.app):
         assert [info.callback for info in application.registered_commands] == callbacks
         group = application.registered_groups[0].typer_instance

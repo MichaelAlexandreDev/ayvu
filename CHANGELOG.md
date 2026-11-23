@@ -9,6 +9,20 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Perfil da obra para tradução com LLM (#418): `ayvu perfil livro.epub --generate` faz o modelo do tradutor
+  configurado (Ollama, Claude ou OpenAI) ler uma amostra do livro (o começo e trechos espalhados pelos capítulos,
+  cerca de 6.000 tokens do texto visível, com título e autores) e escrever um rascunho curto: gênero, época e
+  ambientação, narrador, registro, formas de tratamento, convenção de diálogo (`quotes` ou `em_dash`, uma escolha
+  explícita), nomes recorrentes (manter ou traduzir) e notas. O perfil descreve o livro e nunca escolhe o estilo da
+  tradução. `ayvu perfil livro.epub` mostra o perfil e o seu estado, `--edit` abre o rascunho no `$EDITOR` e o
+  confere na volta (um campo fora do formato é recusado pelo nome e nada muda), `--approve` aprova e `--clear`
+  remove. Só o perfil aprovado vai, como dado (`work_profile`), em todo pedido de tradução LLM daquele livro, com
+  uma nova revisão do prompt; mudar o perfil traduz de novo, e sem perfil aprovado os pedidos e o cache são os
+  mesmos de antes. A geração passa pela política de rede, pelo consentimento remoto do projeto, pela estimativa
+  do `--dry-run` e pelo `--max-cost`. O modo guiado oferece gerar o perfil antes da primeira tradução LLM de um
+  livro sem perfil aprovado. O LibreTranslate não tem perfil: ele segue só o glossário, e o Ayvu avisa. O perfil
+  fica na pasta de processamento (`work-profiles/`), é dado privado do livro e nunca vai para log, relatório ou
+  proveniência.
 - Recusa de livro com DRM explicada (#415): quando o EPUB tem texto cifrado pela loja, o Ayvu diz que o livro tem
   DRM, nomeia a proteção quando o arquivo a declara (Adobe ADEPT, Readium LCP ou Apple FairPlay), explica que não
   remove DRM e indica onde achar uma edição sem DRM (na loja ou na editora) ou uma fonte de domínio público, como

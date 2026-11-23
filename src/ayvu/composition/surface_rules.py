@@ -46,6 +46,8 @@ COMMAND_RULES = (
     CommandRule(("ai-review",), Feature.REVIEW_APPLY),
     CommandRule(("ai-review-accept",), Feature.REVIEW_APPLY),
     CommandRule(("consent", "revoke"), Feature.TRANSLATE_EPUB),
+    # The work profile (#418) every LLM translation request of a book carries once the reader approves it.
+    CommandRule(("perfil",), Feature.TRANSLATE_EPUB),
 )
 MENU_RULES = (
     MenuRule("1", "translate", Feature.TRANSLATE_EPUB),

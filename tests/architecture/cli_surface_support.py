@@ -90,7 +90,18 @@ def normalize_ai_review_accept(current):
     assert next(item for item in command['parameters'] if item['name'] == 'yes')['default'] is False
 
 
+def normalize_work_profile(current):
+    """#418 adds perfil: shows, generates, edits, approves or clears the work profile LLM translations send."""
+    command = current['commands'].pop('perfil')
+    assert [item['name'] for item in command['parameters']] == [
+        'epub_path', 'generate_draft', 'edit_draft', 'approve_draft', 'clear', 'dry_run', 'max_cost', 'target',
+        'source', 'translator_name', 'model', 'url', 'timeout', 'network_policy', 'help']
+    assert all(item['default'] is False for item in command['parameters'] if item['is_flag'] and item['name'] != 'help')
+
+
 def normalize_ai_additions(current):
-    """The AI series' explicit additions: --max-cost (#380), --no-batch (#410), ai-review (#384) and its accept (#385)."""
-    for normalize in (normalize_cost_cap, normalize_chapter_batches, normalize_ai_review, normalize_ai_review_accept):
+    """The AI series' explicit additions: --max-cost (#380), --no-batch (#410), ai-review (#384) and its accept (#385),
+    and perfil (#418)."""
+    for normalize in (normalize_cost_cap, normalize_chapter_batches, normalize_ai_review, normalize_ai_review_accept,
+                      normalize_work_profile):
         normalize(current)

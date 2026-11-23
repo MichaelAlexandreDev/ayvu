@@ -43,7 +43,7 @@ def deny_resources(monkeypatch):
     for module, name in (
         (socket, 'socket'), (socket, 'getaddrinfo'), (socket, 'create_connection'),
         (sqlite3, 'connect'), (requests.Session, 'request'), (requests.Session, '__init__'),
-        (root, 'ProjectJsonRepository'),
+        (root.project_resolution, 'ProjectJsonRepository'),
         (root, 'ConfigStore'), (root, 'LocalLibraryFilesystem'), (root, 'ReaderLauncher'),
         (root.providers, 'LibreTranslateTranslator'),
         (root.glossary, 'managed_glossary_repository'),
@@ -78,7 +78,7 @@ def test_cache_only_preflight_instruments_transport_and_provider_authority(minim
         raise AssertionError('cache-only crossed its authority')
     # Instrument the actual HTTP and DNS/socket transports, not just a fake provider call counter.
     for module, name in ((socket, 'socket'), (socket, 'getaddrinfo'), (socket, 'create_connection'),
-                         (requests.Session, 'request'), (root, 'ProjectJsonRepository'),
+                         (requests.Session, 'request'), (root.project_resolution, 'ProjectJsonRepository'),
                          (root, 'ConfigStore')):
         monkeypatch.setattr(module, name, forbidden)
     monkeypatch.setattr(requests.Session, '__init__', forbidden)

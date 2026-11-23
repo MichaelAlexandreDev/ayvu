@@ -6,6 +6,7 @@ import math
 
 from .model import BatchPolicy, GlossaryHint
 from .prompt import PromptSegment, render_user
+from .work_profile import WorkProfile
 
 
 def estimate_tokens(text: str, policy: BatchPolicy) -> int:
@@ -13,9 +14,10 @@ def estimate_tokens(text: str, policy: BatchPolicy) -> int:
 
 
 def prompt_overhead(system: str, source: str, target: str, glossary: tuple[GlossaryHint, ...],
-                    policy: BatchPolicy) -> int:
-    """The tokens every request of a run carries whatever its segments: the instructions, languages and glossary."""
-    return estimate_tokens(system + render_user(source, target, (), glossary), policy)
+                    policy: BatchPolicy, work_profile: WorkProfile | None = None) -> int:
+    """The tokens every request of a run carries whatever its segments: the instructions, languages, glossary
+    and work profile."""
+    return estimate_tokens(system + render_user(source, target, (), glossary, work_profile), policy)
 
 
 def segment_tokens(segment: PromptSegment, policy: BatchPolicy) -> int:

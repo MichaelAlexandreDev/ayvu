@@ -111,3 +111,11 @@ recorded with `operation = review` and its own job, its report has its own usage
 `ayvu --max-cost <amount> ai-review ...` caps the review alone: at the cap it stops and writes nothing,
 and the reviews already paid for stay in the cache. Its `--dry-run` estimates the review's tokens and cost
 with zero requests.
+
+## A work profile's usage
+
+Writing a [work profile](work-profile.md) is one request, metered and capped on its own (`operation =
+work_profile`): `ayvu perfil book.epub --generate --max-cost <amount>` refuses it before it is sent when its
+worst case does not fit, and `--dry-run` estimates it with zero requests. Its report shows its tokens and cost;
+it is not added to a translation job's totals. An approved profile travels with every translation request of the
+book, so a dry run of the translation estimates those requests with it.
