@@ -153,7 +153,8 @@ The persistent-cache and partial-output differences were accepted on 2026-11-13 
 ## Offline transient dry runs (REF-18 G3)
 
 `composition.cli` chooses `transient_dry_run` only when `selected_model` returns a valid label,
-before preparation or stores. `prepare_translation` receives that modality explicitly and calls
+before preparation or stores. `prepare_translation` (`composition/builders/translation_preparation.py`, given the
+book check and the local preflight by `composition.cli`) receives that modality explicitly and calls
 the local preflight, which validates languages, glossary, endpoint, timeout and retry settings without
 DNS, transport, a provider/session or the v1 write probe. Labeled previews use the online transient route below; durable cache-only has its separate route.
 

@@ -1,8 +1,10 @@
-"""perfil: the work profile of a book (#418), which every LLM translation request of the book carries once approved.
+"""perfil: the work profile of a book (#418), which every LLM translation request of the book carries once approved,
+and its translation style (#419).
 
-With no option it shows the profile and its state. ``--generate`` writes a draft with the configured translator
-model (``--dry-run`` only estimates it), ``--edit`` opens the draft in $EDITOR and checks it on return,
-``--approve`` approves the draft and ``--clear`` removes the book's profiles.
+With no option it shows the profile, its state and the book's style. ``--generate`` writes a draft with the
+configured translator model (``--dry-run`` only estimates it), ``--edit`` opens the draft in $EDITOR and checks it
+on return, ``--approve`` approves the draft and ``--clear`` removes the book's profiles. ``--style`` and
+``--style-note`` save the book's style, and ``--samples`` shows it checked samples (``commands.translation_style``).
 """
 from __future__ import annotations
 
@@ -19,13 +21,16 @@ from ....projects import ProjectError
 from ....translation import BookRefused, PreflightError
 from .. import settings, translate_options
 from ..options import NETWORK_POLICY_HELP, _invocation_max_cost, _selected_network_policy
-from ..options import parse_max_cost
+from ..options import parse_max_cost, parse_style, parse_style_note
 from ..render import _print_content_failure, _print_expected_error, console
+from .translation_style import save_style, show_choice, style_context
+from .translation_style import samples as show_samples
 from ..work_profile_view import (
     GLOSSARY_ONLY, print_estimate, print_failure, print_generated, print_profiles, profile_consent,
 )
 
-ACTIONS_HELP = "Escolha uma só ação: --generate, --edit, --approve ou --clear."
+ACTIONS_HELP = ("Escolha uma só ação: --generate, --edit, --approve, --clear, --samples, ou --style e "
+                "--style-note.")
 
 
 @dataclass(frozen=True, repr=False)
@@ -143,9 +148,14 @@ def perfil(
     edit_draft: bool = typer.Option(False, "--edit", help="Abre o rascunho no $EDITOR e o confere ao voltar."),
     approve_draft: bool = typer.Option(False, "--approve", help="Aprova o rascunho: as traduções passam a enviá-lo."),
     clear: bool = typer.Option(False, "--clear", help="Remove o perfil (rascunho e aprovado) deste livro."),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Com --generate: estima tokens e custo; nada é enviado."),
+    samples: bool = typer.Option(False, "--samples", help="Mostra dois trechos do livro nos três estilos, conferidos."),
+    style: Optional[str] = typer.Option(None, "--style", callback=parse_style,
+                                        help="Salva o estilo de tradução do livro: fluente, equilibrado ou epoca."),
+    style_note: Optional[str] = typer.Option(None, "--style-note", callback=parse_style_note,
+                                             help="Salva a nota do leitor sobre a tradução do livro; \"\" a remove."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Com --generate ou --samples: estima; nada é enviado."),
     max_cost: Optional[str] = typer.Option(None, "--max-cost", metavar="USD", callback=parse_max_cost,
-                                           help="Com --generate: o custo máximo do pedido, em dólares."),
+                                           help="Com --generate ou --samples: o custo máximo, em dólares."),
     target: Optional[str] = typer.Option(None, "--target", help="Idioma de destino do perfil."),
     source: Optional[str] = typer.Option(None, "--source", help="Idioma de origem; detectado do EPUB se omitido."),
     translator_name: Optional[str] = typer.Option(None, "--translator", help="ollama, anthropic ou openai."),
@@ -154,12 +164,13 @@ def perfil(
     timeout: float = typer.Option(30.0, "--timeout", help="Tempo limite HTTP, em segundos."),
     network_policy: Optional[NetworkPolicy] = typer.Option(None, "--network-policy", help=NETWORK_POLICY_HELP),
 ) -> None:
-    """Mostra, gera, edita, aprova ou remove o perfil da obra que as traduções LLM do livro enviam."""
+    """Mostra, gera, edita, aprova ou remove o perfil da obra, e escolhe o estilo de tradução do livro."""
     mode = ctx.obj.get("mode", UserMode.DEVELOPER)
-    if sum((generate_draft, edit_draft, approve_draft, clear)) > 1:
+    choose = style is not None or style_note is not None
+    if sum((generate_draft, edit_draft, approve_draft, clear, samples, choose)) > 1:
         _exit("Ações demais.", ACTIONS_HELP, mode)
-    if (dry_run or max_cost is not None) and not generate_draft:
-        _exit("--dry-run e --max-cost valem só com --generate.", ACTIONS_HELP, mode)
+    if (dry_run or max_cost is not None) and not (generate_draft or samples):
+        _exit("--dry-run e --max-cost valem só com --generate ou --samples.", ACTIONS_HELP, mode)
     config = settings._load_existing_config_or_default()
     selected = settings._select_translator(config, mode, translator=translator_name, model=model, url=url)
     resolved_target = translate_options._resolve_target_language(target, None,
@@ -168,9 +179,16 @@ def perfil(
     glossary_only = context.commands.glossary_only(selected.translator)
     if glossary_only:
         console.print(f"[yellow]{GLOSSARY_ONLY}[/yellow]")
-    if generate_draft:
-        if glossary_only:
-            raise typer.Exit(code=1)
+    if glossary_only and (generate_draft or samples or choose):
+        raise typer.Exit(code=1)
+    if samples or choose:
+        styles = style_context(context)
+        if choose:
+            save_style(styles, style, style_note)
+        else:
+            show_samples(styles, source=source, timeout=timeout, dry_run=dry_run, max_cost=max_cost,
+                         network_policy=network_policy)
+    elif generate_draft:
         generate(context, source=source, timeout=timeout, dry_run=dry_run, max_cost=max_cost,
                  network_policy=network_policy)
     elif edit_draft:
@@ -185,3 +203,5 @@ def perfil(
         console.print("Perfil da obra removido." if removed else "Este livro não tinha perfil da obra. Nada mudou.")
     else:
         print_profiles(_profiles(context), resolved_target)
+        if not glossary_only:
+            show_choice(style_context(context))

@@ -71,7 +71,7 @@ def test_json_holds_every_segment_and_the_run_identity():
     assert data["corpus"]["draft_references"] == 0
     [model] = data["models"]
     assert model["identity"]["producer"]["model"] == "declared:claude-haiku-5-5"
-    assert model["identity"]["prompt_revision"] == 1 and len(model["identity"]["prompt_digest"]) == 64
+    assert model["identity"]["prompt_revision"] == 3 and len(model["identity"]["prompt_digest"]) == 64  # v3 since #419
     assert model["identity"]["price"] == {"version": "2026-11-21", "source": "table", "input": "0.10",
                                           "output": "0.50", "cached_input": "0"}
     assert model["stopped_at_cost_cap"] is True

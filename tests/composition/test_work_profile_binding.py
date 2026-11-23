@@ -1,8 +1,9 @@
 """The approved work profile in a translation (#418): which binding carries it, the plan's fingerprint and the cache.
 
-Without an approved profile the fingerprints are those of main before #418, so no cached translation is asked
-for again. A changed profile translates again; the same profile reuses the cache. The rich runtime runs with real
-project, artifact, provenance and v2 cache stores; only the model is fake.
+Without an approved profile no profile is identity. Since #419 every LLM run has a style, the balanced one when the
+reader never chose, so its fingerprint is no longer main's (pinned below, deliberately). A changed profile translates
+again; the same profile reuses the cache. The rich runtime runs with real project, artifact, provenance and v2 cache
+stores; only the model is fake.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from ayvu.composition.builders.work_profile import with_book_profile
 from ayvu.kernel import LanguagePair, TranslationOptions
 from ayvu.projects.work_profile_store import WorkProfileStore
 from ayvu.providers.anthropic.adapter import AnthropicAdapter
-from ayvu.providers.llm import PROMPT_V1, PROMPT_V2, LlmSettings
+from ayvu.providers.llm import DEFAULT_PROMPT, LlmSettings
 from ayvu.translation import PreflightError
 from tests.composition.test_llm_binding_identity import llm_plan
 from tests.composition.test_llm_rich_runtime import translate
@@ -35,6 +36,13 @@ MAIN_FINGERPRINTS = {
     ("anthropic", None): "sha256:d27985419b0b851635f64dcda4982ed40a6c8d01d0229a9a25320308fb819161",
     ("anthropic", "chapter"): "sha256:3385e73053ec13b24c24e3179937fb21bffed59d7ec7028ecf5ac1951da96822",
 }
+# The same runs since #419, with the balanced style of a reader who never chose: prompt v3 and translation_style.
+STYLE_FINGERPRINTS = {
+    ("default", None): "sha256:897446bb1c7437acf687b0bcfc95c42cbc4d8e4c3f477fdf779d8369860dc2ce",
+    ("default", "chapter"): "sha256:1f4d6e77e84df9566107eef904845c1a539b7335185e1f0789a73fb590bfd7ef",
+    ("anthropic", None): "sha256:a76172fc9a487fb27e40587d69db8882636a003d48727045b0c2f3634e2b9214",
+    ("anthropic", "chapter"): "sha256:71df727bc0ab99c51d190c4ae52612cf90f9b8360bf4c090a872307f8dccc229",
+}
 BOOK = "c" * 64
 
 
@@ -47,12 +55,14 @@ def settings_of(name: str) -> LlmSettings:
 
 
 @pytest.mark.parametrize("name,scope", sorted(MAIN_FINGERPRINTS, key=str))
-def test_without_a_profile_the_fingerprint_is_main_s_and_with_one_it_moves(name, scope):
+def test_without_a_profile_the_fingerprint_is_the_balanced_style_s_and_with_one_it_moves(name, scope):
     plain = binding(settings_of(name)).with_batch_scope(scope)
     assert plain.with_work_profile(None) is plain
-    assert llm_plan(plain.settings).semantic_fingerprint == MAIN_FINGERPRINTS[(name, scope)]
+    # Deliberate (#419): the default style changes the prompt, so main's cache entries are not reused.
+    assert llm_plan(plain.settings).semantic_fingerprint == STYLE_FINGERPRINTS[(name, scope)]
+    assert STYLE_FINGERPRINTS[(name, scope)] != MAIN_FINGERPRINTS[(name, scope)]
     profiled = plain.with_work_profile(work_profile())
-    assert llm_plan(profiled.settings).semantic_fingerprint != MAIN_FINGERPRINTS[(name, scope)]
+    assert llm_plan(profiled.settings).semantic_fingerprint != STYLE_FINGERPRINTS[(name, scope)]
     assert (llm_plan(profiled.settings).semantic_fingerprint
             != llm_plan(plain.with_work_profile(work_profile(notes="")).settings).semantic_fingerprint)
     assert (llm_plan(profiled.settings).semantic_fingerprint
@@ -84,10 +94,10 @@ def test_only_an_approved_profile_of_this_book_and_language_reaches_the_binding(
     assert with_book_profile(prepared(), book).binding.settings.work_profile is None  # a draft is never sent
     approved(tmp_path, book="d" * 64)
     approved(tmp_path, target="es")
-    assert with_book_profile(prepared(), book).binding.settings.prompt is PROMPT_V1
+    assert with_book_profile(prepared(), book).binding.settings.work_profile is None
     approved(tmp_path)
     bound = with_book_profile(prepared(), book).binding
-    assert bound.settings.work_profile == work_profile() and bound.settings.prompt is PROMPT_V2
+    assert bound.settings.work_profile == work_profile() and bound.settings.prompt is DEFAULT_PROMPT
 
 
 def test_libretranslate_a_run_without_a_project_and_a_bare_object_are_unchanged(tmp_path):
@@ -114,7 +124,7 @@ def test_every_request_of_the_book_carries_the_profile_and_the_cache_follows_it(
     result, _ = translate(tmp_path, source, first, "one.epub", settings=profiled)
     assert result.failure is None and first.requests
     assert all(json.loads(request.user)["work_profile"] == work_profile().to_mapping()
-               and request.system == PROMPT_V2.system for request in first.requests)
+               and request.system == DEFAULT_PROMPT.system for request in first.requests)
 
     same = FakeModel()
     translate(tmp_path, source, same, "two.epub", settings=LlmSettings().with_work_profile(work_profile()))
@@ -130,7 +140,7 @@ def test_every_request_of_the_book_carries_the_profile_and_the_cache_follows_it(
     plain = FakeModel()
     translate(tmp_path, source, plain, "four.epub")
     assert len(plain.requests) == len(first.requests)
-    assert all("work_profile" not in json.loads(request.user) and request.system == PROMPT_V1.system
+    assert all("work_profile" not in json.loads(request.user) and request.system == DEFAULT_PROMPT.system
                for request in plain.requests)
 
 

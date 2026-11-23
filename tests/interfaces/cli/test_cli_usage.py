@@ -71,13 +71,14 @@ def test_ollama_reports_its_tokens_at_zero_cost(tmp_path, monkeypatch):
 
 
 def test_the_cap_stops_the_job_and_a_resume_with_a_new_cap_finishes_it_counted_once(tmp_path, monkeypatch):
-    # $1,000 per million tokens: each call reserves about $4.46 and really costs $0.019 (19 tokens).
+    # $1,000 per million tokens: each call reserves about $4.72 (prompt v3 of the default style, #419) and really
+    # costs $0.019 (19 tokens), so three calls fit under the cap and the fourth does not.
     prices = {"ollama": {MODEL: {"input": "1000", "output": "1000"}}}
-    result, session = ollama(tmp_path, monkeypatch, "--max-cost", "4.50", "--no-batch", prices=prices)
+    result, session = ollama(tmp_path, monkeypatch, "--max-cost", "4.765", "--no-batch", prices=prices)
     assert result.exit_code == 1, text(result)
     output = flat(result)
     assert "The cost cap was reached before the next request" in output
-    assert "Spent in this run: $0.057 of the $4.50 cap (--max-cost). Provider calls: 3." in output
+    assert "Spent in this run: $0.057 of the $4.765 cap (--max-cost). Provider calls: 3." in output
     assert not (tmp_path / "out.epub").exists()
     [parent] = [job for job in _jobs(tmp_path) if job.request.command_type == "translate_project"]
     assert parent.state is JobState.FAILED

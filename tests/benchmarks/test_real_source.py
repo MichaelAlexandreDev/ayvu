@@ -59,7 +59,7 @@ def test_with_consent_the_corpus_goes_only_to_the_declared_host(isolated, fake_r
     [model] = outcome.data()["models"]
     assert model["identity"]["producer"]["model"] == f"declared:{MODEL}"
     assert model["identity"]["consent"]["text_version"] == "remote-egress-v1"
-    assert model["identity"]["prompt_revision"] == 1 and model["identity"]["price"] is None
+    assert model["identity"]["prompt_revision"] == 3 and model["identity"]["price"] is None  # v3 since #419
     assert model["summary"]["translated"] == 36 and model["summary"]["cost_micro_usd"] is None
     for path in outcome.reports():
         assert SECRET not in path.read_text(encoding="utf-8")

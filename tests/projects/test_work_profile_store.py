@@ -106,7 +106,7 @@ def test_a_failed_write_leaves_the_saved_file_and_no_temporary_file(store, monke
     def failing_replace(*_args):
         raise OSError("disk full")
 
-    monkeypatch.setattr("ayvu.projects.work_profile_store.os.replace", failing_replace)
+    monkeypatch.setattr("ayvu.projects.book_files.os.replace", failing_replace)
     assert code(lambda: store.save_draft(BOOK, "pt", work_profile(notes=""), "model")) == "work_profile_unwritable"
     assert path.read_bytes() == before and files(store) == [".work-profiles.lock", f"{BOOK}.pt.json"]
 

@@ -13,7 +13,7 @@ def test_the_default_identity_is_exactly_what_it_was():
         ("batch_chars_per_token", "integer", 3), ("batch_max_units", "integer", 16),
         ("batch_token_budget", "integer", 2048), ("decoding_max_output_tokens", "integer", 4096),
         ("decoding_temperature", "decimal", "0"), ("llm_core_version", "integer", 1),
-        ("output_schema_revision", "integer", 1))
+        ("output_schema_revision", "integer", 1), ("translation_style", "string", "equilibrado"))  # since #419
 
 
 def test_without_sampling_there_is_no_temperature_and_the_extras_are_identity():

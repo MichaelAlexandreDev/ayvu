@@ -10,23 +10,19 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import tempfile
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Iterator
+from typing import Callable
 
 from ..providers.llm import WorkProfile, WorkProfileError, profile_from_json, profile_from_mapping
-from .model import LANGUAGE, ProjectError
-from .store import ProjectStoreError, _read_regular, _safe_components, _workspace_lock
+from .book_files import BookFiles
+from .model import ProjectError
 
 WORK_PROFILE_FILE_FORMAT = "ayvu.work_profiles"
 WORK_PROFILE_FILE_VERSION = 1
 MAX_WORK_PROFILE_FILE_BYTES = 64 * 1024
 MAX_GENERATOR_CHARS = 300
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 _KEYS = frozenset(("format", "version", "book_sha256", "target", "draft", "approved"))
 _ENTRY_KEYS = frozenset(("profile", "digest", "generated_by", "saved_at"))
 
@@ -91,28 +87,17 @@ class WorkProfileStore:
     def __init__(self, processing_root: Path, *, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None:
         self.root = Path(os.path.abspath(processing_root.expanduser())) / "work-profiles"
         self._clock = clock
+        self._files = BookFiles(self.root, lock_name=".work-profiles.lock", temporary_prefix=".profile-",
+                                max_bytes=MAX_WORK_PROFILE_FILE_BYTES, prefix="work_profile", error=WorkProfileStoreError)
 
     def __repr__(self) -> str:
         return "WorkProfileStore()"
 
-    def _path(self, book_sha256: str, target: str) -> Path:
-        if not isinstance(book_sha256, str) or not _SHA256.fullmatch(book_sha256):
-            raise WorkProfileStoreError("invalid_book_identity")
-        if not isinstance(target, str) or not LANGUAGE.fullmatch(target):
-            raise WorkProfileStoreError("invalid_language")
-        return self.root / f"{book_sha256}.{target.lower()}.json"
-
     def load(self, book_sha256: str, target: str) -> BookProfiles:
         """What is saved for this book and language; nothing saved is an empty ``BookProfiles``."""
-        path = self._path(book_sha256, target)
-        try:
-            payload = _read_regular(path, MAX_WORK_PROFILE_FILE_BYTES)
-        except FileNotFoundError:
+        payload = self._files.read(self._files.path(book_sha256, target))
+        if payload is None:
             return BookProfiles()
-        except ProjectStoreError as error:
-            raise WorkProfileStoreError("work_profile_" + str(error)) from None
-        except OSError:
-            raise WorkProfileStoreError("work_profile_unreadable") from None
         try:
             data = json.loads(payload)
         except (ValueError, UnicodeError, RecursionError):
@@ -155,74 +140,16 @@ class WorkProfileStore:
 
     def clear(self, book_sha256: str, target: str) -> bool:
         """Remove both profiles of this book and language. Returns whether there was a file to remove."""
-        path = self._path(book_sha256, target)
-        if not self.root.exists():
-            return False
-        with self._locked():
-            try:
-                _safe_components(path).unlink()
-            except FileNotFoundError:
-                return False
-            self._sync(path.parent)
-        return True
+        return self._files.remove(self._files.path(book_sha256, target))
 
     def _now(self) -> str:
         return self._clock().astimezone(UTC).isoformat(timespec="seconds")
 
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        """The folder's lock, held for one read-change-write; a store error keeps its own code."""
-        try:
-            root = _safe_components(self.root)
-            root.mkdir(parents=True, exist_ok=True, mode=0o700)
-            if os.name != "nt":
-                root.chmod(0o700)
-            with _workspace_lock(root / ".work-profiles.lock"):
-                yield
-        except WorkProfileStoreError:
-            raise
-        except ProjectStoreError as error:
-            raise WorkProfileStoreError("work_profile_busy" if str(error) == "workspace_busy"
-                                        else "work_profile_unwritable") from None
-        except OSError:
-            raise WorkProfileStoreError("work_profile_unwritable") from None
-
     def _update(self, book_sha256: str, target: str, change: Callable[[BookProfiles], BookProfiles]) -> BookProfiles:
-        path = self._path(book_sha256, target)
-        with self._locked():
+        path = self._files.path(book_sha256, target)
+        with self._files.locked():
             updated = change(self.load(book_sha256, target))
-            self._write(path, {"format": WORK_PROFILE_FILE_FORMAT, "version": WORK_PROFILE_FILE_VERSION,
-                               "book_sha256": book_sha256, "target": target.lower(),
-                               "draft": _encoded(updated.draft), "approved": _encoded(updated.approved)})
+            self._files.write(path, {"format": WORK_PROFILE_FILE_FORMAT, "version": WORK_PROFILE_FILE_VERSION,
+                                     "book_sha256": book_sha256, "target": target.lower(),
+                                     "draft": _encoded(updated.draft), "approved": _encoded(updated.approved)})
         return updated
-
-    def _write(self, path: Path, data: dict) -> None:
-        payload = (json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
-        if len(payload) > MAX_WORK_PROFILE_FILE_BYTES:
-            raise WorkProfileStoreError("work_profile_too_large")
-        _safe_components(path)
-        if path.exists() and path.stat().st_nlink != 1:
-            raise WorkProfileStoreError("work_profile_alias")
-        fd, name = tempfile.mkstemp(prefix=".profile-", suffix=".tmp", dir=path.parent)
-        temporary = Path(name)
-        try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, path)
-        finally:
-            temporary.unlink(missing_ok=True)
-        self._sync(path.parent)
-
-    @staticmethod
-    def _sync(directory: Path) -> None:
-        if os.name != "nt":
-            try:
-                fd = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
-            except OSError:
-                raise WorkProfileStoreError("work_profile_commit_uncertain") from None

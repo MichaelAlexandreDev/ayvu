@@ -74,6 +74,15 @@ def normalize_chapter_batches(current):
     current['parameters'].remove(added[0])
 
 
+def normalize_translation_style(current):
+    """#419 adds the root --style and --style-note options: one run's style and note, over the book's, never saved."""
+    added = [parameter for parameter in current['parameters'] if parameter['name'] in ('style', 'style_note')]
+    assert [(item['opts'], item['default'], item['is_flag'], item['required']) for item in added] == [
+        (['--style'], None, False, False), (['--style-note'], None, False, False)]
+    for item in added:
+        current['parameters'].remove(item)
+
+
 def normalize_ai_review(current):
     """#384 adds the ai-review command: a reviewer writes suggestions into a new v3 package and applies nothing."""
     command = current['commands'].pop('ai-review')
@@ -94,14 +103,15 @@ def normalize_work_profile(current):
     """#418 adds perfil: shows, generates, edits, approves or clears the work profile LLM translations send."""
     command = current['commands'].pop('perfil')
     assert [item['name'] for item in command['parameters']] == [
-        'epub_path', 'generate_draft', 'edit_draft', 'approve_draft', 'clear', 'dry_run', 'max_cost', 'target',
-        'source', 'translator_name', 'model', 'url', 'timeout', 'network_policy', 'help']
+        'epub_path', 'generate_draft', 'edit_draft', 'approve_draft', 'clear', 'samples', 'style', 'style_note',
+        'dry_run', 'max_cost', 'target', 'source', 'translator_name', 'model', 'url', 'timeout', 'network_policy',
+        'help']
     assert all(item['default'] is False for item in command['parameters'] if item['is_flag'] and item['name'] != 'help')
 
 
 def normalize_ai_additions(current):
     """The AI series' explicit additions: --max-cost (#380), --no-batch (#410), ai-review (#384) and its accept (#385),
-    and perfil (#418)."""
+    perfil (#418) and its style options with the root --style and --style-note (#419)."""
     for normalize in (normalize_cost_cap, normalize_chapter_batches, normalize_ai_review, normalize_ai_review_accept,
-                      normalize_work_profile):
+                      normalize_work_profile, normalize_translation_style):
         normalize(current)

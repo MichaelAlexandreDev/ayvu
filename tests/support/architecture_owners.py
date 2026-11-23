@@ -97,7 +97,8 @@ OWNERS = {
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
         "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema",
-        ".calls", ".review", ".review_prompt", ".review_output", ".work_profile", ".profile_prompt", ".profiler")},
+        ".calls", ".review", ".review_prompt", ".review_output", ".work_profile", ".profile_prompt", ".profiler",
+        ".style", ".style_passages", ".style_sampler")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),
@@ -247,9 +248,16 @@ OWNERS = {
     "ayvu.formats.markdown.writer": Owner("infrastructure", "Formats"),
     "ayvu.composition.builders.content": Owner("composition", "Formats"),
     # The work profile (#418): its store, its composition, the perfil command and the guided offer.
-    "ayvu.projects.work_profile_store": Owner("infrastructure", "Projects"),
+    **{f"ayvu.projects.{name}": Owner("infrastructure", "Projects") for name in ("work_profile_store", "book_files")},
     **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in (
-        "work_profile", "work_profile_generation", "project_resolution")},
+        "work_profile", "work_profile_generation", "project_resolution", "book_model")},
+    "ayvu.composition.builders.translation_preparation": Owner("composition", "Translation"),
     **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
         "commands.work_profile", "guided.work_profile", "work_profile_view")},
+    # The translation style (#419): its store, its composition, the perfil options and the guided screen.
+    "ayvu.projects.translation_style_store": Owner("infrastructure", "Projects"),
+    **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in (
+        "translation_style", "style_samples")},
+    **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
+        "commands.translation_style", "guided.translation_style", "translation_style_view")},
 }

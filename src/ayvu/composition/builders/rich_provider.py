@@ -23,6 +23,7 @@ from ...translation import PreflightError, PreviousRuntimeRetired, resolve_plan
 from .ollama import OLLAMA, ollama_preflight
 from .remote import is_remote, remote_preflight
 from .remote_consent import consent_scope, project_gate
+from .translation_style import with_book_style
 from .work_profile import with_book_profile
 
 
@@ -126,15 +127,19 @@ def prepare_model_translation(translator_name: str, prepare: Callable[[], object
     """A model translator is prepared before its job: its producer names the model's digest, found by discovery.
 
     A remote provider is prepared inside the consent scope of the book's project; without a project there
-    is no scope, and its preflight refuses. The prepared binding carries the book's approved work profile (#418).
+    is no scope, and its preflight refuses. The prepared binding carries the book's approved work profile (#418)
+    and translates in the run's style (#419).
     """
+    def for_book(prepared):
+        return with_book_style(with_book_profile(prepared, book), book)
+
     if is_remote(translator_name):
         gate = project_gate(book)
         if gate is None:
-            return with_book_profile(prepare(), book)
+            return for_book(prepare())
         with consent_scope(gate):
-            return with_book_profile(prepare(), book)
-    return with_book_profile(prepare(), book) if names_model(translator_name) else None
+            return for_book(prepare())
+    return for_book(prepare()) if names_model(translator_name) else None
 
 
 class LibreTranslateBinding:

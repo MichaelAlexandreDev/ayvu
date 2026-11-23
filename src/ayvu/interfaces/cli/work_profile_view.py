@@ -13,8 +13,8 @@ from .options import _invocation_remote_consent
 from .render import console
 from .usage_report import budget_line, estimate_rows, usage_rows
 
-GLOSSARY_ONLY = ("LibreTranslate segue apenas o glossário: ele não recebe o perfil da obra. "
-                 "O perfil vale para tradutores LLM (ollama, anthropic ou openai).")
+GLOSSARY_ONLY = ("LibreTranslate segue apenas o glossário: ele não recebe o perfil da obra nem o estilo de tradução. "
+                 "O perfil e o estilo valem para tradutores LLM (ollama, anthropic ou openai).")
 DIALOGUE = {"quotes": "aspas", "em_dash": "travessão"}
 DECISIONS = {"keep": "manter", "translate": "traduzir"}
 LABELS = (("genre", "Gênero"), ("period_and_setting", "Época e ambientação"), ("narrator", "Narrador"),

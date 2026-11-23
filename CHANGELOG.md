@@ -9,6 +9,28 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Estilo de tradução escolhido pelo leitor, a partir de amostras conferidas do livro (#419): com um tradutor LLM
+  (Ollama, Claude ou OpenAI), `ayvu perfil livro.epub --samples` mostra dois trechos do livro (um narrativo e um
+  com diálogo, de 100 palavras ou mais; num livro curto, os mais longos, e o Ayvu avisa) traduzidos em três estilos:
+  `fluente` (fluente e atual), `equilibrado` (o padrão) e `epoca` (fiel à época), com o perfil da obra aprovado,
+  se houver. Toda versão passa pela revisão de IA feita pelo mesmo modelo: uma versão com erro de sentido
+  (`mistranslation`, `omission`, `addition` ou `terminology`, `major` ou `critical`) é traduzida mais uma vez com o
+  motivo do revisor e, se o erro continuar, não aparece; achados de estilo e fluência nunca escondem uma versão, e
+  uma versão cuja revisão falhou aparece marcada como "não conferida". As amostras passam pela estimativa do
+  `--dry-run`, pelo `--max-cost`, pelo consentimento remoto e pela política de rede, têm o seu próprio uso
+  (`style_samples`), podem ser canceladas com Ctrl+C e nunca são salvas nem vão para o cache. `--style` e
+  `--style-note` (uma nota do leitor, até 500 caracteres, enviada como dado) salvam a escolha no livro;
+  `ayvu --style ... --style-note ... translate` muda o estilo só naquela execução, sem salvar. A ordem é: a opção
+  da execução, a escolha do livro, e então `equilibrado`. No modo guiado, depois do perfil da obra, o Ayvu pergunta
+  "Como você quer que este livro seja traduzido?", pode mostrar as amostras e aceita 1, 2, 3, uma nota ou os dois.
+  O LibreTranslate não tem estilo: ele segue só o glossário, e o Ayvu avisa. A nota e as amostras são dados
+  privados do livro; só o resumo (digest) da nota pode aparecer fora da pasta de processamento
+  (`translation-styles/`).
+- **Atenção ao cache:** o estilo faz parte do prompt de toda tradução LLM (uma nova revisão do prompt, v3), mesmo
+  quando o leitor nunca escolhe, porque o padrão `equilibrado` também vai no pedido. Por isso as entradas de cache
+  de traduções LLM feitas antes desta versão não são reaproveitadas: o livro é traduzido de novo (e pago de novo,
+  num provedor remoto). Mudar o estilo ou a nota também traduz de novo; manter os dois reaproveita o cache. As
+  traduções com LibreTranslate não mudam.
 - Perfil da obra para tradução com LLM (#418): `ayvu perfil livro.epub --generate` faz o modelo do tradutor
   configurado (Ollama, Claude ou OpenAI) ler uma amostra do livro (o começo e trechos espalhados pelos capítulos,
   cerca de 6.000 tokens do texto visível, com título e autores) e escrever um rascunho curto: gênero, época e
@@ -17,12 +39,11 @@ lancadas e secoes versionadas quando uma release for publicada.
   tradução. `ayvu perfil livro.epub` mostra o perfil e o seu estado, `--edit` abre o rascunho no `$EDITOR` e o
   confere na volta (um campo fora do formato é recusado pelo nome e nada muda), `--approve` aprova e `--clear`
   remove. Só o perfil aprovado vai, como dado (`work_profile`), em todo pedido de tradução LLM daquele livro, com
-  uma nova revisão do prompt; mudar o perfil traduz de novo, e sem perfil aprovado os pedidos e o cache são os
-  mesmos de antes. A geração passa pela política de rede, pelo consentimento remoto do projeto, pela estimativa
-  do `--dry-run` e pelo `--max-cost`. O modo guiado oferece gerar o perfil antes da primeira tradução LLM de um
-  livro sem perfil aprovado. O LibreTranslate não tem perfil: ele segue só o glossário, e o Ayvu avisa. O perfil
-  fica na pasta de processamento (`work-profiles/`), é dado privado do livro e nunca vai para log, relatório ou
-  proveniência.
+  uma nova revisão do prompt; mudar o perfil traduz de novo. A geração passa pela política de rede, pelo
+  consentimento remoto do projeto, pela estimativa do `--dry-run` e pelo `--max-cost`. O modo guiado oferece gerar o
+  perfil antes da primeira tradução LLM de um livro sem perfil aprovado. O LibreTranslate não tem perfil: ele segue
+  só o glossário, e o Ayvu avisa. O perfil fica na pasta de processamento (`work-profiles/`), é dado privado do
+  livro e nunca vai para log, relatório ou proveniência.
 - Recusa de livro com DRM explicada (#415): quando o EPUB tem texto cifrado pela loja, o Ayvu diz que o livro tem
   DRM, nomeia a proteção quando o arquivo a declara (Adobe ADEPT, Readium LCP ou Apple FairPlay), explica que não
   remove DRM e indica onde achar uma edição sem DRM (na loja ou na editora) ou uma fonte de domínio público, como

@@ -14,9 +14,10 @@ from .architecture_ai_review_edges import AI_REVIEW_EDGES
 from .architecture_acceptance_edges import ACCEPTANCE_EDGES
 from .architecture_batch_edges import BATCH_EDGES
 from .architecture_work_profile_edges import WORK_PROFILE_EDGES
+from .architecture_style_edges import STYLE_EDGES
 ALLOWED_INTERNAL_EDGES = {
     *MODEL_LABEL_EDGES, *CHECKPOINT_EDGES, *TRANSIENT_EDGES, *CACHE_ONLY_EDGES, *WORKER_EDGES, *LLM_EDGES, *REMOTE_EDGES, *USAGE_EDGES, *ANTHROPIC_EDGES, *OPENAI_EDGES,
-    *AI_REVIEW_EDGES, *ACCEPTANCE_EDGES, *BATCH_EDGES, *WORK_PROFILE_EDGES,
+    *AI_REVIEW_EDGES, *ACCEPTANCE_EDGES, *BATCH_EDGES, *WORK_PROFILE_EDGES, *STYLE_EDGES,
     *(("ayvu.translation.local_cache_plan", f"ayvu.{name}") for name in ("knowledge.cache.cache_only", "knowledge.cache.entries", "knowledge.cache.identity", "knowledge.cache.identity_values", "knowledge.cache.scope", "provenance.model", "providers.ports", "translation.plan")),
     *((f"ayvu.knowledge.cache.{a}", f"ayvu.knowledge.cache.{b}") for a, names in (
        ("read_only", "entries identity_values read_only_queries read_only_journal scope schema"),

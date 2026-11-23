@@ -29,7 +29,7 @@ def test_the_plan_is_cache_eligible_and_names_the_prompt():
     assert plan.cache_eligibility.state is CacheEligibilityState.ELIGIBLE
     operation = plan.semantic_operation
     assert operation.prompt_strategy == "llm_structured_batch"
-    assert (operation.prompt_revision.namespace, operation.prompt_revision.version) == ("llm_prompt", 1)
+    assert (operation.prompt_revision.namespace, operation.prompt_revision.version) == ("llm_prompt", 3)
     assert operation.terminology_revision.snapshot_reference == GLOSSARY_A
 
 

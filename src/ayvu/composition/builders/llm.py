@@ -112,6 +112,13 @@ class LlmBinding:
         bound._settings = self._settings.with_work_profile(profile)
         return bound
 
+    def with_style(self, choice) -> LlmBinding:
+        """The run's translation style and the reader's note (#419) in the settings, so the plan's fingerprint names
+        both and every request carries them."""
+        bound = copy(self)
+        bound._settings = self._settings.with_style(choice)
+        return bound
+
     def __repr__(self) -> str:
         return "LlmBinding()"
 

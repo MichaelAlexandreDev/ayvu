@@ -3,6 +3,7 @@ from __future__ import annotations
 from .glossaries import _list_glossary_files, _load_guided_glossary, _prompt_saved_glossary_path
 from .language import _choose_guided_target_language
 from .preferences import _ensure_guided_model_label, _settings_with_translator_model, _update_guided_settings
+from .translation_style import offer_translation_style
 from .work_profile import offer_work_profile
 
 from .. import preview as previews, run as translation_run, translate_options, settings
@@ -33,6 +34,7 @@ def _run_guided_translation(config: AyvuConfig) -> None:
     )
     glossary_path = _choose_guided_profile_glossary(profile) or _choose_guided_translation_glossary()
     offer_work_profile(config, epub_path, selected, target)  # #418: before an LLM translation without a profile
+    offer_translation_style(config, epub_path, selected, target)  # #419: a book without a chosen style
     translation_run._run_translation(
         epub_path=epub_path,
         output=None,

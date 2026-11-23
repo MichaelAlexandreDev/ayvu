@@ -72,6 +72,8 @@ remain presentation concerns.
         "AYVU-UC-005"
       ]
     },
+    "--style": {"kind": "domain-input", "mappings": ["AYVU-UC-004", "AYVU-UC-005"]},
+    "--style-note": {"kind": "domain-input", "mappings": ["AYVU-UC-004", "AYVU-UC-005"]},
     "--install-completion": {
       "kind": "presentation-only",
       "mappings": [
@@ -287,6 +289,9 @@ remain presentation concerns.
         "--edit": "application-policy",
         "--approve": "application-policy",
         "--clear": "application-policy",
+        "--samples": "application-policy",
+        "--style": "domain-input",
+        "--style-note": "domain-input",
         "--dry-run": "application-policy",
         "--max-cost": "application-policy",
         "--target": "domain-input",
