@@ -125,8 +125,8 @@ class LlmTranslationProvider:
 
     def _groups(self, route: ProviderRoute, segments: tuple[PromptSegment, ...]) -> tuple[tuple[int, ...], ...]:
         policy = self._settings.batch
-        return plan_batches(segments, policy, prompt_overhead(self._settings.prompt.system, route.source,
-                                                              route.target, self._glossary, policy))
+        return plan_batches(segments, policy, prompt_overhead(self._settings.prompt.system, route.source, route.target,
+                                                              self._glossary, policy, self._settings.work_profile))
 
     def _failed(self, unit: _Unit, failure: JobFailure, delivery: DeliveryState) -> TranslationProviderResult:
         return failed_result(unit.request, failure, producer=self._producer, delivery=delivery,
@@ -181,8 +181,8 @@ class LlmTranslationProvider:
     def _call(self, units: tuple[_Unit, ...]) -> _Outcome:
         """The model call, inside the run's cost cap: a call whose worst case does not fit is never sent."""
         first = units[0].route
-        prompt = render_prompt(self._settings.prompt, first.source, first.target,
-                               tuple(unit.segment for unit in units), self._settings.decoding, self._glossary)
+        prompt = render_prompt(self._settings.prompt, first.source, first.target, tuple(unit.segment for unit in units),
+                               self._settings.decoding, self._glossary, self._settings.work_profile)
 
         def cancelled() -> bool:
             return any(unit.request.cancellation is not None

@@ -19,7 +19,7 @@ from ..library.adapters import LocalLibraryFilesystem, ReaderLauncher
 from ..library import LibraryService
 from ..translation.preflight import run_translation_preflight as _preflight, run_local_translation_preflight as _local_preflight
 from ..translation.preflight import check_book_resources
-from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage
+from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage, work_profile_generation
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
 from ..translation import EngineObserver, TranslationReport
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
@@ -132,6 +132,11 @@ def run_ai_review(**request):
 
 def default_ai_review_output(package_path):
     return ai_review.default_output(package_path)
+
+
+def work_profile_commands(processing_dir):
+    """``ayvu perfil`` and the guided offer (#418): a book's work profiles and their generation."""
+    return work_profile_generation.WorkProfileCommands(processing_dir)
 
 
 def _no_cache_check(_path) -> None:

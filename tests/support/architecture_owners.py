@@ -97,7 +97,7 @@ OWNERS = {
     # The LLM core performs no I/O: as application code it may not import an HTTP client or a socket.
     **{f"ayvu.providers.llm{part}": Owner("application", "Providers") for part in (
         "", ".model", ".prompt", ".batching", ".output", ".failures", ".facts", ".settings", ".core", ".estimate", ".schema",
-        ".calls", ".review", ".review_prompt", ".review_output")},
+        ".calls", ".review", ".review_prompt", ".review_output", ".work_profile", ".profile_prompt", ".profiler")},
     # Usage, cost and the cost cap (#380): the price table, the run's meter, its records and their presentation.
     "ayvu.providers.prices": Owner("domain", "Providers"),
     "ayvu.preferences.prices": Owner("domain", "Preferences"),
@@ -246,5 +246,10 @@ OWNERS = {
     "ayvu.formats.use_cases": Owner("application", "Formats"),
     "ayvu.formats.markdown.writer": Owner("infrastructure", "Formats"),
     "ayvu.composition.builders.content": Owner("composition", "Formats"),
-    "ayvu.composition.builders.project_resolution": Owner("composition", "Providers"),
+    # The work profile (#418): its store, its composition, the perfil command and the guided offer.
+    "ayvu.projects.work_profile_store": Owner("infrastructure", "Projects"),
+    **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in (
+        "work_profile", "work_profile_generation", "project_resolution")},
+    **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
+        "commands.work_profile", "guided.work_profile", "work_profile_view")},
 }

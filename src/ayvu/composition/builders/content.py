@@ -41,12 +41,21 @@ class ContentUseCases:
         ))
 
 
-def open_content_use_cases() -> ContentUseCases:
+def _epub_formats() -> FormatService:
     registry = FormatRegistry()
     registry.register(EPUB_REGISTRATION, epub_format_adapter())
-    formats = FormatService(registry)
+    return FormatService(registry)
+
+
+def open_content_use_cases() -> ContentUseCases:
+    formats = _epub_formats()
     return ContentUseCases(InspectContent(formats), ExportVisibleContent(formats, MarkdownDirectoryWriter()))
 
 
+def visible_documents(path: Path):
+    """The visible text of every spine document, in reading order, as ``extract`` reads it. Nothing is written."""
+    return _epub_formats().export_visible_content(EPUB_REGISTRATION.adapter_id, LocalFormatSource(path))
 
-__all__ = ["ContentUseCases", "LocalFormatSource", "open_content_use_cases"]
+
+
+__all__ = ["ContentUseCases", "LocalFormatSource", "open_content_use_cases", "visible_documents"]

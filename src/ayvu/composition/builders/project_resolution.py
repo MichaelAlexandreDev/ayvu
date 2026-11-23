@@ -1,4 +1,8 @@
-"""The project a translation of a book runs in: its source, its languages and the configuration that is its identity."""
+"""The project a translation of a book runs in: its source, its languages and the configuration that is its identity.
+
+The translation run and the work profile's remote consent (#418) resolve it here, so the consent a profile asks
+for is recorded in the project a translation of the book with the same choices then uses.
+"""
 from __future__ import annotations
 
 from ...projects import resolve_project

@@ -80,6 +80,10 @@ Settings option **6. Choose translator and model** lists installed Ollama models
 manual input if discovery fails. A durable resume keeps its original provider and model despite later
 configuration changes. Plans and reports display both names, without credentials. See [Translating with Ollama](docs/guide/ollama.md).
 
+Before an LLM translates a book, `ayvu perfil book.epub --generate` can describe it in a short work profile that
+you check, correct and approve; every LLM translation request of the book then carries it. LibreTranslate follows
+only the glossary. See [Work profile](docs/guide/work-profile.md).
+
 ## Common commands
 
 | Command | What it does |
@@ -96,6 +100,7 @@ configuration changes. Plans and reports display both names, without credentials
 | `ayvu extract book.epub --output dir/` | Extracts the visible text to Markdown |
 | `ayvu apply-review book.epub review.csv` | Applies a reviewed CSV package and writes a reviewed EPUB |
 | `ayvu ai-review book.epub review.csv --reviewer ollama:qwen2.5:7b` | An LLM reviews the translation and writes its findings and suggestions to a new package; nothing is applied. See [AI review](docs/guide/ai-review.md) |
+| `ayvu perfil book.epub --generate` | An LLM translator writes a draft work profile of the book (genre, period, narrator, register, forms of address, dialogue convention, recurring names); `--approve` makes every LLM translation of the book send it. See [Work profile](docs/guide/work-profile.md) |
 | `ayvu ai-review-accept review-ai-review.csv --finding terminology --severity major` | Accepts, after a confirmed count (or `--yes`), the pending suggestions that match, as your decision, and saves it in the package. Nothing is applied until `apply-review`. See [AI review](docs/guide/ai-review.md) |
 | `ayvu cache inspect\|clean\|export\|import` | Manages the translation cache |
 | `ayvu languages` | Lists the languages your server offers; for Ollama (`--translator ollama`), the list Ayvu declares, since a model has no fixed one |

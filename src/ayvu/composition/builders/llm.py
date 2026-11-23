@@ -103,6 +103,15 @@ class LlmBinding:
         bound._settings = replace(self._settings, batch_scope=scope)
         return bound
 
+    def with_work_profile(self, profile) -> LlmBinding:
+        """The book's approved work profile (#418) in the settings, so the plan's fingerprint names its digest and
+        every request carries it. ``None`` leaves the binding as it was."""
+        if profile is None:
+            return self
+        bound = copy(self)
+        bound._settings = self._settings.with_work_profile(profile)
+        return bound
+
     def __repr__(self) -> str:
         return "LlmBinding()"
 

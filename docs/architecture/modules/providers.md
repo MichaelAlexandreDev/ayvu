@@ -374,7 +374,7 @@ builds that plan and the provider; `RichTranslationRuntime(binding=...)` uses it
 
 The first model adapter, Ollama ([#376](https://github.com/MichaelAlexandreDev/ayvu/issues/376)), has its own
 contract: [Ollama provider](providers-ollama.md). Remote model adapters follow [Remote providers](providers-remote.md).
-The LLM review's prompt, schema and reviewer (`llm/review*.py`, #384) are in [Review](review.md#llm-review-384).
+The LLM review (`llm/review*.py`, #384) is in [Review](review.md#llm-review-384); the work profile and prompt v2 (#418), in [Projects](projects.md#work-profile-418).
 
 ## Enforced contracts
 

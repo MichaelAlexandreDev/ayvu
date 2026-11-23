@@ -50,7 +50,7 @@ from ayvu.knowledge.memory.approved.store import _digest as memory_digest
 from ayvu.knowledge.cache.identity_values import CanonicalValue, SemanticRouteHop
 from ayvu.knowledge.cache.identity import SemanticOperationV2
 from ayvu.provenance.model import ProducerIdentity
-from ayvu.providers.llm import PROMPT_V1, REVIEW_PROMPT_V1, LlmReviewSettings
+from ayvu.providers.llm import PROFILE_PROMPT_V1, PROMPT_V1, PROMPT_V2, REVIEW_PROMPT_V1, LlmReviewSettings
 from ayvu.review.ai_review_cache import review_operation
 from ayvu.providers import capability_fingerprint
 from ayvu.providers.ollama.client import InstalledModel
@@ -65,6 +65,8 @@ DOMAIN_TAGS = (
     "ayvu.content", "ayvu.translation_plan", "ayvu.semantic_operation", "ayvu.project_profile",
     "ayvu.profile_snapshot", "ayvu.translation_context", "ayvu.context_content.v1", "ayvu.context_egress.v1",
     "ayvu.provider_network", "ayvu.llm_prompt", "ayvu.llm_review_prompt",
+    # The work profile (#418): its prompt's digest, a profile's digest and the file a book's profiles live in.
+    "ayvu.llm_profile_prompt", "ayvu.work_profile", "ayvu.work_profiles",
 )
 
 
@@ -178,6 +180,12 @@ GOLDEN = {
     "llm prompt v1 digest": (
         lambda: PROMPT_V1.digest,
         "029c56321119ead6f898905c7d1202a972c6dce88e4f5319387d10c2360aec0e"),
+    "llm prompt v2 digest (work profile, #418)": (
+        lambda: PROMPT_V2.digest,
+        "e49f47763ac519f811cc755b5f15092bb2126d958a9444aee2b5cf6bfecbf603"),
+    "work profile prompt v1 digest": (
+        lambda: PROFILE_PROMPT_V1.digest,
+        "dda93c2eaacbc29744486a5c2a7c3733d4ab2d0eba3b8c81a5f794680dbda31d"),
     "llm review prompt v1 digest": (
         lambda: REVIEW_PROMPT_V1.digest,
         "08bbaf3d81afaf25b8c0e8d54b3d4eaedde60c8e3ad356a2ac86b0bce6bec248"),

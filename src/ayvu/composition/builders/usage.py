@@ -10,13 +10,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from ...providers import ProviderSetupError, RemoteModelLimits, ResolvedPrice, UsageEstimate, cost_micro_usd, price_overrides, resolve_price
-from ...providers.llm import LlmSettings, LlmUsageEstimator, TokenCounter
+from ...providers.llm import LlmSettings, LlmUsageEstimator, TokenCounter, WorkProfile
 from ...translation import PreflightError, RunMeter, count_words
 from .llm import chapter_batching, glossary_hints
 from .ollama import OLLAMA, OllamaSettings
 from .remote import remote_adapter, run_settings
 from .remote_count import token_counter
 from .rich_provider import LibreTranslateBinding, names_model
+from .work_profile import dry_run_profile
 
 
 def run_price(translator_name: str, model: str | None, prices: object) -> ResolvedPrice | None:
@@ -66,10 +67,11 @@ class DryRunEstimate:
 
     def __init__(self, translator_name: str, model: str | None, price: ResolvedPrice | None, glossary: object,
                  source: str, target: str, counter: TokenCounter | None = None, translator_settings: dict | None = None,
-                 *, batched: bool = False) -> None:
+                 *, batched: bool = False, work_profile: WorkProfile | None = None) -> None:
         self._price = price
-        self._estimator = LlmUsageEstimator(llm_settings(translator_name, translator_settings), source, target, glossary_hints(glossary),
-                                            counter=counter, batched=batched)
+        settings = llm_settings(translator_name, translator_settings).with_work_profile(work_profile)
+        self._estimator = LlmUsageEstimator(settings, source, target, glossary_hints(glossary), counter=counter,
+                                            batched=batched)
         self.words = 0
 
     def __repr__(self) -> str:
@@ -103,4 +105,5 @@ def dry_run_estimate(book, glossary) -> DryRunEstimate | None:
     model = book.translator_models.get(name)
     return DryRunEstimate(name, model, run_price(name, model, getattr(book, "prices", None)), glossary,
                           book.options.source, book.options.target, token_counter(book, name, model),
-                          getattr(book, "translator_settings", None), batched=chapter_batching(book))
+                          getattr(book, "translator_settings", None), batched=chapter_batching(book),
+                          work_profile=dry_run_profile(book))

@@ -206,8 +206,43 @@ swapping ancestor directories concurrently. The workspace must be trusted and
 privately controlled. Process tests validate Linux locking and atomicity;
 Windows paths have no native execution evidence in this change.
 
+## Work profile (#418)
+
+A book's work profile describes it (genre, period and setting, narrator, register, forms of address, the
+`dialogue_convention` enum `quotes` or `em_dash`, recurring names to keep or translate, short notes) so that
+every LLM translation request of the book stays consistent. It is distinct from the translation profiles of
+[Project profiles](projects-profiles.md), which select settings.
+
+| Module | Role |
+| --- | --- |
+| `providers/llm/work_profile.py` | `WorkProfile`, its closed schema and bounds, `profile_from_json` for an edit, and the digest; no I/O |
+| `providers/llm/profile_prompt.py` | The versioned prompt that writes one (tag `ayvu.llm_profile_prompt`), the book sample (`select_sample`) and the strict answer parser |
+| `providers/llm/profiler.py` | `WorkProfiler`: one call through `call_model` (cost cap, 429 wait), typed failures and the estimate |
+| `projects/work_profile_store.py` | `WorkProfileStore`: the draft and the approved profile of one book and target language |
+| `composition/builders/work_profile.py` | The book's key, the reader's edit, the sample, and the approved profile a model translation's binding carries |
+| `composition/builders/work_profile_generation.py` | `ayvu perfil --generate`: dry-run estimate, meter (`operation = work_profile`), model preflight and consent |
+
+**Storage.** One file per book (its SHA-256) and target language, `work-profiles/<sha256>.<target>.json` in the
+processing folder beside `projects/`, so a translation of the book finds it whatever its project's configuration.
+The file is format `ayvu.work_profiles` version 1, at most 64 KiB, written under a lock with a temporary file,
+`fsync` and an atomic replace, mode `0600` in a `0700` folder; a link, an alias, a damaged file or a digest that
+does not match is refused with a bounded code. A new draft keeps the approved profile until `approve` replaces
+it; an edit that breaks the schema is refused with the field named and changes nothing.
+
+**Identity (D9).** Only the approved profile is sent. With one, the run uses translation prompt v2 (the v1 rules
+plus a `work_profile` rule, the JSON answer rule last), sends the profile as data under `work_profile` in the
+user JSON, and adds the generation parameter `work_profile=work_profile:<digest>`. Without one, prompt v1, the
+requests and every fingerprint are those of main before #418 (pinned in
+[test_work_profile_binding](../../../tests/composition/test_work_profile_binding.py)). The profile itself never
+goes to a log, a report, provenance or an error; only its digest may.
+
+**Consent.** A remote generation records its consent in the project a default translation of the book with the
+same translator, URL and languages resolves (`composition/builders/project_resolution.py`). Its usage is
+reported but not recorded in `provider_usage`, whose `operation` knows only translations and reviews.
+
 ## Enforced contracts
 
+- [test_work_profile_store](../../../tests/projects/test_work_profile_store.py) and [test_work_profile](../../../tests/providers/llm/test_work_profile.py).
 - [test_project](../../../tests/projects/test_project.py).
 - [test_project_store_catalog](../../../tests/projects/test_project_store_catalog.py).
 - [test_project_store_resolution](../../../tests/projects/test_project_store_resolution.py).

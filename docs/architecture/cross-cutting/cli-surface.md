@@ -278,6 +278,27 @@ remain presentation concerns.
       },
       "subcommands": {}
     },
+    "perfil": {
+      "use_cases": [
+        "AYVU-UC-019"
+      ],
+      "options": {
+        "--generate": "application-policy",
+        "--edit": "application-policy",
+        "--approve": "application-policy",
+        "--clear": "application-policy",
+        "--dry-run": "application-policy",
+        "--max-cost": "application-policy",
+        "--target": "domain-input",
+        "--source": "domain-input",
+        "--translator": "adapter-configuration",
+        "--model": "adapter-configuration",
+        "--url": "adapter-configuration",
+        "--timeout": "application-policy",
+        "--network-policy": "application-policy"
+      },
+      "subcommands": {}
+    },
     "resume": {
       "use_cases": [
         "AYVU-UC-007"
