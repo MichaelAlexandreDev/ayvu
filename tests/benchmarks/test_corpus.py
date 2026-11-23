@@ -12,11 +12,11 @@ from benchmarks.harness.corpus import (
 from tests.benchmarks.bench_support import CORPUS, authored, write_corpus
 
 
-def test_the_corpus_has_thirty_segments_of_every_kind_and_ten_draft_references():
+def test_the_corpus_has_thirty_segments_of_every_kind_and_ten_reviewed_references():
     corpus = load_corpus(CORPUS)
     assert len(corpus.segments) == 30
     assert {segment.kind for segment in corpus.segments} == set(KINDS)
-    assert len(corpus.references) == 10 and corpus.draft_references == 10
+    assert len(corpus.references) == 10 and corpus.draft_references == 0
     assert {segment.kind for segment in corpus.references} == set(KINDS)
     assert (corpus.source, corpus.target, corpus.target_variant) == ("en", "pt", "pt-BR")
 

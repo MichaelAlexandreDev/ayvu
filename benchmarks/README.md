@@ -108,8 +108,8 @@ given to every model as Ayvu gives a glossary; some segments list required and f
   author's death year and the source URL. No licence or trademark text of any distributor is included.
 - **Project-authored:** the technical and markup segments were written for this corpus and are covered by the
   project's licence.
-- **References:** 10 segments have a Brazilian Portuguese reference translation, each marked `draft` until the
-  owner reviews it. While any reference is a draft, the report says chrF++ is provisional.
+- **References:** 10 segments have a Brazilian Portuguese reference translation. The owner reviewed them on
+  2026-11-23 and each is marked `reviewed`; a reference marked `draft` makes the report call chrF++ provisional.
 
 ## Reports
 

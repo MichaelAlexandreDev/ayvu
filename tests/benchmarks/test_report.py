@@ -13,7 +13,7 @@ from benchmarks.harness.execution import ModelRun
 from benchmarks.harness.metrics import COST_CAP, NOT_RUN, TRANSLATED, Adherence, SegmentResult
 from benchmarks.harness.report import REPORT_SCHEMA, RunInfo, render_markdown, report_data, write_report
 from benchmarks.harness.sources import ModelSpec, PreparedModel
-from tests.benchmarks.bench_support import CORPUS
+from tests.benchmarks.bench_support import CORPUS, authored, write_corpus
 
 SECRET = "sk-test-SECRET-0000"
 PRICE = ResolvedPrice(ModelPrice(Decimal("0.10"), Decimal("0.50")), PriceSource.TABLE, "2026-11-21")
@@ -54,7 +54,7 @@ def test_markdown_has_configuration_models_summary_and_segments():
     assert "| `anthropic:claude-haiku-5-5` | 3/3 | 1/3 (33%) |" in text
     assert "| 812 | 300/40 | 0.000050 |" in text
     assert "ela \\| é sempre" in text  # a pipe inside an output never breaks the table
-    assert "**Draft references.** 10 of 10" in text
+    assert "**Draft references.**" not in text  # the shipped references were reviewed on 2026-11-23
     assert "Fake providers" not in text and "Cost cap reached" not in text
 
 
@@ -68,7 +68,7 @@ def test_a_stopped_run_and_a_fake_run_say_so():
 def test_json_holds_every_segment_and_the_run_identity():
     data = report_data(_info(), load_corpus(CORPUS), [_run(stopped=True)])
     assert data["schema"] == REPORT_SCHEMA and data["run"]["price_table_version"] == "2026-11-21"
-    assert data["corpus"]["draft_references"] == 10
+    assert data["corpus"]["draft_references"] == 0
     [model] = data["models"]
     assert model["identity"]["producer"]["model"] == "declared:claude-haiku-5-5"
     assert model["identity"]["prompt_revision"] == 1 and len(model["identity"]["prompt_digest"]) == 64
@@ -89,3 +89,11 @@ def test_files_are_named_by_date_and_run_and_never_hold_a_credential(tmp_path, m
     for path in tmp_path.iterdir():
         assert SECRET not in path.read_text(encoding="utf-8")
     json.loads(data.read_text(encoding="utf-8"))
+
+
+def test_a_draft_reference_makes_the_report_call_chrf_provisional(tmp_path):
+    reference = {"text": "Uma frase.", "status": "draft"}
+    corpus = load_corpus(write_corpus(tmp_path / "corpus", [authored("a-01", "<p>A sentence.</p>", reference=reference)]))
+    text = render_markdown(_info(), corpus, [])
+    assert "**Draft references.** 1 of 1" in text
+    assert report_data(_info(), corpus, [])["corpus"]["draft_references"] == 1

@@ -13,13 +13,13 @@
       "id": "lit-01", "kind": "prose", "licence": "public-domain",
       "work": {"title": "Pride and Prejudice", "author": "Jane Austen", "death_year": 1817, "url": "https://www.gutenberg.org/ebooks/1342"},
       "html": "<p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>",
-      "reference": {"text": "É uma verdade universalmente reconhecida que um homem solteiro, dono de uma bela fortuna, deve estar à procura de uma esposa.", "status": "draft"}
+      "reference": {"text": "É uma verdade universalmente reconhecida que um homem solteiro, dono de uma bela fortuna, deve estar à procura de uma esposa.", "status": "reviewed"}
     },
     {
       "id": "lit-02", "kind": "dialogue", "licence": "public-domain",
       "work": {"title": "Pride and Prejudice", "author": "Jane Austen", "death_year": 1817, "url": "https://www.gutenberg.org/ebooks/1342"},
       "html": "<p>\"My dear Mr. Bennet,\" said his lady to him one day, \"have you heard that Netherfield Park is let at last?\"</p>",
-      "reference": {"text": "\"Meu caro Sr. Bennet\", disse-lhe a esposa certo dia, \"já soube que Netherfield Park finalmente foi alugada?\"", "status": "draft"},
+      "reference": {"text": "\"Meu caro Sr. Bennet\", disse-lhe a esposa certo dia, \"já soube que Netherfield Park finalmente foi alugada?\"", "status": "reviewed"},
       "glossary_checks": {"required": ["Netherfield Park"], "forbidden": ["Parque Netherfield"]}
     },
     {
@@ -31,7 +31,7 @@
       "id": "lit-04", "kind": "prose", "licence": "public-domain",
       "work": {"title": "Moby-Dick; or, The Whale", "author": "Herman Melville", "death_year": 1891, "url": "https://www.gutenberg.org/ebooks/2701"},
       "html": "<p>Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.</p>",
-      "reference": {"text": "Chamem-me Ismael. Há alguns anos — não importa quantos exatamente —, tendo pouco ou nenhum dinheiro no bolso e nada de especial que me interessasse em terra, pensei em navegar um pouco e conhecer a parte aquática do mundo.", "status": "draft"}
+      "reference": {"text": "Chamem-me Ismael. Há alguns anos — não importa quantos exatamente —, tendo pouco ou nenhum dinheiro no bolso e nada de especial que me interessasse em terra, pensei em navegar um pouco e conhecer a parte aquática do mundo.", "status": "reviewed"}
     },
     {
       "id": "lit-05", "kind": "prose", "licence": "public-domain",
@@ -42,13 +42,13 @@
       "id": "lit-06", "kind": "dialogue", "licence": "public-domain",
       "work": {"title": "Alice's Adventures in Wonderland", "author": "Lewis Carroll", "death_year": 1898, "url": "https://www.gutenberg.org/ebooks/11"},
       "html": "<p>\"Would you tell me, please, which way I ought to go from here?\" \"That depends a good deal on where you want to get to,\" said the Cat.</p>",
-      "reference": {"text": "\"Poderia me dizer, por favor, que caminho devo tomar daqui?\" \"Isso depende muito de aonde você quer chegar\", disse o Gato.", "status": "draft"}
+      "reference": {"text": "\"Poderia me dizer, por favor, que caminho devo tomar daqui?\" \"Isso depende muito de aonde você quer chegar\", disse o Gato.", "status": "reviewed"}
     },
     {
       "id": "lit-07", "kind": "prose", "licence": "public-domain",
       "work": {"title": "The Adventures of Sherlock Holmes (A Scandal in Bohemia)", "author": "Arthur Conan Doyle", "death_year": 1930, "url": "https://www.gutenberg.org/ebooks/1661"},
       "html": "<p>To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name.</p>",
-      "reference": {"text": "Para Sherlock Holmes, ela é sempre a mulher. Raramente o ouvi mencioná-la por qualquer outro nome.", "status": "draft"},
+      "reference": {"text": "Para Sherlock Holmes, ela é sempre a mulher. Raramente o ouvi mencioná-la por qualquer outro nome.", "status": "reviewed"},
       "glossary_checks": {"required": ["Sherlock Holmes"], "forbidden": []}
     },
     {
@@ -60,7 +60,7 @@
       "id": "lit-09", "kind": "prose", "licence": "public-domain",
       "work": {"title": "A Christmas Carol", "author": "Charles Dickens", "death_year": 1870, "url": "https://www.gutenberg.org/ebooks/46"},
       "html": "<p>Marley was dead: to begin with. There is no doubt whatever about that.</p>",
-      "reference": {"text": "Marley estava morto, para começar. Não há a menor dúvida quanto a isso.", "status": "draft"}
+      "reference": {"text": "Marley estava morto, para começar. Não há a menor dúvida quanto a isso.", "status": "reviewed"}
     },
     {
       "id": "lit-10", "kind": "dialogue", "licence": "public-domain",
@@ -101,7 +101,7 @@
       "id": "lit-17", "kind": "prose", "licence": "public-domain",
       "work": {"title": "The Wonderful Wizard of Oz", "author": "L. Frank Baum", "death_year": 1919, "url": "https://www.gutenberg.org/ebooks/55"},
       "html": "<p>Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer's wife.</p>",
-      "reference": {"text": "Dorothy morava no meio das grandes pradarias do Kansas, com o tio Henry, que era fazendeiro, e a tia Em, que era a esposa do fazendeiro.", "status": "draft"}
+      "reference": {"text": "Dorothy morava no meio das grandes pradarias do Kansas, com o tio Henry, que era fazendeiro, e a tia Em, que era a esposa do fazendeiro.", "status": "reviewed"}
     },
     {
       "id": "lit-18", "kind": "dialogue", "licence": "public-domain",
@@ -111,7 +111,7 @@
     {
       "id": "tec-01", "kind": "technical", "licence": "project-authored",
       "html": "<p>Run `uv sync --extra dev` to install the development tools, then run `uv run pytest -q` before you push.</p>",
-      "reference": {"text": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento e depois execute `uv run pytest -q` antes de enviar as alterações.", "status": "draft"}
+      "reference": {"text": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento e depois execute `uv run pytest -q` antes de enviar as alterações.", "status": "reviewed"}
     },
     {
       "id": "tec-02", "kind": "technical", "licence": "project-authored",
@@ -133,13 +133,13 @@
     {
       "id": "tec-06", "kind": "technical", "licence": "project-authored",
       "html": "<p>Clone the repository with git clone https://example.org/ayvu.git, create a branch, and open a pull request when the tests pass.</p>",
-      "reference": {"text": "Clone o repositório com git clone https://example.org/ayvu.git, crie uma branch e abra um pull request quando os testes passarem.", "status": "draft"},
+      "reference": {"text": "Clone o repositório com git clone https://example.org/ayvu.git, crie uma branch e abra um pull request quando os testes passarem.", "status": "reviewed"},
       "glossary_checks": {"required": ["repositório", "pull request", "branch"], "forbidden": ["solicitação de pull", "solicitação de recebimento"]}
     },
     {
       "id": "mkp-01", "kind": "markup", "licence": "project-authored",
       "html": "<p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save the file, or choose <em>Save As</em> from the <strong>File</strong> menu.</p>",
-      "reference": {"text": "Pressione Ctrl+S para salvar o arquivo ou escolha Salvar como no menu Arquivo.", "status": "draft"}
+      "reference": {"text": "Pressione Ctrl+S para salvar o arquivo ou escolha Salvar como no menu Arquivo.", "status": "reviewed"}
     },
     {
       "id": "mkp-02", "kind": "markup", "licence": "project-authored",
