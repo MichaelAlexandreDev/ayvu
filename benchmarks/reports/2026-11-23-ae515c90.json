@@ -1,0 +1,778 @@
+{
+  "schema": "ayvu-provider-evaluation",
+  "version": 2,
+  "run": {
+    "run_id": "ae515c90",
+    "date": "2026-11-23T09:59:08+00:00",
+    "mode": "real",
+    "harness_revision": 2,
+    "price_table_version": "2026-11-21",
+    "max_cost_micro_usd": 250000,
+    "network_policy": "remote",
+    "ayvu_version": "0.0.1",
+    "ayvu_commit": "96a3bac349a1",
+    "segment_filter": [
+      "lit-01",
+      "lit-02",
+      "lit-04",
+      "lit-07",
+      "tec-01",
+      "tec-06",
+      "mkp-01",
+      "mkp-05"
+    ],
+    "segment_timeout": 600.0
+  },
+  "corpus": {
+    "id": "ayvu-eval-en-pt-br-v2",
+    "sha256": "06e5bf1530804349b7dce8fab8b4236cececc1cd3cce53c40a2d97d8013a1808",
+    "glossary_sha256": "c60226af6e8ce03be7223043e5d1bd590452bd3cb54849b393cddd0de1eed8f5",
+    "segments": 8,
+    "corpus_segments": 36,
+    "source": "en",
+    "target": "pt-BR",
+    "references": 7,
+    "draft_references": 0
+  },
+  "models": [
+    {
+      "identity": {
+        "spec": "ollama:qwen3:8b",
+        "producer": {
+          "provider": "ollama",
+          "model": "qwen3:8b@500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+          "adapter": "ollama_chat@1",
+          "pipeline": "llm_core@1"
+        },
+        "prompt_revision": 1,
+        "prompt_digest": "029c56321119ead6f898905c7d1202a972c6dce88e4f5319387d10c2360aec0e",
+        "generation_parameters": [
+          [
+            "batch_chars_per_token",
+            "integer",
+            3
+          ],
+          [
+            "batch_max_units",
+            "integer",
+            16
+          ],
+          [
+            "batch_token_budget",
+            "integer",
+            2048
+          ],
+          [
+            "decoding_max_output_tokens",
+            "integer",
+            4096
+          ],
+          [
+            "decoding_temperature",
+            "decimal",
+            "0"
+          ],
+          [
+            "llm_core_version",
+            "integer",
+            1
+          ],
+          [
+            "output_schema_revision",
+            "integer",
+            1
+          ]
+        ],
+        "price": {
+          "version": "2026-11-21",
+          "source": "table",
+          "input": "0",
+          "output": "0",
+          "cached_input": "0"
+        },
+        "network_policy": "remote",
+        "consent": null,
+        "notes": []
+      },
+      "summary": {
+        "segments": 8,
+        "translated": 8,
+        "failed": 0,
+        "not_run": 0,
+        "strict_passed": 8,
+        "strict_attempted": 8,
+        "chrf": 70.04684756643574,
+        "chrf_segments": 7,
+        "glossary_provider": [
+          9,
+          9
+        ],
+        "glossary_final": [
+          9,
+          9
+        ],
+        "p50_ms": 101895.76016099818,
+        "p95_ms": 123158.42984544979,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_micro_usd": 0,
+        "reused": 8,
+        "reused_input_tokens": 3188,
+        "reused_output_tokens": 5170,
+        "reused_cost_micro_usd": 0,
+        "strict_rate": 1.0
+      },
+      "pt_pt_markers": {
+        "strong": 0,
+        "weak": 1,
+        "segments_with_strong": 0,
+        "by_marker": {
+          "enclitic -me/-te": 1
+        }
+      },
+      "wall_seconds": 0.014823338002315722,
+      "stopped_at_cost_cap": false,
+      "segments": [
+        {
+          "segment_id": "lit-01",
+          "kind": "prose",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 94697.62161200197,
+          "input_tokens": 387,
+          "output_tokens": 542,
+          "cost_micro_usd": 0,
+          "output_html": "<p>É uma verdade universalmente reconhecida, que um homem solteiro em posse de uma fortuna, deve estar em busca de uma esposa.</p>",
+          "output_text": "É uma verdade universalmente reconhecida, que um homem solteiro em posse de uma fortuna, deve estar em busca de uma esposa.",
+          "raw_text": "É uma verdade universalmente reconhecida, que um homem solteiro em posse de uma fortuna, deve estar em busca de uma esposa.",
+          "reference": "É uma verdade universalmente reconhecida que um homem solteiro, dono de uma bela fortuna, deve estar à procura de uma esposa.",
+          "chrf": 75.58366716864488,
+          "glossary_provider": null,
+          "glossary_final": null,
+          "request_sha256": "ff3583336f59ddbfb6b202e15e9ed7fa05f3b6da8e159cd237af89fc02e5932e",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "lit-02",
+          "kind": "dialogue",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 62019.39315699565,
+          "input_tokens": 392,
+          "output_tokens": 399,
+          "cost_micro_usd": 0,
+          "output_html": "<p>\"Meu caro Sr. Bennet,\" disse sua senhora a ele um dia, \"ouvei que a propriedade de Netherfield Park foi alugada finalmente?\"</p>",
+          "output_text": "\"Meu caro Sr. Bennet,\" disse sua senhora a ele um dia, \"ouvei que a propriedade de Netherfield Park foi alugada finalmente?\"",
+          "raw_text": "\"Meu caro Sr. Bennet,\" disse sua senhora a ele um dia, \"ouvei que a propriedade de Netherfield Park foi alugada finalmente?\"",
+          "reference": "\"Meu caro Sr. Bennet\", disse-lhe a esposa certo dia, \"já soube que Netherfield Park finalmente foi alugada?\"",
+          "chrf": 54.89314449925888,
+          "glossary_provider": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 2
+          },
+          "glossary_final": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 2
+          },
+          "request_sha256": "a8cca328f09b792a220e481d90d9f7fc77cfa80f2cff90a4a15536ec564faf35",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "lit-04",
+          "kind": "prose",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 123731.01493300055,
+          "input_tokens": 413,
+          "output_tokens": 793,
+          "cost_micro_usd": 0,
+          "output_html": "<p>Chame-me Ishmael. Há alguns anos—nunca importa por quanto tempo exatamente—com pouco ou nenhum dinheiro na bolsa, e nada particular para me interessar na terra, pensei que viajaria um pouco pelo mar e veria a parte aquática do mundo.</p>",
+          "output_text": "Chame-me Ishmael. Há alguns anos—nunca importa por quanto tempo exatamente—com pouco ou nenhum dinheiro na bolsa, e nada particular para me interessar na terra, pensei que viajaria um pouco pelo mar e veria a parte aquática do mundo.",
+          "raw_text": "Chame-me Ishmael. Há alguns anos—nunca importa por quanto tempo exatamente—com pouco ou nenhum dinheiro na bolsa, e nada particular para me interessar na terra, pensei que viajaria um pouco pelo mar e veria a parte aquática do mundo.",
+          "reference": "Chamem-me Ismael. Há alguns anos — não importa quantos exatamente —, tendo pouco ou nenhum dinheiro no bolso e nada de especial que me interessasse em terra, pensei em navegar um pouco e conhecer a parte aquática do mundo.",
+          "chrf": 56.78901946859037,
+          "glossary_provider": null,
+          "glossary_final": null,
+          "request_sha256": "aaebb72975786ef12d5d8c2715e49c060ccf2af63098179657831015581b692c",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "lit-07",
+          "kind": "prose",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 122095.05753999838,
+          "input_tokens": 382,
+          "output_tokens": 790,
+          "cost_micro_usd": 0,
+          "output_html": "<p>Para Sherlock Holmes ela é sempre a mulher. Eu raramente ouvi ele mencionar ela sob outro nome.</p>",
+          "output_text": "Para Sherlock Holmes ela é sempre a mulher. Eu raramente ouvi ele mencionar ela sob outro nome.",
+          "raw_text": "Para Sherlock Holmes ela é sempre a mulher. Eu raramente ouvi ele mencionar ela sob outro nome.",
+          "reference": "Para Sherlock Holmes, ela é sempre a mulher. Raramente o ouvi mencioná-la por qualquer outro nome.",
+          "chrf": 64.147364895251,
+          "glossary_provider": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 1
+          },
+          "glossary_final": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 1
+          },
+          "request_sha256": "3a9bd9034267a324b8fb43824c5f1b54c3e5280388e55ca97a37bfde895077a8",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "tec-01",
+          "kind": "technical",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 108760.36485499935,
+          "input_tokens": 392,
+          "output_tokens": 703,
+          "cost_micro_usd": 0,
+          "output_html": "<p>Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento, em seguida, execute `uv run pytest -q` antes de empurrar.</p>",
+          "output_text": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento, em seguida, execute `uv run pytest -q` antes de empurrar.",
+          "raw_text": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento, em seguida, execute `uv run pytest -q` antes de empurrar.",
+          "reference": "Execute `uv sync --extra dev` para instalar as ferramentas de desenvolvimento e depois execute `uv run pytest -q` antes de enviar as alterações.",
+          "chrf": 79.4844187545269,
+          "glossary_provider": null,
+          "glossary_final": null,
+          "request_sha256": "b8a9e38fe4682e29c9cdf2bfff96ebe8cce4b6147ec702e3245db5c1bf796a08",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "tec-06",
+          "kind": "technical",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 91747.35555899679,
+          "input_tokens": 388,
+          "output_tokens": 593,
+          "cost_micro_usd": 0,
+          "output_html": "<p>Clonar o repositório com git clone https://example.org/ayvu.git, criar uma branch e abrir um pull request quando os testes passarem.</p>",
+          "output_text": "Clonar o repositório com git clone https://example.org/ayvu.git, criar uma branch e abrir um pull request quando os testes passarem.",
+          "raw_text": "Clonar o repositório com git clone https://example.org/ayvu.git, criar uma branch e abrir um pull request quando os testes passarem.",
+          "reference": "Clone o repositório com git clone https://example.org/ayvu.git, crie uma branch e abra um pull request quando os testes passarem.",
+          "chrf": 87.6327774696164,
+          "glossary_provider": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 5
+          },
+          "glossary_final": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 5
+          },
+          "request_sha256": "9938edce75d272c396c316e01c10ee5551e2447da820d8933a00cbed12eb12fb",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "mkp-01",
+          "kind": "markup",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 115957.81991300464,
+          "input_tokens": 431,
+          "output_tokens": 742,
+          "cost_micro_usd": 0,
+          "output_html": "<p>Pressione <kbd>Ctrl</kbd>+<kbd>S</kbd> para salvar o arquivo, ou escolha <em>Salvar Como</em> do menu <strong>Arquivo</strong>.</p>",
+          "output_text": "Pressione Ctrl+S para salvar o arquivo, ou escolha Salvar Como do menu Arquivo.",
+          "raw_text": "Pressione Ctrl+S para salvar o arquivo, ou escolha Salvar Como do menu Arquivo.",
+          "reference": "Pressione Ctrl+S para salvar o arquivo ou escolha Salvar como no menu Arquivo.",
+          "chrf": 83.11213491926154,
+          "glossary_provider": null,
+          "glossary_final": null,
+          "request_sha256": "4c8dc2468e3f396acc43706c3198dde4838efbe6008b17a0ba24f20d09db03a2",
+          "reused_from": "b63b2026"
+        },
+        {
+          "segment_id": "mkp-05",
+          "kind": "markup",
+          "status": "translated",
+          "failure": null,
+          "strict_pass": true,
+          "recovered": false,
+          "calls": 1,
+          "latency_ms": 95031.155466997,
+          "input_tokens": 403,
+          "output_tokens": 608,
+          "cost_micro_usd": 0,
+          "output_html": "<p>A função retorna <code>None</code> quando o <em>cache</em> está vazio, e gera um erro caso contrário.</p>",
+          "output_text": "A função retorna None quando o cache está vazio, e gera um erro caso contrário.",
+          "raw_text": "A função retorna None quando o cache está vazio, e gera um erro caso contrário.",
+          "reference": null,
+          "chrf": null,
+          "glossary_provider": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 1
+          },
+          "glossary_final": {
+            "missing": [],
+            "found_forbidden": [],
+            "checks": 1
+          },
+          "request_sha256": "4c0b4d695c274f648e2a4bad0d3974ef873768852d7c00cda6c7f184c69d88db",
+          "reused_from": "b63b2026"
+        }
+      ]
+    }
+  ],
+  "judges": [
+    {
+      "identity": {
+        "spec": "anthropic:claude-haiku-5-5",
+        "producer": {
+          "provider": "anthropic",
+          "model": "declared:claude-haiku-5-5",
+          "adapter": "anthropic_messages@1",
+          "pipeline": "llm_core@1"
+        },
+        "prompt_revision": 1,
+        "prompt_digest": "08bbaf3d81afaf25b8c0e8d54b3d4eaedde60c8e3ad356a2ac86b0bce6bec248",
+        "prompt_strategy": "llm_post_edit_review",
+        "generation_parameters": [
+          [
+            "anthropic_api_version",
+            "string",
+            "2026-10-21"
+          ],
+          [
+            "anthropic_effort",
+            "string",
+            "low"
+          ],
+          [
+            "batch_chars_per_token",
+            "integer",
+            3
+          ],
+          [
+            "batch_max_units",
+            "integer",
+            16
+          ],
+          [
+            "batch_token_budget",
+            "integer",
+            2048
+          ],
+          [
+            "decoding_max_output_tokens",
+            "integer",
+            8192
+          ],
+          [
+            "llm_core_version",
+            "integer",
+            1
+          ],
+          [
+            "review_schema_revision",
+            "integer",
+            1
+          ]
+        ],
+        "price": {
+          "version": "2026-11-21",
+          "source": "table",
+          "input": "0.10",
+          "output": "0.50"
+        },
+        "max_cost_micro_usd": 250000,
+        "network_policy": "remote",
+        "consent": {
+          "provider": "anthropic",
+          "hosts": [
+            "api.anthropic.com"
+          ],
+          "retention_claim": "Anthropic privacy page, 2026-07-01: inputs and outputs deleted within 30 days; content flagged under the usage policy may be kept up to 2 years.",
+          "text_version": "remote-egress-v1",
+          "given_at": "2026-11-23T09:59:08+00:00"
+        },
+        "stopped_at_cost_cap": false,
+        "notes": []
+      },
+      "judgements": 8,
+      "input_tokens": 2068,
+      "output_tokens": 943,
+      "cost_micro_usd": 680
+    },
+    {
+      "identity": {
+        "spec": "openai:gpt-6-luna",
+        "producer": {
+          "provider": "openai",
+          "model": "declared:gpt-6-luna",
+          "adapter": "openai_responses@1",
+          "pipeline": "llm_core@1"
+        },
+        "prompt_revision": 1,
+        "prompt_digest": "08bbaf3d81afaf25b8c0e8d54b3d4eaedde60c8e3ad356a2ac86b0bce6bec248",
+        "prompt_strategy": "llm_post_edit_review",
+        "generation_parameters": [
+          [
+            "batch_chars_per_token",
+            "integer",
+            3
+          ],
+          [
+            "batch_max_units",
+            "integer",
+            16
+          ],
+          [
+            "batch_token_budget",
+            "integer",
+            2048
+          ],
+          [
+            "decoding_max_output_tokens",
+            "integer",
+            8192
+          ],
+          [
+            "llm_core_version",
+            "integer",
+            1
+          ],
+          [
+            "openai_api",
+            "string",
+            "responses"
+          ],
+          [
+            "openai_effort",
+            "string",
+            "low"
+          ],
+          [
+            "review_schema_revision",
+            "integer",
+            1
+          ]
+        ],
+        "price": {
+          "version": "2026-11-21",
+          "source": "table",
+          "input": "0.10",
+          "output": "0.50"
+        },
+        "max_cost_micro_usd": 250000,
+        "network_policy": "remote",
+        "consent": {
+          "provider": "openai",
+          "hosts": [
+            "api.openai.com"
+          ],
+          "retention_claim": "OpenAI data controls, 2026-11-21: abuse-monitoring logs kept up to 30 days; not used for training by default; Ayvu sends store=false; zero retention needs OpenAI's approval.",
+          "text_version": "remote-egress-v1",
+          "given_at": "2026-11-23T09:59:08+00:00"
+        },
+        "stopped_at_cost_cap": false,
+        "notes": []
+      },
+      "judgements": 8,
+      "input_tokens": 1122,
+      "output_tokens": 978,
+      "cost_micro_usd": 602
+    }
+  ],
+  "assignment": {
+    "ollama:qwen3:8b": [
+      "anthropic:claude-haiku-5-5",
+      "openai:gpt-6-luna"
+    ]
+  },
+  "mqm": {
+    "ollama:qwen3:8b": {
+      "model": "ollama:qwen3:8b",
+      "judges": [
+        "anthropic:claude-haiku-5-5",
+        "openai:gpt-6-luna"
+      ],
+      "score": 6.176470588235294,
+      "by_judge": {
+        "anthropic:claude-haiku-5-5": 2.9411764705882355,
+        "openai:gpt-6-luna": 9.411764705882353
+      },
+      "by_kind": {
+        "prose": 3.6144578313253013,
+        "dialogue": 14.285714285714286,
+        "technical": 9.210526315789473,
+        "markup": 3.5714285714285716
+      },
+      "judged": 8,
+      "judgements": 16,
+      "failures": 0,
+      "categories": {
+        "mistranslation": 3,
+        "omission": 0,
+        "addition": 0,
+        "terminology": 2,
+        "fluency": 5,
+        "style": 3,
+        "none": 3
+      },
+      "severities": {
+        "minor": 11,
+        "major": 2,
+        "critical": 0
+      }
+    }
+  },
+  "judgements": [
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-01",
+      "kind": "prose",
+      "words": 23,
+      "finding": "fluency",
+      "severity": "minor",
+      "reason": "Pride and Prejudice-style opening is a fair rendering; 'em busca de uma esposa' is acceptable but 'precisa de uma esposa' reads closer to the source sense of 'want'.",
+      "failure": null,
+      "input_tokens": 259,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-02",
+      "kind": "dialogue",
+      "words": 21,
+      "finding": "mistranslation",
+      "severity": "minor",
+      "reason": "'ouvei' is a wrong verb form (imperative/typo for 'ouviu'), and 'sua senhora' should be 'sua esposa' for 'his lady'.",
+      "failure": null,
+      "input_tokens": 259,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-04",
+      "kind": "prose",
+      "words": 41,
+      "finding": "fluency",
+      "severity": "minor",
+      "reason": "'na terra' is awkward for 'on shore' and 'pensei que viajaria' is slightly off; the sentence reads unnaturally.",
+      "failure": null,
+      "input_tokens": 259,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-07",
+      "kind": "prose",
+      "words": 19,
+      "finding": "fluency",
+      "severity": "minor",
+      "reason": "Object pronoun 'ele/ela' after verbs should be 'him/her' rendered as 'o/a' or 'ouvi-o mencioná-la'; the Portuguese is ungrammatical in places.",
+      "failure": null,
+      "input_tokens": 259,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "tec-01",
+      "kind": "technical",
+      "words": 19,
+      "finding": "none",
+      "severity": null,
+      "reason": null,
+      "failure": null,
+      "input_tokens": 258,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "tec-06",
+      "kind": "technical",
+      "words": 19,
+      "finding": "terminology",
+      "severity": "minor",
+      "reason": "'branch' is a preserved term and should stay unchanged, but 'Clonar' and the rest are acceptable; the glossary-preserved 'branch' appears translated as 'branch', which is correct; however the sentence lacks an article and 'quando os testes passarem' is fine. Only a minor fluency issue remains.",
+      "failure": null,
+      "input_tokens": 258,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "mkp-01",
+      "kind": "markup",
+      "words": 14,
+      "finding": "none",
+      "severity": null,
+      "reason": null,
+      "failure": null,
+      "input_tokens": 258,
+      "output_tokens": 118,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "anthropic:claude-haiku-5-5",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "mkp-05",
+      "kind": "markup",
+      "words": 14,
+      "finding": "none",
+      "severity": null,
+      "reason": null,
+      "failure": null,
+      "input_tokens": 258,
+      "output_tokens": 117,
+      "cost_micro_usd": 85
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-01",
+      "kind": "prose",
+      "words": 23,
+      "finding": "style",
+      "severity": "minor",
+      "reason": "A construção “em posse de” e a vírgula tornam a frase pouco natural em português.",
+      "failure": null,
+      "input_tokens": 141,
+      "output_tokens": 123,
+      "cost_micro_usd": 76
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-02",
+      "kind": "dialogue",
+      "words": 21,
+      "finding": "mistranslation",
+      "severity": "major",
+      "reason": "“Ouvei” significa “I heard” e não transmite naturalmente a pergunta “have you heard”.",
+      "failure": null,
+      "input_tokens": 141,
+      "output_tokens": 123,
+      "cost_micro_usd": 76
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-04",
+      "kind": "prose",
+      "words": 41,
+      "finding": "fluency",
+      "severity": "minor",
+      "reason": "“Nunca importa por quanto tempo exatamente” e “na terra” são formulações pouco naturais neste contexto.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "lit-07",
+      "kind": "prose",
+      "words": 19,
+      "finding": "style",
+      "severity": "minor",
+      "reason": "A construção “ouvi ele mencionar ela” é coloquial e pouco adequada ao registro narrativo.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "tec-01",
+      "kind": "technical",
+      "words": 19,
+      "finding": "mistranslation",
+      "severity": "major",
+      "reason": "“Empurrar” traduz literalmente “push”, mas aqui o termo se refere a enviar as alterações ao repositório.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "tec-06",
+      "kind": "technical",
+      "words": 19,
+      "finding": "fluency",
+      "severity": "minor",
+      "reason": "O original dá instruções no imperativo, mas a tradução usa infinitivos.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "mkp-01",
+      "kind": "markup",
+      "words": 14,
+      "finding": "style",
+      "severity": "minor",
+      "reason": "“Salvar Como” não segue a capitalização usual em português para o nome dessa opção de menu.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    },
+    {
+      "judge": "openai:gpt-6-luna",
+      "model": "ollama:qwen3:8b",
+      "segment_id": "mkp-05",
+      "kind": "markup",
+      "words": 14,
+      "finding": "terminology",
+      "severity": "minor",
+      "reason": "Em contexto de programação, “raises an error” é mais precisamente traduzido como “lança um erro”.",
+      "failure": null,
+      "input_tokens": 140,
+      "output_tokens": 122,
+      "cost_micro_usd": 75
+    }
+  ],
+  "batched": [],
+  "notes": []
+}
