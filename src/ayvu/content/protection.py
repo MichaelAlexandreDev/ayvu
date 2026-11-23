@@ -12,9 +12,11 @@ PROTECTED_PLACEHOLDER_PREFIX = "__AYVU_PROTECTED_"
 PROTECTED_PLACEHOLDER_SUFFIX = "__"
 PROTECTED_TOKEN_PATTERN = re.compile(r"__AYVU_PROTECTED_\d+__")
 ORDERED_PLACEHOLDER_PATTERN = re.compile(r"__AYVU_(?:TAG|PROTECTED)_\d+__")
-# Also recognize common provider rewrites in translations saved by older versions.
+# Also recognize common provider rewrites in translations saved by older versions. A match ends with the
+# marker: the word after it is letters only (``PROTECTED``, ``PROTEGIDO``), never the next word of the text,
+# which a translation changes.
 INTERNAL_MARKER_PATTERN = re.compile(
-    r"AYVU[\W_]+(?:PROTECT\w*|PROTEG\w*|TAG)(?:[\W_]*\d+)?_*", re.I
+    r"AYVU[\W_]+(?:PROTECT[A-Z]*|PROTEG[A-Z]*|TAG)(?:[\W_]*\d+)?_*", re.I
 )
 PROTECTED_TERM_SCAN_STEP_MULTIPLIER = 4
 MIN_PROTECTED_TERM_SCAN_STEPS = 256
