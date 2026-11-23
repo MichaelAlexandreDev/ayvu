@@ -26,14 +26,15 @@ def no_network(monkeypatch):
 def test_a_fake_run_writes_a_report_for_every_model_end_to_end(isolated, no_network):
     outcome = run(isolated, "--fake", "--models", *MODELS)
     assert outcome.code == 0, outcome.text
-    data, markdown = outcome.reports()
+    key, form, data, markdown = outcome.reports()
     assert data.name.endswith("-fake.json") and markdown.name == data.name.replace(".json", ".md")
+    assert form.name == data.name.replace(".json", "-blind.csv") and key.name == data.name.replace(".json", "-blind-key.json")
     report = outcome.data()
-    assert report["run"]["mode"] == "fake" and report["corpus"]["segments"] == 30
+    assert report["run"]["mode"] == "fake" and report["corpus"]["segments"] == 36 and report["version"] == 2
     assert [model["identity"]["spec"] for model in report["models"]] == list(MODELS)
     for model in report["models"]:
         summary = model["summary"]
-        assert summary["translated"] == 30 and summary["strict_passed"] == 30 and summary["chrf_segments"] == 10
+        assert summary["translated"] == 36 and summary["strict_passed"] == 36 and summary["chrf_segments"] == 10
         assert summary["p50_ms"] is not None and summary["p95_ms"] >= summary["p50_ms"]
     by_spec = {model["identity"]["spec"]: model["summary"] for model in report["models"]}
     assert by_spec["ollama:qwen3:8b"]["cost_micro_usd"] == 0
@@ -62,10 +63,10 @@ def test_a_dry_run_prints_the_estimate_and_sends_nothing(isolated, no_network):
     assert outcome.code == 0, outcome.text
     assert sources == [] and outcome.reports() == []
     text = outcome.text
-    assert "nothing was sent" in text and "Cost cap: US$ 0.500000 per model run." in text
+    assert "nothing was sent" in text and "Cost cap: US$ 0.500000 per model run and per judge." in text
     for model in MODELS:
-        assert f"| `{model}` | 30 |" in text
-    assert "| `ollama:qwen3:8b` | 30 | 3679 |" in text and "| 0.000000 | 0.000000 | 2026-11-21 |" in text
+        assert f"| `{model}` | 36 |" in text
+    assert "| `ollama:qwen3:8b` | 36 | 8220 |" in text and "| 0.000000 | 0.000000 | 2026-11-21 |" in text
     assert "Total estimated cost: US$ 0." in text
 
 
@@ -83,13 +84,13 @@ def test_the_cost_cap_stops_a_model_cleanly_and_no_call_passes_it(isolated, no_n
     [model] = outcome.data()["models"]
     statuses = [item["status"] for item in model["segments"]]
     translated = statuses.count("translated")
-    assert 0 < translated < 30 and model["stopped_at_cost_cap"] is True
-    assert statuses == ["translated"] * translated + ["cost_cap"] + ["not_run"] * (29 - translated)
+    assert 0 < translated < 36 and model["stopped_at_cost_cap"] is True
+    assert statuses == ["translated"] * translated + ["cost_cap"] + ["not_run"] * (35 - translated)
     [fake_model] = source.models
     assert fake_model.requests == translated  # the refused call was never sent
     assert model["summary"]["cost_micro_usd"] <= 2500
     markdown = [path for path in outcome.reports() if path.suffix == ".md"][0].read_text(encoding="utf-8")
-    assert f"stopped cleanly at US$ 0.002500 after {translated} of 30 segments" in markdown
+    assert f"stopped cleanly at US$ 0.002500 after {translated} of 36 segments" in markdown
 
 
 def test_a_cap_without_a_known_price_is_refused_before_anything_is_prepared(isolated, no_network):

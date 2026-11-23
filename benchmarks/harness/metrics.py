@@ -88,6 +88,9 @@ class SegmentResult:
     chrf: float | None = None
     glossary_provider: Adherence | None = None
     glossary_final: Adherence | None = None
+    request_sha256: str | None = None
+    reused_from: str | None = None  # the earlier run whose answer was reused; it was not sent again
+
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,10 @@ class Summary:
     input_tokens: int | None
     output_tokens: int | None
     cost_micro_usd: int | None
+    reused: int = 0
+    reused_input_tokens: int | None = 0
+    reused_output_tokens: int | None = 0
+    reused_cost_micro_usd: int | None = 0
 
     @property
     def strict_rate(self) -> float | None:
@@ -122,13 +129,15 @@ def summarize(results: list[SegmentResult]) -> Summary:
     """chrF++ is the corpus score over translated segments that have a reference; latency is over translated ones.
 
     The strict-check rate counts every segment a provider was asked for, translated or failed; a segment
-    the cost cap stopped, or never reached, is not counted.
+    the cost cap stopped, or never reached, is not counted. Tokens and cost are this run's new calls; a
+    reused segment's earlier tokens and cost are summed apart, so they are never paid for twice.
     """
     translated = [item for item in results if item.status == TRANSLATED]
     attempted = [item for item in results if item.status in (TRANSLATED, FAILED)]
     scored = [(item.output_text or "", item.reference) for item in translated if item.reference is not None]
     latencies = [item.latency_ms for item in translated if item.latency_ms is not None]
-    sent = [item for item in results if item.calls > 0]
+    sent = [item for item in results if item.calls > 0 and item.reused_from is None]
+    reused = [item for item in results if item.reused_from is not None]
     return Summary(
         len(results), len(translated), sum(1 for item in results if item.status == FAILED),
         sum(1 for item in results if item.status in (NOT_RUN, COST_CAP)),
@@ -138,4 +147,6 @@ def summarize(results: list[SegmentResult]) -> Summary:
         _adherence_total([item.glossary_final for item in translated]),
         percentile(latencies, 0.5), percentile(latencies, 0.95),
         sum_known([item.input_tokens for item in sent]), sum_known([item.output_tokens for item in sent]),
-        sum_known([item.cost_micro_usd for item in sent]))
+        sum_known([item.cost_micro_usd for item in sent]), len(reused),
+        sum_known([item.input_tokens for item in reused]), sum_known([item.output_tokens for item in reused]),
+        sum_known([item.cost_micro_usd for item in reused]))

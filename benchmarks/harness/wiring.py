@@ -7,9 +7,14 @@ than ``remote``, reads its key from the provider's standard environment variable
 consent gate and checks the model, in that order, before anything of the corpus is sent. The run's
 meter (and its ``--max-cost``) rides on the binding, as composition puts it there for a translation.
 
+A judge is prepared through the same preflight and becomes Ayvu's ``LlmReviewer`` over the binding's model, with
+``LlmReviewSettings.from_translation`` and its own review meter, exactly as ``ayvu ai-review`` builds its
+reviewer (``composition.builders.ai_review``); the judge's consent is the same ``--consent-remote`` flag.
+
 There is no project here, so the consent gate is this invocation's: the answer is ``--consent-remote
 PROVIDER``, the developer mode's explicit flag, and nothing is recorded. Builders are imported here and
-nowhere else in the harness, so a change to them breaks one file, and its tests.
+nowhere else in the harness, so a change to them breaks one file, and its tests. ``llm_settings`` gives a dry
+run the settings a model's run renders its requests with, as the CLI's own dry runs use it.
 """
 from __future__ import annotations
 
@@ -18,15 +23,19 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from ayvu.composition.builders.remote_consent import consent_scope
-from ayvu.composition.builders.usage import DryRunEstimate, metered_binding
+from ayvu.composition.builders.usage import DryRunEstimate, llm_settings, metered_binding
 from ayvu.composition.cli import remote_egress_notice, run_translation_preflight
 from ayvu.kernel import LanguagePair
 from ayvu.provenance import ProvenanceValidationError, declared_model, valid_observed_model_name
 from ayvu.providers import resolve_price
+from ayvu.providers.llm import LlmReviewer, LlmReviewSettings, LlmSettings
 from ayvu.translation import PreflightError
 
 from .corpus import Corpus
-from .sources import LIBRETRANSLATE, LOCAL_PROVIDERS, OLLAMA, HarnessRefusal, ModelSpec, PreparedModel, cap_meter
+from .sources import (
+    LIBRETRANSLATE, LOCAL_PROVIDERS, OLLAMA, HarnessRefusal, ModelSpec, PreparedJudge, PreparedModel, cap_meter,
+    judge_meter,
+)
 
 DEFAULT_LIBRETRANSLATE_URL = "http://localhost:5000"  # the CLI's --url default
 
@@ -37,6 +46,11 @@ def is_remote(provider: str) -> bool:
 
 def known_provider(provider: str) -> bool:
     return provider in LOCAL_PROVIDERS or is_remote(provider)
+
+
+def run_settings(spec: ModelSpec, translator_settings: dict | None) -> LlmSettings | None:
+    """The settings a model translator's run renders its requests with; None for LibreTranslate. Nothing is sent."""
+    return None if spec.provider == LIBRETRANSLATE else llm_settings(spec.provider, translator_settings)
 
 
 def dry_run_estimate(spec: ModelSpec, corpus: Corpus, translator_settings: dict | None):
@@ -107,6 +121,13 @@ def _check_model_name(spec: ModelSpec) -> None:
                              "invalid_model_name") from None
 
 
+def _check_spec(spec: ModelSpec) -> None:
+    if not known_provider(spec.provider):
+        raise HarnessRefusal(f"Unknown provider {spec.provider!r}. Nothing was sent.",
+                             "Use libretranslate, ollama, or a remote provider Ayvu registers.", "unknown_provider")
+    _check_model_name(spec)
+
+
 class RealSource:
     """Ayvu's real adapters, built by composition. ``workdir`` holds the corpus book and nothing else."""
 
@@ -143,20 +164,35 @@ class RealSource:
                 configuration["environ"] = self._environ
         return configuration
 
-    def prepare(self, spec: ModelSpec, corpus: Corpus, *, max_cost_micro_usd: int | None) -> PreparedModel:
-        if not known_provider(spec.provider):
-            raise HarnessRefusal(f"Unknown provider {spec.provider!r}. Nothing was sent.",
-                                 "Use libretranslate, ollama, or a remote provider Ayvu registers.", "unknown_provider")
-        _check_model_name(spec)
-        price = resolve_price(spec.provider, spec.model)
-        meter = cap_meter(spec, price, max_cost_micro_usd)
+    def _preflight(self, spec: ModelSpec, corpus: Corpus):
         try:
             with consent_scope(self._consent):
-                prepared = run_translation_preflight(**self._configuration(spec, corpus))
+                return run_translation_preflight(**self._configuration(spec, corpus))
         except PreflightError as error:
             raise HarnessRefusal(error.summary, error.next_step, error.detail) from None
+
+    def prepare(self, spec: ModelSpec, corpus: Corpus, *, max_cost_micro_usd: int | None) -> PreparedModel:
+        _check_spec(spec)
+        price = resolve_price(spec.provider, spec.model)
+        meter = cap_meter(spec, price, max_cost_micro_usd)
+        prepared = self._preflight(spec, corpus)
         binding = metered_binding(getattr(prepared, "binding", None), spec.model, meter)
         provider = binding.provider(prepared.translator, binding.producer, prepared.glossary)
         return PreparedModel(spec, provider, binding.producer, getattr(binding, "settings", None), price, meter,
+                             consent=self._consent.given.get(spec.provider),
+                             network_policy=self._network_policy or "loopback")
+
+    def prepare_judge(self, spec: ModelSpec, corpus: Corpus, *, max_cost_micro_usd: int | None) -> PreparedJudge:
+        """``ai-review``'s reviewer: the model's preflight, then ``LlmReviewer`` with its own review meter."""
+        if spec.provider == LIBRETRANSLATE:
+            raise HarnessRefusal("LibreTranslate cannot judge a translation. Nothing was sent.",
+                                 "Choose an LLM judge: ollama or a remote provider.", "reviewer_not_llm")
+        _check_spec(spec)
+        price = resolve_price(spec.provider, spec.model)
+        meter = judge_meter(spec, price, max_cost_micro_usd)
+        binding = self._preflight(spec, corpus).binding
+        settings = LlmReviewSettings.from_translation(binding.settings)
+        reviewer = LlmReviewer(binding.model(), binding.producer, settings=settings, meter=meter)
+        return PreparedJudge(spec, reviewer, binding.producer, settings, price, meter,
                              consent=self._consent.given.get(spec.provider),
                              network_policy=self._network_policy or "loopback")

@@ -97,3 +97,22 @@ def test_a_draft_reference_makes_the_report_call_chrf_provisional(tmp_path):
     text = render_markdown(_info(), corpus, [])
     assert "**Draft references.** 1 of 1" in text
     assert report_data(_info(), corpus, [])["corpus"]["draft_references"] == 1
+
+
+def test_version_2_records_what_a_later_run_needs_to_reuse_and_the_new_measures():
+    corpus = load_corpus(CORPUS)
+    run = _run()
+    run.results[0].output_text = "O facto é que o utilizador saiu. Diga-me."
+    run.results[0].request_sha256 = "a" * 64
+    run.results[1].reused_from, run.results[1].cost_micro_usd = "old12345", 70
+    data = report_data(_info(), corpus, [run])
+    assert data["version"] == 2 and data["corpus"]["glossary_sha256"] == corpus.glossary_sha256
+    [model] = data["models"]
+    assert model["segments"][0]["request_sha256"] == "a" * 64 and model["segments"][1]["reused_from"] == "old12345"
+    assert model["pt_pt_markers"]["strong"] == 2 and model["pt_pt_markers"]["weak"] == 1
+    assert model["summary"]["reused"] == 1 and model["summary"]["reused_cost_micro_usd"] == 70
+    assert model["summary"]["cost_micro_usd"] == 50  # the reused segment's earlier cost is not this run's
+    assert data["judges"] == [] and data["judgements"] == [] and data["batched"] == []
+    text = render_markdown(_info(), corpus, [run])
+    assert "No judge ran (`--judges`)" in text and text.index("## Quality (MQM)") < text.index("## Summary")
+    assert "| 2/1 |" in text and "| mkp-01 | markup | translated, reused from old12345 |" in text
