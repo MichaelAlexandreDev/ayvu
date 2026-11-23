@@ -14,6 +14,8 @@ from .architecture_ai_review_edges import AI_REVIEW_EDGES
 from .architecture_acceptance_edges import ACCEPTANCE_EDGES
 from .architecture_batch_edges import BATCH_EDGES
 ALLOWED_INTERNAL_EDGES = {
+    ("ayvu.composition.cli", "ayvu.composition.builders.project_resolution"),
+    *(("ayvu.composition.builders.project_resolution", f"ayvu.{name}") for name in ("projects.service", "projects.store")),
     *MODEL_LABEL_EDGES, *CHECKPOINT_EDGES, *TRANSIENT_EDGES, *CACHE_ONLY_EDGES, *WORKER_EDGES, *LLM_EDGES, *REMOTE_EDGES, *USAGE_EDGES, *ANTHROPIC_EDGES, *OPENAI_EDGES,
     *AI_REVIEW_EDGES, *ACCEPTANCE_EDGES, *BATCH_EDGES,
     *(("ayvu.translation.local_cache_plan", f"ayvu.{name}") for name in ("knowledge.cache.cache_only", "knowledge.cache.entries", "knowledge.cache.identity", "knowledge.cache.identity_values", "knowledge.cache.scope", "provenance.model", "providers.ports", "translation.plan")),
@@ -359,7 +361,7 @@ ALLOWED_INTERNAL_EDGES = {
        "composition.builders.glossary", "composition.builders.providers", "composition.builders.review",
        "review.local_files", "composition.builders.translate_batch",
        "composition.builders.translate_project", "kernel.failures", "kernel.values", "library.adapters",
-       "library.service", "preferences.config_facade", "projects.service", "projects.store",
+       "library.service", "preferences.config_facade",
        "translation.batch_output", "translation.engine", "translation.preflight",
        "translation.project_contracts",)),
     *(("ayvu.composition.builders.review", f"ayvu.{name}") for name in (

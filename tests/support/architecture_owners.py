@@ -246,4 +246,5 @@ OWNERS = {
     "ayvu.formats.use_cases": Owner("application", "Formats"),
     "ayvu.formats.markdown.writer": Owner("infrastructure", "Formats"),
     "ayvu.composition.builders.content": Owner("composition", "Formats"),
+    "ayvu.composition.builders.project_resolution": Owner("composition", "Providers"),
 }

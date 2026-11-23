@@ -17,11 +17,9 @@ from ..translation.batch_output import AcceptedItem, OutputIntent
 from ..preferences.config_facade import ConfigStore, default_glossaries_dir as _default_glossaries_dir
 from ..library.adapters import LocalLibraryFilesystem, ReaderLauncher
 from ..library import LibraryService
-from ..projects import resolve_project
-from ..projects.store import ProjectJsonRepository, build_project_request, translation_selections
 from ..translation.preflight import run_translation_preflight as _preflight, run_local_translation_preflight as _local_preflight
 from ..translation.preflight import check_book_resources
-from .builders import checkpoint, llm, remote, remote_consent, selection, usage
+from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
 from ..translation import EngineObserver, TranslationReport
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
@@ -151,10 +149,8 @@ def prepare_preview(*, translator_models, translator_name, **configuration):
                                               translator_name=translator_name, rich_preflight=_preflight, **configuration)
 
 
-def resolve_translation_project(processing_dir, epub_path, *, source, target, glossary_path, profile_name, **selections):
-    request = build_project_request(epub_path, source=source, target=target,
-        glossary_path=glossary_path, profile_name=profile_name, selections=translation_selections(**selections))
-    return resolve_project(ProjectJsonRepository(processing_dir), request)
+def resolve_translation_project(*args, **kwargs):
+    return project_resolution.resolve_translation_project(*args, **kwargs)
 
 
 def batch_output_intent(*args):
