@@ -48,3 +48,6 @@ AGENTS.local.md
 
 # Rehearsal reports of the evaluation harness (benchmarks/README.md); real reports are committed
 benchmarks/reports/*-fake.*
+# Blind review forms and their keys (benchmarks/README.md) hold private review data
+benchmarks/reports/*-blind.csv
+benchmarks/reports/*-blind-key.json

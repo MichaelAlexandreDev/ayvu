@@ -60,7 +60,7 @@ def test_with_consent_the_corpus_goes_only_to_the_declared_host(isolated, fake_r
     assert model["identity"]["producer"]["model"] == f"declared:{MODEL}"
     assert model["identity"]["consent"]["text_version"] == "remote-egress-v1"
     assert model["identity"]["prompt_revision"] == 1 and model["identity"]["price"] is None
-    assert model["summary"]["translated"] == 30 and model["summary"]["cost_micro_usd"] is None
+    assert model["summary"]["translated"] == 36 and model["summary"]["cost_micro_usd"] is None
     for path in outcome.reports():
         assert SECRET not in path.read_text(encoding="utf-8")
 
@@ -70,8 +70,8 @@ def test_ollama_runs_through_its_real_adapter_and_records_the_served_digest(isol
     assert outcome.code == 0, outcome.text
     [model] = outcome.data()["models"]
     assert model["identity"]["producer"]["model"] == f"{OLLAMA_MODEL}@{DIGEST_A}"
-    assert model["summary"]["translated"] == 30 and model["summary"]["cost_micro_usd"] == 0
-    assert fake_ollama.chat_count() == 30
+    assert model["summary"]["translated"] == 36 and model["summary"]["cost_micro_usd"] == 0
+    assert fake_ollama.chat_count() == 36
 
 
 class LibreTranslateWire:
@@ -117,7 +117,7 @@ def test_libretranslate_runs_through_its_preflight_and_its_broken_placeholders_f
     assert segments["tec-02"]["strict_pass"] is False and segments["tec-02"]["recovered"] is True
     assert segments["tec-02"]["status"] == "translated" and "translator_models.ollama" in segments["tec-02"]["output_text"]
     assert segments["lit-01"]["strict_pass"] is True and segments["lit-01"]["calls"] == 1
-    assert model["summary"]["strict_passed"] < model["summary"]["strict_attempted"] == 30
+    assert model["summary"]["strict_passed"] < model["summary"]["strict_attempted"] == 36
 
 
 def test_an_invalid_libretranslate_label_is_refused_before_the_server_is_asked(isolated, libretranslate):

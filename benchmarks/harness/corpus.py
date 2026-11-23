@@ -11,15 +11,16 @@ import hashlib
 import html
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ayvu.content import TextParts, protect_special_terms
 from ayvu.formats.epub import TransientHtmlDocument
 from ayvu.knowledge.glossary import Glossary, load_glossary
+from ayvu.translation import count_words
 
 MANIFEST = "manifest.json"
-KINDS = ("prose", "dialogue", "technical", "markup")
+KINDS = ("prose", "dialogue", "paragraph", "technical", "markup")
 LICENCES = ("public-domain", "project-authored")
 REFERENCE_STATUSES = ("draft", "reviewed")
 PUBLIC_DOMAIN_DEATH_BEFORE = 1956  # Brazil: the author's life plus 70 years, counted from 2026
@@ -63,6 +64,21 @@ class Segment:
         return protect_special_terms(TextParts.from_text(self.template).core).text
 
     @property
+    def request_sha256(self) -> str:
+        """The identity of what a provider receives for this segment, recorded so a later run can reuse it."""
+        return hashlib.sha256(self.request_text.encode("utf-8")).hexdigest()
+
+    @property
+    def source_text(self) -> str:
+        """What a reader sees of the source block; an MQM judge reviews this against the translation."""
+        return visible_text(self.html)
+
+    @property
+    def words(self) -> int:
+        """Source words, counted as Ayvu counts a book's words; the MQM score is a penalty per 100 of them."""
+        return count_words(self.source_text)
+
+    @property
     def has_glossary_checks(self) -> bool:
         return bool(self.required or self.forbidden)
 
@@ -77,6 +93,8 @@ class Corpus:
     glossary_path: Path
     glossary: Glossary
     sha256: str
+    glossary_sha256: str = ""
+    total_segments: int = 0  # the whole corpus, when ``--segments`` ran only some of it
 
     @property
     def references(self) -> tuple[Segment, ...]:
@@ -85,6 +103,17 @@ class Corpus:
     @property
     def draft_references(self) -> int:
         return sum(1 for segment in self.references if segment.reference_status == "draft")
+
+    def select(self, ids: list[str] | None) -> Corpus:
+        """Only these segments, in corpus order (``--segments``); an unknown id is an error, never ignored."""
+        if not ids:
+            return self
+        known = {segment.id for segment in self.segments}
+        unknown = sorted(set(ids) - known)
+        if unknown:
+            raise CorpusError(f"unknown segment id: {', '.join(unknown)}")
+        wanted = set(ids)
+        return replace(self, segments=tuple(segment for segment in self.segments if segment.id in wanted))
 
 
 def _document(segment: Segment) -> TransientHtmlDocument:
@@ -158,4 +187,4 @@ def load_corpus(directory: Path) -> Corpus:
     digest = hashlib.sha256(manifest_bytes + b"\0" + glossary_bytes).hexdigest()
     return Corpus(str(manifest["corpus_id"]), str(manifest["source_language"]), str(manifest["target_language"]),
                   str(manifest.get("target_variant", manifest["target_language"])), segments, glossary_path,
-                  load_glossary(glossary_path), digest)
+                  load_glossary(glossary_path), digest, hashlib.sha256(glossary_bytes).hexdigest(), len(segments))
