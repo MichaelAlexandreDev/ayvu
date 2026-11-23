@@ -1,0 +1,31 @@
+{
+  "Sherlock Holmes": {
+    "rule": "preserve",
+    "required": true
+  },
+  "Netherfield Park": {
+    "rule": "preserve",
+    "required": true
+  },
+  "pull request": {
+    "rule": "preserve",
+    "required": true
+  },
+  "branch": {
+    "rule": "preserve"
+  },
+  "commit": {
+    "rule": "preserve"
+  },
+  "cache": {
+    "rule": "preserve"
+  },
+  "repository": {
+    "rule": "translate",
+    "translation": "repositório",
+    "required": true
+  },
+  "solicitação de pull": {
+    "rule": "forbidden"
+  }
+}
