@@ -11,7 +11,7 @@ The first remote model provider ([#381](https://github.com/MichaelAlexandreDev/a
 | --- | --- | --- |
 | `ayvu.providers.anthropic.adapter` | Provider | `AnthropicAdapter`: `ADAPTER_ID`, `BASE_URL`, `ALLOWED_HOSTS = ("api.anthropic.com",)`, `CREDENTIAL_ENV = "ANTHROPIC_API_KEY"`, the dated `RETENTION_CLAIM`, the producer, the capability snapshot, `llm_settings`, `verify` and `token_counter` |
 | `ayvu.providers.anthropic.model` | Provider | `AnthropicModel` (`ModelPort`), `verify_model` (`GET /v1/models/{id}`) and `AnthropicTokenCounter` (`POST /v1/messages/count_tokens`), over `RemoteHttpClient` |
-| `ayvu.providers.anthropic.wire` | Provider | The request bodies, the strict reading of an answer and the HTTP failure classification |
+| `ayvu.providers.anthropic.wire` | Provider | The request bodies (with `messages_schema`: an `enum` under a type list becomes `anyOf`, which the API requires), the strict reading of an answer and the HTTP failure classification |
 | `ayvu.providers.llm.schema` | Application | `strict_schema`, shared with other remote adapters: the core's answer schema, copied and shaped for structured outputs |
 | `ayvu.providers.translator_settings` | Domain | The `translator_settings` values each translator accepts (`effort`: `low` to `max`, default `low`) |
 | `ayvu.preferences.settings` | Domain | The `translator_settings` preference, validated through the module above |

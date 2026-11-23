@@ -32,10 +32,39 @@ def model_path(model: str) -> str:
 
 
 def message_body(model: str, request: ModelRequest, effort: str) -> dict:
+    schema = messages_schema(strict_schema(request.response_schema))
     return {"model": model, "max_tokens": request.decoding.max_output_tokens, "system": request.system,
             "messages": [{"role": "user", "content": request.user}],
-            "output_config": {"format": {"type": "json_schema", "schema": strict_schema(request.response_schema)},
-                              "effort": effort}}
+            "output_config": {"format": {"type": "json_schema", "schema": schema}, "effort": effort}}
+
+
+def _json_type(value: object) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    return {int: "integer", float: "number", str: "string"}.get(type(value), "object")
+
+
+def messages_schema(node: object) -> object:
+    """``node`` as the Messages API accepts it: an ``enum`` under a type list is refused there (#408), so such a
+    node becomes ``anyOf``, one branch per type with that type's values. ``node`` itself is never changed."""
+    if isinstance(node, list):
+        return [messages_schema(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    # A property may be named ``type`` or ``enum``; its value is then a schema (a dict), never a list.
+    cleaned = {key: messages_schema(value) for key, value in node.items()}
+    types, values = cleaned.get("type"), cleaned.get("enum")
+    if not isinstance(types, list) or not isinstance(values, list):
+        return cleaned
+    branches = []
+    for kind in types:
+        matching = [value for value in values if _json_type(value) == kind]
+        if matching:
+            branches.append({"type": kind} if kind == "null" else {"type": kind, "enum": matching})
+    rest = {key: value for key, value in cleaned.items() if key not in ("type", "enum")}
+    return {**rest, "anyOf": branches}
 
 
 def count_body(model: str, request: ModelRequest) -> dict:

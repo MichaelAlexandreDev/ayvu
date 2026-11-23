@@ -614,6 +614,10 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- A revisão por LLM com um modelo da Anthropic não falha mais em todo trecho (#408). A API recusava o esquema da
+  resposta (`severity` com um `enum` dentro de uma lista de tipos), e cada revisão terminava em `provider_rejected`;
+  agora esse campo vai como `anyOf`. A OpenAI recebe o mesmo esquema de antes, e a tradução não muda.
+
 - A conferência das partes protegidas não recusa mais uma tradução correta quando a palavra colada a um marcador
   interno muda na tradução (#404). Texto em itálico, negrito ou link traduzido por Claude, GPT ou Ollama era recusado
   (`placeholder_mismatch`), e o do LibreTranslate caía no caminho de recuperação. Marcadores reescritos, extras,
