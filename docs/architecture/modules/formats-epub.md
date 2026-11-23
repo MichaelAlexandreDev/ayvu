@@ -27,7 +27,10 @@ A defective `mimetype` is not among them: a copy writes it correct and first.
 | An XML entity declaration, in any encoding | `entity_declaration` |
 
 **Protected content stays protected.** Ayvu does not remove DRM, so such a book is refused, and obfuscated fonts,
-which are not protected content, are left alone.
+which are not protected content, are left alone. `ayvu.formats.epub.drm` names the scheme a refused book
+declares (`DrmScheme`: Adobe ADEPT, Readium LCP, Apple FairPlay or unknown) from its marker members and algorithm
+URIs alone, so the CLI can explain the refusal. It is detection only: no key, no decryption, no licence request;
+it never raises and returns None for a book without a protection marker.
 
 **Entities are refused whatever the parser would do.** The installed `lxml` already declines them, but
 `pyproject.toml` allows older versions, in which this was not verified.
@@ -118,6 +121,7 @@ so `two%20words.xhtml` finds its member, unlike the current check, which reports
 
 - [test_epub_archive_copy](../../../tests/formats/epub/test_epub_archive_copy.py).
 - [test_epub_archive_open](../../../tests/formats/epub/test_epub_archive_open.py).
+- [test_epub_drm](../../../tests/formats/epub/test_epub_drm.py).
 - [test_epub_format_contract](../../../tests/formats/epub/test_epub_format_contract.py).
 - [test_epub_format_detection](../../../tests/formats/epub/test_epub_format_detection.py).
 - [test_epub_format_extraction](../../../tests/formats/epub/test_epub_format_extraction.py).

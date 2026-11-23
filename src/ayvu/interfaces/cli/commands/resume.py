@@ -192,7 +192,7 @@ def _print_resume_refusal(result: ResumeResult, state: TranslationResumeState, m
         )
     else:
         failure = (book_refusal(state.input_path) or "unexpected_error") if code == "policy_denied" else code
-        run_messages._print_translation_failure(_BookOutcome(failure=failure), state.output_path, mode)
+        run_messages._print_translation_failure(_BookOutcome(failure=failure), state.output_path, mode, state.input_path)
 
 
 def _select_resume_state(

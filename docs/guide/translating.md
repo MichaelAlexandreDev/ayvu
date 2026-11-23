@@ -40,6 +40,18 @@ without creating a cache or a project. A DRM-protected book only gets a notice, 
 `translate` and `extract` refuse it. On read errors, developer mode shows a safe reason code instead of the
 parser's internal text.
 
+## Books with DRM
+
+Many store-bought EPUBs are encrypted with DRM: the text inside the file is ciphertext that only an authorised
+reader can open. Ayvu does not remove DRM, so it refuses such a book before it starts (`translate`, `extract`,
+`--preview` and `resume`), tells you which protection it found when the file declares one (Adobe ADEPT,
+Readium LCP or Apple FairPlay), and leaves the original untouched. `inspect` shows the same notice and hides the
+book's data.
+
+To translate a book like this, look for a DRM-free edition from the store or the publisher (some stores label
+them "DRM-free"), or use a public-domain source such as Project Gutenberg or Standard Ebooks. A damaged
+`encryption.xml` is reported separately, because it is a broken file and not DRM.
+
 ## Translating a book
 
 ```bash

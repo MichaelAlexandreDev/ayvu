@@ -63,7 +63,7 @@ def _run_preview(
     try:
         check_book(epub_path)
     except BookRefused as exc:
-        run_messages._print_translation_failure(_BookOutcome(failure=exc.code), output_path, mode)
+        run_messages._print_translation_failure(_BookOutcome(failure=exc.code), output_path, mode, epub_path)
         raise typer.Exit(code=1) from exc
 
     try:

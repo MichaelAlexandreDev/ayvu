@@ -9,6 +9,13 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Recusa de livro com DRM explicada (#415): quando o EPUB tem texto cifrado pela loja, o Ayvu diz que o livro tem
+  DRM, nomeia a proteção quando o arquivo a declara (Adobe ADEPT, Readium LCP ou Apple FairPlay), explica que não
+  remove DRM e indica onde achar uma edição sem DRM (na loja ou na editora) ou uma fonte de domínio público, como
+  o Project Gutenberg e o Standard Ebooks. O mesmo aviso vale para `translate`, `--preview`, `resume`, `extract` e
+  `inspect`. A detecção só lê os arquivos de marcação do pacote: não há chave, decifragem nem licença. Um
+  `encryption.xml` danificado continua com a mensagem própria, e livros sem proteção ou só com fontes ofuscadas
+  não mudam.
 - Tradução em lotes por capítulo com LLM (#410): com Ollama, Claude e OpenAI, os trechos de um capítulo vão
   em lotes de até 16 por pedido (menos quando passariam do orçamento de tokens do pedido), em vez de um trecho
   por pedido. A instrução vai uma vez por lote, o que barateia a tradução sem baixar a qualidade medida. Cada

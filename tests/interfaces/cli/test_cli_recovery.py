@@ -174,7 +174,7 @@ def test_a_book_that_became_protected_is_told_so_before_any_translator(tmp_path,
 
     result, session = _invoke(monkeypatch, RESUME)
 
-    assert result.exit_code == 1 and "protegido" in result.output and not session.posts
+    assert result.exit_code == 1 and "DRM" in result.output and not session.posts
     assert _state_file(tmp_path).read_bytes() == before and _jobs(tmp_path) == jobs_before
 
 

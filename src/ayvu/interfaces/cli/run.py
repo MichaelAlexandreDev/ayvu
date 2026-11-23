@@ -239,7 +239,7 @@ def _run_translation(
         _print_expected_error(exc.summary, exc.next_step, mode, detail=exc.detail)
         item_exit("provider_failed")
     except BookRefused as exc:
-        run_messages._print_translation_failure(_BookOutcome(failure=exc.code), output_path, mode)
+        run_messages._print_translation_failure(_BookOutcome(failure=exc.code), output_path, mode, epub_path)
         item_exit("input_failed")
     except ProjectTranslationUnavailable as exc:
         _print_expected_error(
@@ -272,7 +272,7 @@ def _run_translation(
     for notice in outcome.notices:
         console.print(f"[yellow]Aviso da tradução:[/yellow] {notice}")
     if outcome.report is None:
-        run_messages._print_translation_failure(replace(outcome, raised=None) if batch_plan is not None else outcome, output_path, mode)
+        run_messages._print_translation_failure(replace(outcome, raised=None) if batch_plan is not None else outcome, output_path, mode, epub_path)
         item_exit(outcome.failure if outcome.failure in ("output_conflict", "provider_failed") else "translation_failed")
     report = outcome.report
     if batch_plan is not None and report.output_written and not dry_run:

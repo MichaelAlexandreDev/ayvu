@@ -8,7 +8,7 @@ from rich.table import Table
 from ....composition.cli import open_content_use_cases
 from ....kernel import UserMode
 
-from ..render import _BOOK_PROTECTED, _TRANSLATION_FAILURES, _print_content_failure, _print_epub_read_error, console
+from ..render import _failure_template, _print_content_failure, _print_epub_read_error, console
 
 
 def inspect(
@@ -23,12 +23,14 @@ def inspect(
         _print_epub_read_error("inspection_failed", mode)
         raise typer.Exit(code=1) from None
     if result.failure is not None:
-        if _TRANSLATION_FAILURES.get(result.failure.code) is _BOOK_PROTECTED:
+        template = _failure_template(result.failure.code, epub_path)
+        if template is not None:
             # Being protected is the answer to "what is this book", so it is not an error. Its data stays hidden.
-            console.print(f"[yellow]{_BOOK_PROTECTED[0]}[/yellow]")
-            console.print("Os dados do livro não são exibidos, e o Ayvu não traduz nem remove essa proteção.")
+            console.print(f"[yellow]{template[0]}[/yellow]")
+            console.print("Os dados do livro não são exibidos.")
+            console.print(template[1])
             return
-        _print_content_failure(result.failure.code, mode)
+        _print_content_failure(result.failure.code, mode, epub_path)
         raise typer.Exit(code=1)
     table = Table(title="EPUB information")
     table.add_column("Field")
@@ -65,6 +67,6 @@ def extract(
                 f"[red]Partially extracted {result.completed_count} Markdown files to[/red] {output}; "
                 f"{result.failed_count + result.not_started_count} were not published."
             )
-        _print_content_failure(result.failure.code, mode)
+        _print_content_failure(result.failure.code, mode, epub_path)
         raise typer.Exit(code=1)
     console.print(f"[green]Extracted {result.completed_count} Markdown files to[/green] {output}")
