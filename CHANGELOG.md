@@ -589,6 +589,11 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- A conferência das partes protegidas não recusa mais uma tradução correta quando a palavra colada a um marcador
+  interno muda na tradução (#404). Texto em itálico, negrito ou link traduzido por Claude, GPT ou Ollama era recusado
+  (`placeholder_mismatch`), e o do LibreTranslate caía no caminho de recuperação. Marcadores reescritos, extras,
+  perdidos ou fora de ordem continuam recusados.
+
 - REF-18 (#286): retomar uma tradução rica com mais de um worker falhava com
   `'WorkerProvenance' object has no attribute 'list_by_artifact'`; a proveniência de cada worker
   agora também lê, e os documentos completos são reaproveitados.
