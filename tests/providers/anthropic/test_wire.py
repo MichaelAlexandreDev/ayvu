@@ -8,9 +8,11 @@ import pytest
 from ayvu.kernel import JobOperationError
 from ayvu.network.remote_http import RemoteResponse
 from ayvu.providers.anthropic.wire import (
-    count_body, call_error, message_body, model_path, parse_count, parse_limits, parse_message,
+    count_body, call_error, message_body, messages_schema, model_path, parse_count, parse_limits, parse_message,
 )
-from ayvu.providers.llm import FinishReason, ModelCallError, ModelRequest, DecodingSettings, OUTPUT_SCHEMA, strict_schema
+from ayvu.providers.llm import (
+    FinishReason, ModelCallError, ModelRequest, DecodingSettings, OUTPUT_SCHEMA, REVIEW_OUTPUT_SCHEMA, strict_schema,
+)
 from tests.support.anthropic_fakes import MODEL, USAGE, message
 
 REQUEST = ModelRequest("system text", json.dumps({"segments": [{"id": "s0", "text": "Hi"}]}),
@@ -38,6 +40,40 @@ def test_the_body_uses_the_cores_strict_schema():
     schema = message_body(MODEL, REQUEST, "max")["output_config"]["format"]["schema"]
     # The move to providers.llm changed nothing in what Anthropic is sent: the core's schema, unchanged.
     assert schema == strict_schema(OUTPUT_SCHEMA) == OUTPUT_SCHEMA
+
+
+def nodes(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from nodes(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from nodes(value)
+
+
+def test_the_review_schema_has_no_enum_under_a_type_list():
+    # The API answers 400 to ``{"type": ["string", "null"], "enum": [...]}`` (#408), so every LLM review failed.
+    before = json.dumps(REVIEW_OUTPUT_SCHEMA, sort_keys=True)
+    request = ModelRequest("system", "user", json.dumps(REVIEW_OUTPUT_SCHEMA), REQUEST.decoding)
+    schema = message_body(MODEL, request, "low")["output_config"]["format"]["schema"]
+    assert not [node for node in nodes(schema) if isinstance(node.get("type"), list) and "enum" in node]
+    item = schema["properties"]["reviews"]["items"]
+    assert item["properties"]["severity"] == {"anyOf": [
+        {"type": "string", "enum": ["minor", "major", "critical"]}, {"type": "null"}]}
+    assert item["properties"]["reason"] == {"type": ["string", "null"]}
+    assert item["properties"]["finding"] == strict_schema(REVIEW_OUTPUT_SCHEMA)["properties"]["reviews"]["items"][
+        "properties"]["finding"]
+    assert json.dumps(REVIEW_OUTPUT_SCHEMA, sort_keys=True) == before
+
+
+def test_each_type_keeps_only_its_own_enum_values():
+    node = {"description": "d", "type": ["integer", "boolean", "string"], "enum": [1, True, "a", 2]}
+    assert messages_schema(node) == {"description": "d", "anyOf": [
+        {"type": "integer", "enum": [1, 2]}, {"type": "boolean", "enum": [True]}, {"type": "string", "enum": ["a"]}]}
+    # A property named like a keyword keeps its schema.
+    named = {"type": "object", "properties": {"type": {"type": "string"}, "enum": {"type": ["string", "null"]}}}
+    assert messages_schema(named) == named
 
 
 def test_the_model_id_is_quoted_in_its_path():
