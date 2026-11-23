@@ -21,23 +21,16 @@ from pathlib import Path
 from typing import Callable
 from uuid import uuid4
 
-from ...kernel import LanguagePair
 from ...projects.work_profile_store import BookProfiles
 from ...providers import DeliveryState, ProviderUsage, UsageEstimate, cost_micro_usd
 from ...providers.llm import WorkProfiler, estimate_profile
-from ...translation import PreflightError, RunMeter, UsageSummary, count_words
-from .ollama import OLLAMA, ollama_preflight
-from .project_resolution import resolve_translation_project
-from .remote import is_remote, remote_preflight
-from .remote_consent import ConsentGate, consent_scope
+from ...translation import PreflightError, UsageSummary, count_words
+from .book_model import model_binding, operation_meter
 from .rich_provider import names_model
 from .usage import llm_settings, run_price
 from .work_profile import BookKey, WorkProfiles, book_key, profile_source
 
 PROFILE_OPERATION = "work_profile"
-# The project a remote profile's consent is recorded in: the one a default translation of the book with this
-# translator and language uses, so that translation does not ask again.
-DEFAULT_CHUNK_LIMIT = 3000
 
 
 @dataclass(frozen=True, repr=False)
@@ -104,50 +97,6 @@ def _estimate(name: str, model: str, request: ProfileRequest, source) -> UsageEs
         None if resolved is None else resolved.version, None if resolved is None else resolved.source.value)
 
 
-def _meter(name: str, model: str, request: ProfileRequest) -> RunMeter:
-    price = run_price(name, model, request.prices)
-    if request.max_cost is not None and price is None:
-        raise PreflightError(f"No price is known for {name} model {model}, so --max-cost cannot be enforced. "
-                             "Nothing was sent.",
-                             f"Add prices.{name}.<model> to config.json (US dollars per million tokens), "
-                             "or run without --max-cost.", detail="price_unknown")
-    return RunMeter(name, model, price, max_cost_micro_usd=request.max_cost, operation=PROFILE_OPERATION)
-
-
-def _consent_project(request: ProfileRequest, name: str) -> str:
-    return resolve_translation_project(
-        request.processing_dir, request.epub_path, source=request.source, target=request.target, glossary_path=None,
-        profile_name=None, translator=name, url=request.url, chunk_limit=DEFAULT_CHUNK_LIMIT, translate_metadata=False,
-        translate_alt_text=False, chapters=None, translation_memory=None).project.project_id
-
-
-def _book_checks(**_checked) -> None:
-    """The book part of a translation's preflight, for a profile: its book was already read whole for the sample,
-    and a profile uses no glossary (so none is returned) and no cache."""
-    return None
-
-
-def _binding(name: str, model: str, request: ProfileRequest):
-    """The model's binding, through the preflight a translation with it runs. No glossary is used."""
-    common = dict(book_checks=_book_checks, epub_path=request.epub_path, cache_path=None,
-                  glossary_path=None, url=request.url, timeout=request.timeout, retries=0,
-                  language_pair=LanguagePair(request.source, request.target), network_policy=request.network_policy,
-                  cache_check=lambda _path: None, model=model, workers=1)
-    if name == OLLAMA:
-        return ollama_preflight(**common).binding
-    if not is_remote(name):
-        raise PreflightError("Tradutor desconhecido.", "Use ollama, anthropic ou openai.", detail="unknown_translator")
-    try:
-        project_id = _consent_project(request, name)
-    except ValueError as error:
-        raise PreflightError("Não foi possível abrir o projeto local deste livro. Nada foi enviado.",
-                             "Verifique as permissões da pasta de processamento e tente novamente.",
-                             detail=str(error)) from None
-    with consent_scope(ConsentGate(request.processing_dir, project_id, request.remote_consent)):
-        return remote_preflight(translator_name=name, translator_settings=request.translator_settings,
-                                **common).binding
-
-
 def generate_profile(request: ProfileRequest) -> ProfileRun:
     name, model = _checked(request)
     key = book_key(request.epub_path, request.target)
@@ -155,8 +104,8 @@ def generate_profile(request: ProfileRequest) -> ProfileRun:
     source = profile_source(request.epub_path, request.source, request.target, settings)
     if request.dry_run:
         return ProfileRun(name, model, key, estimate=_estimate(name, model, request, source))
-    meter = _meter(name, model, request)
-    binding = _binding(name, model, request)
+    meter = operation_meter(name, model, request, PROFILE_OPERATION)
+    binding = model_binding(name, model, request)
     profiler = WorkProfiler(binding.model(), binding.settings, meter=meter)
     try:
         outcome = profiler.generate(source)

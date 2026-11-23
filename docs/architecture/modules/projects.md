@@ -219,8 +219,10 @@ every LLM translation request of the book stays consistent. It is distinct from 
 | `providers/llm/profile_prompt.py` | The versioned prompt that writes one (tag `ayvu.llm_profile_prompt`), the book sample (`select_sample`) and the strict answer parser |
 | `providers/llm/profiler.py` | `WorkProfiler`: one call through `call_model` (cost cap, 429 wait), typed failures and the estimate |
 | `projects/work_profile_store.py` | `WorkProfileStore`: the draft and the approved profile of one book and target language |
+| `projects/book_files.py` | `BookFiles`: the bounded, private, atomically written JSON file of one book and target language |
 | `composition/builders/work_profile.py` | The book's key, the reader's edit, the sample, and the approved profile a model translation's binding carries |
 | `composition/builders/work_profile_generation.py` | `ayvu perfil --generate`: dry-run estimate, meter (`operation = work_profile`), model preflight and consent |
+| `composition/builders/book_model.py` | A book-level call to the translator model: its preflight, its remote consent and its own meter and cap |
 
 **Storage.** One file per book (its SHA-256) and target language, `work-profiles/<sha256>.<target>.json` in the
 processing folder beside `projects/`, so a translation of the book finds it whatever its project's configuration.

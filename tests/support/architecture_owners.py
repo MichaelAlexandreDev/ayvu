@@ -247,9 +247,10 @@ OWNERS = {
     "ayvu.formats.markdown.writer": Owner("infrastructure", "Formats"),
     "ayvu.composition.builders.content": Owner("composition", "Formats"),
     # The work profile (#418): its store, its composition, the perfil command and the guided offer.
-    "ayvu.projects.work_profile_store": Owner("infrastructure", "Projects"),
+    **{f"ayvu.projects.{name}": Owner("infrastructure", "Projects") for name in ("work_profile_store", "book_files")},
     **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in (
-        "work_profile", "work_profile_generation", "project_resolution")},
+        "work_profile", "work_profile_generation", "project_resolution", "book_model")},
+    "ayvu.composition.builders.translation_preparation": Owner("composition", "Translation"),
     **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
         "commands.work_profile", "guided.work_profile", "work_profile_view")},
 }

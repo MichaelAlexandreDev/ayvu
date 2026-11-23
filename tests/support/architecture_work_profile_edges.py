@@ -10,21 +10,27 @@ WORK_PROFILE_EDGES = {
         'providers.llm.output', 'providers.llm.profile_prompt', 'providers.llm.settings', 'providers.llm.work_profile',
         'providers.ports')),
     *(('ayvu.projects.work_profile_store', f"ayvu.{name}") for name in (
-        'projects.model', 'projects.store', 'providers.llm.work_profile')),
+        'projects.book_files', 'projects.model', 'providers.llm.work_profile')),
+    *(('ayvu.projects.book_files', f"ayvu.{name}") for name in ('projects.model', 'projects.store')),
     *(('ayvu.composition.builders.work_profile', f"ayvu.{name}") for name in (
         'composition.builders.content', 'composition.builders.llm', 'projects.model', 'projects.store',
         'projects.work_profile_store', 'providers.llm.profile_prompt', 'providers.llm.profiler',
         'providers.llm.settings', 'providers.llm.work_profile', 'translation.errors')),
     *(('ayvu.composition.builders.work_profile_generation', f"ayvu.{name}") for name in (
-        'composition.builders.ollama', 'composition.builders.remote', 'composition.builders.remote_consent',
-        'composition.builders.project_resolution', 'composition.builders.rich_provider', 'composition.builders.usage',
+        'composition.builders.book_model', 'composition.builders.rich_provider', 'composition.builders.usage',
         'composition.builders.work_profile', 'projects.work_profile_store', 'providers.llm.profiler',
         'providers.ports', 'providers.prices', 'translation.errors', 'translation.usage')),
+    *(('ayvu.composition.builders.book_model', f"ayvu.{name}") for name in (
+        'composition.builders.ollama', 'composition.builders.project_resolution', 'composition.builders.remote',
+        'composition.builders.remote_consent', 'composition.builders.usage', 'kernel.values', 'translation.errors',
+        'translation.usage')),
     ('ayvu.composition.builders.rich_provider', 'ayvu.composition.builders.work_profile'),
     *(('ayvu.composition.builders.usage', f"ayvu.{name}") for name in (
         'composition.builders.work_profile', 'providers.llm.work_profile')),
     *(('ayvu.composition.cli', f"ayvu.composition.builders.{name}") for name in (
-        'project_resolution', 'work_profile_generation')),
+        'project_resolution', 'work_profile_generation', 'translation_preparation')),
+    *(('ayvu.composition.builders.translation_preparation', f"ayvu.{name}") for name in (
+        'composition.builders.rich_provider', 'composition.builders.translate_transient')),
     *(('ayvu.composition.builders.project_resolution', f"ayvu.{name}") for name in ('projects.service', 'projects.store')),
     ('ayvu.interfaces.cli.app', 'ayvu.interfaces.cli.commands.work_profile'),
     ('ayvu.interfaces.cli.guided.translation', 'ayvu.interfaces.cli.guided.work_profile'),
