@@ -146,8 +146,9 @@ profile's model. A durable resume reads its original selection from existing pro
 ## Translator settings (#381)
 
 The optional top-level `translator_settings.<translator>.<key>` holds per-translator options; today only
-`anthropic.effort` and `openai.effort` (`low` to `max`, default `low`). `providers.translator_settings` owns which values exist;
-`preferences/settings.py` validates through it, keeps sorted rows and writes the mapping back unchanged. An
+`anthropic.effort` and `openai.effort` (`low` to `max`, default `low`), and `batch` for `anthropic`, `openai`
+and `ollama` (`chapter`, the default, or `off`: one unit per request, #410). `providers.translator_settings`
+owns which values exist; `preferences/settings.py` validates through it, keeps sorted rows and writes the mapping back unchanged. An
 invalid one is `invalid:translator_settings`. See [Anthropic](providers-anthropic.md) and [OpenAI](providers-openai.md).
 
 ## Prices (#380)

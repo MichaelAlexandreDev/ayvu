@@ -66,6 +66,14 @@ def normalize_cost_cap(current):
     current['parameters'].remove(added[0])
 
 
+def normalize_chapter_batches(current):
+    """#410 adds the root --no-batch flag: one unit per LLM request for this invocation, never saved."""
+    added = [parameter for parameter in current['parameters'] if parameter['name'] == 'no_batch']
+    assert [(item['opts'], item['default'], item['is_flag'], item['required']) for item in added] == [
+        (['--no-batch'], False, True, False)]
+    current['parameters'].remove(added[0])
+
+
 def normalize_ai_review(current):
     """#384 adds the ai-review command: a reviewer writes suggestions into a new v3 package and applies nothing."""
     command = current['commands'].pop('ai-review')
@@ -80,3 +88,9 @@ def normalize_ai_review_accept(current):
     command = current['commands'].pop('ai-review-accept')
     assert [item['name'] for item in command['parameters']] == ['review_csv', 'finding', 'severity', 'yes', 'help']
     assert next(item for item in command['parameters'] if item['name'] == 'yes')['default'] is False
+
+
+def normalize_ai_additions(current):
+    """The AI series' explicit additions: --max-cost (#380), --no-batch (#410), ai-review (#384) and its accept (#385)."""
+    for normalize in (normalize_cost_cap, normalize_chapter_batches, normalize_ai_review, normalize_ai_review_accept):
+        normalize(current)

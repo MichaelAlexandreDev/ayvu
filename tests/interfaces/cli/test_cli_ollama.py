@@ -70,6 +70,8 @@ def test_the_same_digest_is_served_from_the_cache_and_a_new_digest_is_not(tmp_pa
     assert translate(tmp_path, fake_ollama.url).exit_code == 0
     first = fake_ollama.chat_count()
     assert first > 0
+    with sqlite3.connect(composition.v2_cache_path(tmp_path / "cache.sqlite")) as connection:
+        stored = connection.execute("SELECT count(*) FROM cache_entries_v2").fetchone()[0]
     assert translate(tmp_path, fake_ollama.url, "--overwrite").exit_code == 0
     assert fake_ollama.chat_count() == first
     fake_ollama.models = [(MODEL, DIGEST_B)]  # `ollama pull` brought new weights under the same name
@@ -77,7 +79,7 @@ def test_the_same_digest_is_served_from_the_cache_and_a_new_digest_is_not(tmp_pa
     assert result.exit_code == 0, text(result)
     assert fake_ollama.chat_count() == 2 * first
     with sqlite3.connect(composition.v2_cache_path(tmp_path / "cache.sqlite")) as connection:
-        assert connection.execute("SELECT count(*) FROM cache_entries_v2").fetchone() == (2 * first,)
+        assert connection.execute("SELECT count(*) FROM cache_entries_v2").fetchone() == (2 * stored,)
 
 
 def test_a_missing_model_is_refused_before_any_job_or_chat(tmp_path, fake_ollama):

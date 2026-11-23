@@ -65,6 +65,13 @@ remain presentation concerns.
         "AYVU-UC-018"
       ]
     },
+    "--no-batch": {
+      "kind": "application-policy",
+      "mappings": [
+        "AYVU-UC-004",
+        "AYVU-UC-005"
+      ]
+    },
     "--install-completion": {
       "kind": "presentation-only",
       "mappings": [

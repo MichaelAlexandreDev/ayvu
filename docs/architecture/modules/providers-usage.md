@@ -15,6 +15,7 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
 | `projects/usage.py` | The `provider_usage` table (project schema version 6, `operation` since 7) and `SqliteProviderUsageRepository` |
 | `translation/usage.py` | `RunMeter`, the invocation's cost cap and usage recorder, `UsageSummary` and `count_words` |
 | `translation/document_bindings.py` | `_ContractProvider` hands each provider result to the recorder port (`UsageRecorder`) |
+| `translation/document_batches.py` | A chapter batch's results are recorded when the batch returns, one per unit, with its share (#410) |
 | `composition/builders/usage.py` | The price of the selected model, the meter, the binding that carries it and a dry run's estimate |
 | `interfaces/cli/usage_report.py` | The "Usage" rows and section of the terminal and Markdown reports, and the line a stop at the cap prints |
 
@@ -45,6 +46,10 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
   ends, however it ends (`rich_workers.flushing`), and writes them in one transaction, so the project database
   sees one usage write per document; the run's summary writes whatever is left. A resume that replays raw results sends nothing and records
   nothing. Provenance records are not changed; a row joins them through its job and document.
+- Chapter batches (#410) keep one row per unit: each unit's request has its own id and its share of the batch,
+  so `UsageTotals.calls` (the report's "Provider calls") counts units sent, not HTTP calls; telling batches
+  apart in the table would need a schema change. The cap reserves a batch's whole worst case, as one call; a
+  batch that does not fit is sent unit by unit. A batched dry run estimates each chapter's planned groups.
 - Rows that cannot be written stop the job (`usage_record_failed`, family `resource`): the requests were
   made, and the job's usage would otherwise be wrong. When the document is already failing, that first
   failure is reported instead. A process killed in the middle of a document loses that document's rows.

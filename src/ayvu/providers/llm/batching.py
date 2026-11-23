@@ -4,12 +4,18 @@ from __future__ import annotations
 import json
 import math
 
-from .model import BatchPolicy
-from .prompt import PromptSegment
+from .model import BatchPolicy, GlossaryHint
+from .prompt import PromptSegment, render_user
 
 
 def estimate_tokens(text: str, policy: BatchPolicy) -> int:
     return math.ceil(len(text) / policy.chars_per_token)
+
+
+def prompt_overhead(system: str, source: str, target: str, glossary: tuple[GlossaryHint, ...],
+                    policy: BatchPolicy) -> int:
+    """The tokens every request of a run carries whatever its segments: the instructions, languages and glossary."""
+    return estimate_tokens(system + render_user(source, target, (), glossary), policy)
 
 
 def segment_tokens(segment: PromptSegment, policy: BatchPolicy) -> int:

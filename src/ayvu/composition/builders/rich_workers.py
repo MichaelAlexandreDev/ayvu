@@ -125,6 +125,11 @@ def bind_usage(runtime, context):
     return usage
 
 
+def batching_provider(runtime, provider):
+    """A worker's own provider, as the batching provider of its documents, when the run batches chapters (#410)."""
+    return provider if getattr(runtime.binding, "batches", False) else None
+
+
 @contextmanager
 def flushing(usage):
     """A worker's usage records reach the project database when its document ends, however it ends."""
@@ -161,7 +166,8 @@ def online_work(runtime, context, plan, provider, artifacts, provenance, memory_
         translator = DocumentTranslator(plan, provider,
             lambda text: apply_glossary_with_usage(text, runtime._prepared.glossary), artifacts, provenance, events,
             exact_cache=runtime._cache, approved_memory=retrieval, memory=legacy, retrieval_policy=policy,
-            clock=runtime._clock, translation_context=runtime._translation_context, usage=usage)
+            clock=runtime._clock, translation_context=runtime._translation_context, usage=usage,
+            batches=batching_provider(runtime, provider))
         with flushing(usage):
             yield RichDocumentExecutor(translator, context)
 
@@ -187,7 +193,8 @@ def _parallel_online(runtime, context, plan, usage=None):
             translator_of_document = DocumentTranslator(plan, provider,
                 lambda text: apply_glossary_with_usage(text, runtime._prepared.glossary), artifacts,
                 WorkerProvenance(provenance, check), events, exact_cache=cache, clock=runtime._clock,
-                translation_context=runtime._translation_context, usage=usage)
+                translation_context=runtime._translation_context, usage=usage,
+                batches=batching_provider(runtime, provider))
             with cache.worker(check), flushing(usage):
                 yield RichDocumentExecutor(translator_of_document, replace(context, events=events))
         finally:

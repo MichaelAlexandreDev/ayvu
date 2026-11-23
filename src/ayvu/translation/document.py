@@ -27,7 +27,7 @@ from ..jobs import CancellationAcknowledgement, JobCorrelation, JobEvent, JobPro
 from ..jobs import JobEventSink
 from ..provenance import ConfigurationRef
 from ..provenance import ProvenanceRepository
-from ..providers import TranslationProvider
+from ..providers import BatchingProvider, TranslationProvider
 from .pipeline import (
     GlossaryOutcome, LinguisticOutcome, LinguisticSource, LinguisticStages, ProtectedContentError,
 )
@@ -45,6 +45,7 @@ from .raw_results import _artifact_request, _decode_raw, _raw_payload
 from .document_replay import _chain_artifacts, _read_chain_payload, _replay, _replay_from_chain
 from .document_provenance import _idempotency_key, _record_production, _record_replay, _references
 from .document_bindings import _ContractProvider, _PlanBoundCache, _PlanBoundMemory, _approved
+from .document_batches import plan_chapter
 
 
 _FROM_LINGUISTIC = {
@@ -65,7 +66,8 @@ class DocumentTranslator:
                  memory: MemoryPort | None = None, approved_memory: MemoryRetrieval | None = None,
                  retrieval_policy: RetrievalPolicy = RetrievalPolicy(), clock: Callable[[], datetime],
                  translation_context: ContextExecution | None = None,
-                 new_id: Callable[[], str] = lambda: str(uuid4()), usage: UsageRecorder | None = None) -> None:
+                 new_id: Callable[[], str] = lambda: str(uuid4()), usage: UsageRecorder | None = None,
+                 batches: BatchingProvider | None = None) -> None:
         if type(plan) is not ResolvedTranslationPlan:
             raise TranslationExecutionError(JobFailure(JobFailureFamily.INTERNAL, "invalid_plan"))
         self._plan = plan
@@ -82,6 +84,7 @@ class DocumentTranslator:
         self._new_id = new_id
         self._translation_context = translation_context
         self._usage = usage  # each provider result is recorded once, by request id (#380)
+        self._batches = batches  # the provider again, when a chapter's units go in batches (#410)
         self._ancestors: dict[str, dict[str, Artifact]] = {}
 
     def __repr__(self) -> str:
@@ -190,6 +193,10 @@ class DocumentTranslator:
         results = []
         raw: list[tuple[str, UnitSource, str | None]] = []
         complete = True
+        if (self._batches is not None and not dry_run and cache_only is None
+                and self._translation_context is None):
+            # A context feature is authorized per request, so a run with one keeps one unit per request.
+            run.batches = plan_chapter(run, self._batches)
         for index, unit in enumerate(run.document.units):
             run.checkpoint("pipeline_before_unit")
             result, outcome = run.translate_unit(unit, dry_run=dry_run, cache_only=cache_only)
@@ -230,6 +237,7 @@ class _DocumentRun:
         self.sequence = context.first_sequence
         self.correlation = JobCorrelation(document.project_id)
         self.contexts = {}
+        self.batches = None  # this document's held batch answers (#410)
 
     def emit(self, payload: object) -> None:
         translator = self.translator
@@ -272,16 +280,8 @@ class _DocumentRun:
             for warning in context.warnings:
                 self.emit(warning)
         template, originals = _template(unit)
-        legacy_memory = (None if (translator._memory is None or not translator._retrieval_policy.legacy_cache_enabled)
-            else _PlanBoundMemory(translator._memory, plan, self.cache_scope, translator._retrieval_policy.limits.candidates))
-        stages = LinguisticStages(
-            _ContractProvider(translator, self, unit, plan, context),
-            _PlanBoundCache(translator._exact_cache, plan, self.cache_scope, self.cache_only, self.resolved_pin,
-                            unit.source_text),
-            translator._apply_glossary,
-            memory=legacy_memory,
-            approved=None if translator._approved_memory is None else lambda text, pair: self._approved(unit, pair),
-            on_stage=self._stage_entered)
+        stages, legacy_memory = self.stages(unit, plan, _ContractProvider(translator, self, unit, plan, context),
+                                            translator._apply_glossary, on_stage=self._stage_entered)
         try:
             outcome = stages.run(template, LanguagePair(source=plan.route.source, target=plan.route.target),
                                  dry_run=dry_run, cache_only=self.cache_only or False, chunk_limit=plan.chunk_limit)
@@ -327,6 +327,21 @@ class _DocumentRun:
                                          ValueKind.GLOSSARY_DERIVED if decision is not None else None,
                                      PipelineStage.LINGUISTIC_FINAL if source is UnitSource.APPROVED_MEMORY else
                                          PipelineStage.TERMINOLOGY_APPLIED if decision is not None else None), outcome
+
+    def stages(self, unit: TranslationUnit, plan: ResolvedTranslationPlan, provider, apply_glossary, *,
+               on_stage=None) -> tuple[LinguisticStages, _PlanBoundMemory | None]:
+        """The unit's stages over this run's cache and memories; a chapter's batch plan (#410) runs the same."""
+        translator = self.translator
+        legacy_memory = (None if (translator._memory is None or not translator._retrieval_policy.legacy_cache_enabled)
+            else _PlanBoundMemory(translator._memory, plan, self.cache_scope, translator._retrieval_policy.limits.candidates))
+        return LinguisticStages(
+            provider,
+            _PlanBoundCache(translator._exact_cache, plan, self.cache_scope, self.cache_only, self.resolved_pin,
+                            unit.source_text),
+            apply_glossary,
+            memory=legacy_memory,
+            approved=None if translator._approved_memory is None else lambda text, pair: self._approved(unit, pair),
+            on_stage=on_stage), legacy_memory
 
     def _approved(self, unit: TranslationUnit, pair: LanguagePair) -> tuple[MemoryMatch, ...]:
         return _approved(self, unit, pair)

@@ -23,7 +23,9 @@ from ..kernel import JobFailure, JobFailureFamily
 # How far back a continuation looks for raw results. A chain this long is already unusual.
 MAX_REUSABLE_JOBS = 32
 PIPELINE_SAFE_POINTS = ("pipeline_before_unit", "pipeline_between_stages", "pipeline_between_chunks")
-SAFE_POINTS = (*PIPELINE_SAFE_POINTS, *ARTIFACT_SAFE_POINTS)
+# Only a run that sends a chapter's units in batches (#410) reaches this one, before each batch.
+PIPELINE_BEFORE_BATCH = "pipeline_before_batch"
+SAFE_POINTS = (*PIPELINE_SAFE_POINTS, PIPELINE_BEFORE_BATCH, *ARTIFACT_SAFE_POINTS)
 
 
 class TranslationExecutionError(ValueError):

@@ -38,7 +38,9 @@ it through Settings (option 4), option 5, or edit the existing configuration. Gu
 also ask in place, save and continue; Enter cancels. See
 [Model label, rich runtime and v2 cache](rich-runtime.md). The `ollama` entry names an installed Ollama
 model instead; see [Translating with Ollama](ollama.md). Optional `translator_settings.anthropic.effort` and `translator_settings.openai.effort` (`low` by default) set the
-reasoning effort; see [Translating with Claude](claude.md) and [Translating with OpenAI](openai.md). Optional `prices.<translator>.<model>` entries set
+reasoning effort; see [Translating with Claude](claude.md) and [Translating with OpenAI](openai.md). Optional
+`translator_settings.<translator>.batch` (`anthropic`, `openai` or `ollama`) is `"chapter"` by default, a chapter's
+texts in batches, or `"off"`, one text per request; see [usage, cost and the cost cap](usage-and-cost.md). Optional `prices.<translator>.<model>` entries set
 your own prices, in US dollars per million tokens; see [usage, cost and the cost cap](usage-and-cost.md).
 
 ## Translation profiles

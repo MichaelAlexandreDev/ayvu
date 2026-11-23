@@ -190,6 +190,7 @@ OWNERS = {
     "ayvu.translation.local_cache_plan": Owner("application", "Translation"),
     "ayvu.translation.document": Owner("application", "Translation"),
     "ayvu.translation.document_bindings": Owner("application", "Translation"),
+    "ayvu.translation.document_batches": Owner("application", "Translation"),
     "ayvu.translation.document_contracts": Owner("application", "Translation"),
     "ayvu.translation.document_provenance": Owner("application", "Translation"),
     "ayvu.translation.document_replay": Owner("application", "Translation"),

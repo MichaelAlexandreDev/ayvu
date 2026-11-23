@@ -1,8 +1,8 @@
 """The ``translator_settings`` preference (#381): per-translator options that can change a translation.
 
-``config.json`` holds ``{"translator_settings": {"anthropic": {"effort": "low"}}}``. Which translators and keys
-exist, and which values they accept, is declared here, so the preferences layer validates without importing an
-adapter. A setting that changes an output is also part of that translator's semantic identity, which its adapter
+``config.json`` holds ``{"translator_settings": {"anthropic": {"effort": "low", "batch": "off"}}}``. Which
+translators and keys exist, and which values they accept, is declared here, so the preferences layer validates
+without importing an adapter. A setting that changes an output is also part of that translator's semantic identity, which its adapter
 builds from the value; an absent setting means the adapter's default.
 """
 from __future__ import annotations
@@ -16,9 +16,16 @@ from .errors import ProviderSetupError
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 DEFAULT_EFFORT = "low"
 
+# How a model translator groups a book's units into requests (#410): a chapter's units in batches (the
+# default), or ``off``, one unit per request.
+BATCH_MODES = ("chapter", "off")
+
 # translator -> key -> accepted values
-TRANSLATOR_SETTINGS: Mapping[str, Mapping[str, tuple[str, ...]]] = {"anthropic": {"effort": EFFORTS},
-                                                                        "openai": {"effort": EFFORTS}}
+TRANSLATOR_SETTINGS: Mapping[str, Mapping[str, tuple[str, ...]]] = {
+    "anthropic": {"effort": EFFORTS, "batch": BATCH_MODES},
+    "openai": {"effort": EFFORTS, "batch": BATCH_MODES},
+    "ollama": {"batch": BATCH_MODES},
+}
 
 
 def validated_translator_settings(data: object) -> dict[str, dict[str, str]]:

@@ -53,7 +53,7 @@ def flat(result):
 
 
 def test_a_run_translates_through_the_messages_api_and_records_usage_and_cost(tmp_path, anthropic_wire):
-    result = run(tmp_path)
+    result = run(tmp_path, "--no-batch")  # one unit per request, so one record per message (#410)
     assert result.exit_code == 0, text(result)
     assert [item["path"] for item in anthropic_wire.requests][0] == f"/v1/models/{MODEL}"
     assert [item["method"] for item in anthropic_wire.requests[:1]] == ["GET"] and len(anthropic_wire.paths(f"/v1/models/{MODEL}")) == 1
@@ -105,7 +105,7 @@ def test_an_invalid_effort_is_refused_before_any_request(tmp_path, anthropic_wir
 
 def test_a_429_with_retry_after_is_waited_out_by_the_core(tmp_path, anthropic_wire):
     anthropic_wire.script = [(429, {"error": {"type": "rate_limit_error"}}, {"retry-after": "0"})]
-    assert run(tmp_path).exit_code == 0
+    assert run(tmp_path, "--no-batch").exit_code == 0
     assert len(anthropic_wire.messages) > len(usage_rows(tmp_path))  # the waited call was sent twice, billed once
 
 
@@ -154,7 +154,7 @@ def test_a_truncated_or_invalid_answer_for_a_single_unit_fails_the_job_without_p
                  lambda body: (200, message(body, text='{"translations": []}'), {})):
         anthropic_wire.requests.clear()
         anthropic_wire.script = [step] * 80
-        result = run(tmp_path, settings={"anthropic": {"effort": "max"}}, more=("--overwrite",))
+        result = run(tmp_path, "--no-batch", settings={"anthropic": {"effort": "max"}}, more=("--overwrite",))
         assert result.exit_code != 0 and not (tmp_path / "out.epub").exists() and KEY not in text(result)
         assert len(anthropic_wire.messages) == 1  # a permanent failure is never retried for a single unit
 
@@ -227,7 +227,8 @@ def test_an_alias_answered_with_its_canonical_id_translates_and_the_alias_stays_
     assert {item["body"]["model"] for item in anthropic_wire.messages} == {alias}
     job = next(job for job in _jobs(tmp_path) if job.request.command_type == "translate_project")
     assert {(r.producer.provider, r.producer.model) for r in records(tmp_path, job)} == {("anthropic", f"declared:{alias}")}
-    assert {row.input_tokens for row in usage_rows(tmp_path)} == {105}
+    # Each message reports 105 input tokens; a batch's units share them (#410).
+    assert sum(row.input_tokens for row in usage_rows(tmp_path)) == 105 * len(anthropic_wire.messages)
 
 
 def test_a_third_id_is_rejected_even_when_an_alias_has_a_canonical_id(tmp_path, anthropic_wire):

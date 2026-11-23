@@ -80,6 +80,7 @@ entries fail, so a rename cannot silently discard protection.
 | `translation.document_replay` | Application | Proving and replaying current and ancestor raw results |
 | `translation.document_provenance` | Application | Document production and replay lineage |
 | `translation.document_bindings` | Application | Provider, cache and memory bindings for the current unit and plan |
+| `translation.document_batches` | Application | A document's provider requests planned and sent in batches (#410) |
 | `provider` | Domain | Provider request, result, features and allowlisted diagnostics |
 | `providers.capabilities` | Domain | Provider descriptors, capability snapshots, availability and negotiation |
 | `formats.contracts` | Domain | What a format claims, negotiation, and the values its operations exchange |

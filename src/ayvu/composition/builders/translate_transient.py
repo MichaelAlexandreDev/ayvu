@@ -94,7 +94,8 @@ def translate(book, hooks, label, *, formats, cache_path, estimate=lambda glossa
             cache_only=book.options.cache_only, chunk_limit=book.options.chunk_limit,
             on_estimate=None if estimator is None else estimator.add)
         service = TransientTranslation(formats, units,
-            observer=EngineObserver(hooks.on_chapter_start, hooks.on_chapter_done, hooks.on_text_processed),
+            observer=EngineObserver(_chapter_start(hooks.on_chapter_start, estimator), hooks.on_chapter_done,
+                                    hooks.on_text_processed),
             cancellation=book.cancellation)
         package = read_package(book.epub_path)
         result = service.execute(TransientExecution(LocalFormatSource(book.epub_path), book.options,
@@ -119,6 +120,18 @@ def translate(book, hooks, label, *, formats, cache_path, estimate=lambda glossa
         raise _refusal(str(error)) from None
     except TranslationExecutionError as error:
         raise _refusal(error.failure.code) from None
+
+
+def _chapter_start(on_chapter_start, estimator):
+    """A chapter starting ends the document before it, so a batched estimate (#410) groups each one apart."""
+    if estimator is None:
+        return on_chapter_start
+
+    def started(index, total, name):
+        estimator.end_document()
+        if on_chapter_start is not None:
+            on_chapter_start(index, total, name)
+    return started
 
 
 def prepare_preview(*, label, options, processing_dir, preflight, rich_preflight, on_route, defer=False, **configuration):

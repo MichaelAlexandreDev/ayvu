@@ -53,3 +53,18 @@ def test_invalid_decoding_is_refused(changes):
 def test_invalid_settings_are_refused(changes):
     with pytest.raises(LlmCoreError, match="invalid_llm_settings"):
         LlmSettings(**changes)
+
+
+def test_one_unit_per_request_adds_nothing_and_a_chapter_scope_is_identity():
+    """#410: ``None`` keeps every existing fingerprint; ``chapter`` is a new generation parameter."""
+    assert LlmSettings(batch_scope=None).semantics() == LlmSettings().semantics()
+    assert "batch_scope" not in {key for key, _, _ in LlmSettings().semantics().generation_parameters}
+    chapter = LlmSettings(batch_scope="chapter").semantics()
+    assert ("batch_scope", "string", "chapter") in chapter.generation_parameters
+    assert chapter != LlmSettings().semantics()
+
+
+@pytest.mark.parametrize("scope", ["book", "", "Chapter", 1])
+def test_an_unknown_batch_scope_is_refused(scope):
+    with pytest.raises(LlmCoreError, match="invalid_llm_settings"):
+        LlmSettings(batch_scope=scope)

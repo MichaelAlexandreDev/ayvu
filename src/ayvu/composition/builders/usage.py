@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from ...providers import ProviderSetupError, RemoteModelLimits, ResolvedPrice, UsageEstimate, cost_micro_usd, price_overrides, resolve_price
 from ...providers.llm import LlmSettings, LlmUsageEstimator, TokenCounter
 from ...translation import PreflightError, RunMeter, count_words
-from .llm import glossary_hints
+from .llm import chapter_batching, glossary_hints
 from .ollama import OLLAMA, OllamaSettings
 from .remote import remote_adapter, run_settings
 from .remote_count import token_counter
@@ -65,10 +65,11 @@ class DryRunEstimate:
     """Collects the requests a dry run would send and prices them."""
 
     def __init__(self, translator_name: str, model: str | None, price: ResolvedPrice | None, glossary: object,
-                 source: str, target: str, counter: TokenCounter | None = None, translator_settings: dict | None = None) -> None:
+                 source: str, target: str, counter: TokenCounter | None = None, translator_settings: dict | None = None,
+                 *, batched: bool = False) -> None:
         self._price = price
         self._estimator = LlmUsageEstimator(llm_settings(translator_name, translator_settings), source, target, glossary_hints(glossary),
-                                            counter=counter)
+                                            counter=counter, batched=batched)
         self.words = 0
 
     def __repr__(self) -> str:
@@ -78,7 +79,12 @@ class DryRunEstimate:
         self._estimator.add(text)
         self.words += count_words(text)
 
+    def end_document(self) -> None:
+        """A chapter ended: with batches (#410), its requests are estimated in the groups the run would send."""
+        self._estimator.end_document()
+
     def summary(self) -> UsageEstimate:
+        self._estimator.end_document()
         estimate, resolved = self._estimator, self._price
         price = None if resolved is None else resolved.price
         return UsageEstimate(
@@ -97,4 +103,4 @@ def dry_run_estimate(book, glossary) -> DryRunEstimate | None:
     model = book.translator_models.get(name)
     return DryRunEstimate(name, model, run_price(name, model, getattr(book, "prices", None)), glossary,
                           book.options.source, book.options.target, token_counter(book, name, model),
-                          getattr(book, "translator_settings", None))
+                          getattr(book, "translator_settings", None), batched=chapter_batching(book))

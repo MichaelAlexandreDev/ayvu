@@ -11,6 +11,7 @@ from ayvu.projects.schema import open_provenance_repository
 from ayvu.projects.store import ProjectJsonRepository, build_project_request
 from ayvu.translation.project_contracts import TRANSLATE_BEFORE_START
 from ayvu.translation.engine import ENGINE_SAFE_POINTS
+from ayvu.translation.document_contracts import PIPELINE_BEFORE_BATCH
 from tests.support.cli_translate_project_support import _book, _jobs
 from tests.support.translate_project_support import CancelAt
 from ayvu.kernel import LanguagePair, OutputPlan, TranslationOptions, JobWarning
@@ -31,8 +32,10 @@ def test_rich_network_policy_over_instrumented_transport(tmp_path, monkeypatch, 
     assert ("strict_offline" if denial == "none" else "unsupported_destination") in text(result)
 
 
+# A LibreTranslate run never batches, so it never reaches the before-batch point (#410, tested with the LLM core).
 @pytest.mark.parametrize("point", tuple(dict.fromkeys((TRANSLATE_BEFORE_START, *ENGINE_SAFE_POINTS,
-    *composition.epub_format_service().safe_points("epub"), *composition.DOCUMENT_SAFE_POINTS))))
+    *composition.epub_format_service().safe_points("epub"),
+    *(item for item in composition.DOCUMENT_SAFE_POINTS if item != PIPELINE_BEFORE_BATCH)))))
 def test_rich_job_cancellation_at_each_existing_safe_point(tmp_path, monkeypatch, point):
     source = _book(tmp_path / "book.epub")
     projects = ProjectJsonRepository(tmp_path / "processing")

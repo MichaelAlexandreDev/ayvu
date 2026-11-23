@@ -17,6 +17,9 @@ NETWORK_POLICY_HELP = ("Política HTTP desta execução: none bloqueia DNS/socke
 MAX_COST_HELP = ("Stop this translate, resume or LLM review before a request would take its cost past this amount, in US "
                  "dollars. A translation then ends FAILED, publishes no EPUB and can be resumed; an LLM review writes "
                  "nothing. A model with no known price is refused.")
+NO_BATCH_HELP = ("Send one text per request to an LLM translator in this translate or resume, instead of a chapter's "
+                 "texts in batches. Batched and single translations are stored apart. Not saved; "
+                 "translator_settings.<translator>.batch \"off\" in config.json sets it for good.")
 CONSENT_REMOTE_HELP = ("Developer mode: record this project's consent to send the book's visible text and glossary terms "
                        "(and, for an LLM review, the machine translation) to the selected remote provider. Without it, "
                        "a remote translation or review is refused.")
@@ -28,6 +31,8 @@ _invocation_network_policy: ContextVar[NetworkPolicy | None] = ContextVar("netwo
 _invocation_remote_consent: ContextVar[bool | None] = ContextVar("remote_consent", default=None)
 # This invocation's --max-cost, in micro-dollars, or None for no cap. Never saved (#380).
 _invocation_max_cost: ContextVar[int | None] = ContextVar("max_cost", default=None)
+# This invocation's --no-batch: one unit per request to an LLM translator (#410). Never saved.
+_invocation_no_batch: ContextVar[bool] = ContextVar("no_batch", default=False)
 DEFAULT_CACHE_PATH = Path(".cache/traducoes.sqlite")
 DEFAULT_PREVIEW_DOCUMENT_LIMIT = 12
 DEFAULT_RETRY_BACKOFF = 0.5

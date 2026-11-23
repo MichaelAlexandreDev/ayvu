@@ -60,7 +60,7 @@ def flat(result):
 
 
 def test_a_run_translates_through_the_responses_api_and_records_usage_and_cost(tmp_path, openai_wire):
-    result = run(tmp_path)
+    result = run(tmp_path, "--no-batch")  # one unit per request, so one record per call (#410)
     assert result.exit_code == 0, text(result)
     assert openai_wire.requests[0]["path"] == f"/v1/models/{MODEL}" and openai_wire.requests[0]["method"] == "GET"
     assert len(openai_wire.paths(f"/v1/models/{MODEL}")) == 1
@@ -116,13 +116,13 @@ def test_an_invalid_effort_is_refused_before_any_request(tmp_path, openai_wire, 
 
 def test_a_429_with_retry_after_is_waited_out_by_the_core(tmp_path, openai_wire):
     openai_wire.script = [(429, {"error": {"code": "rate_limit_exceeded"}}, {"retry-after": "0"})]
-    assert run(tmp_path).exit_code == 0
+    assert run(tmp_path, "--no-batch").exit_code == 0
     assert len(openai_wire.calls) > len(usage_rows(tmp_path))  # the waited call was sent twice, billed once
 
 
 def test_slow_down_is_waited_out_like_a_rate_limit(tmp_path, openai_wire):
     openai_wire.script = [(429, {"error": {"code": "slow_down"}}, {"retry-after": "0"})]
-    assert run(tmp_path).exit_code == 0
+    assert run(tmp_path, "--no-batch").exit_code == 0
     assert len(openai_wire.calls) > len(usage_rows(tmp_path))
 
 
@@ -177,7 +177,7 @@ def test_a_truncated_or_invalid_answer_for_a_single_unit_fails_the_job_without_p
                  lambda body: (200, response(body, text='{"translations": []}'), {})):
         openai_wire.requests.clear()
         openai_wire.script = [step] * 80
-        result = run(tmp_path, settings={"openai": {"effort": "max"}})
+        result = run(tmp_path, "--no-batch", settings={"openai": {"effort": "max"}})
         assert result.exit_code != 0 and not (tmp_path / "out.epub").exists() and KEY not in text(result)
         assert len(openai_wire.calls) == 1  # a permanent failure is never retried for a single unit
 

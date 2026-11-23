@@ -17,7 +17,8 @@ internal file names. The original EPUB is never modified; the translation is wri
 - **Previews, dry runs and cache-only rebuilds:** translate the first chapters, simulate a run without
   writing an EPUB, or rebuild a book from the cache without calling the translator.
 - **Usage and cost:** reports show tokens, cost and cost per 1,000 words, a dry run estimates them, and
-  `--max-cost` caps a run. See [usage, cost and the cost cap](docs/guide/usage-and-cost.md).
+  `--max-cost` caps a run. LLM translators send a chapter's texts in batches, which costs less; `--no-batch`
+  sends one per request. See [usage, cost and the cost cap](docs/guide/usage-and-cost.md).
 - **Batches and parallel workers:** translate up to 100 books in one command, with per-book reports,
   and process chapters in parallel while output, progress and checkpoints stay in book order.
 - **Glossaries, profiles and translation memory:** keep technical terms consistent, save per-book
@@ -88,6 +89,7 @@ configuration changes. Plans and reports display both names, without credentials
 | `ayvu --preview book.epub` | Translates the first chapters into a preview EPUB |
 | `ayvu translate book.epub --dry-run` | Simulates the run and reports, without writing an EPUB; with Ollama or a remote provider it estimates tokens and cost |
 | `ayvu --max-cost 2.50 translate book.epub` | Stops the run before a request would take its cost past the cap; `resume` continues it |
+| `ayvu --no-batch translate book.epub --translator ollama` | Sends one text per request to an LLM translator instead of a chapter's texts in batches, the default; see [batches](docs/guide/usage-and-cost.md#batches-a-chapters-texts-per-request) |
 | `ayvu translate book.epub --cache-only` | Rebuilds the book from the cache, without calling the translator |
 | `ayvu resume` | Resumes an interrupted translation |
 | `ayvu inspect book.epub` | Shows title, authors, language and contents, read-only |

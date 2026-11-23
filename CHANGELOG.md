@@ -9,6 +9,18 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Tradução em lotes por capítulo com LLM (#410): com Ollama, Claude e OpenAI, os trechos de um capítulo vão
+  em lotes de até 16 por pedido (menos quando passariam do orçamento de tokens do pedido), em vez de um trecho
+  por pedido. A instrução vai uma vez por lote, o que barateia a tradução sem baixar a qualidade medida. Cada
+  trecho continua com as mesmas conferências, glossário, proveniência, cache e registro de uso (com a sua parte
+  dos tokens do lote); um trecho que o cache ou a memória já servem não entra no lote, e um pedido que o lote não
+  tinha vai sozinho, como antes. A tradução em lote entra na identidade do cache (`batch_scope`), então ela e a
+  de um trecho por pedido nunca servem uma à outra; o cache já existente de um trecho por pedido continua
+  valendo. Há um ponto de cancelamento antes de cada lote, e uma queda no meio do capítulo perde no máximo um
+  lote, que a retomada pede de novo. O teto de custo reserva o pior caso do lote inteiro, e o `--dry-run`
+  estima os lotes. É o padrão; `ayvu --no-batch translate ...` (ou `resume`) e
+  `translator_settings.<tradutor>.batch: "off"` no `config.json` voltam a um trecho por pedido. O LibreTranslate
+  não muda. No relatório, "Provider calls" conta um por trecho enviado.
 - Avaliação de provedores (#378): com `--batched` e `--judges`, as traduções feitas em lotes também são julgadas,
   como `<modelo> (per book)`, com nota MQM própria na seção "Per book". Cada trecho passa pelas mesmas conferências
   e pelo mesmo glossário do modo trecho a trecho, usando a resposta do lote; um pedido que o lote não tinha vai

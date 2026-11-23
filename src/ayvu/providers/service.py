@@ -159,6 +159,33 @@ def execute(provider: TranslationProvider, request: TranslationProviderRequest) 
         result = provider.execute(request)
     except Exception as error:
         return failed_result(request, normalize_failure(error))
+    return _checked(request, result)
+
+
+class BatchingProvider(Protocol):
+    """A provider that sends several requests in one call and says beforehand how it groups them (#410)."""
+
+    def plan_batch(self, requests: tuple[TranslationProviderRequest, ...]) -> tuple[tuple[int, ...], ...]: ...
+    def execute_batch(self, requests: tuple[TranslationProviderRequest, ...]) -> tuple[TranslationProviderResult, ...]: ...
+
+
+def execute_batch(provider: BatchingProvider,
+                  requests: tuple[TranslationProviderRequest, ...]) -> tuple[TranslationProviderResult, ...]:
+    """``execute`` for a batch: one checked result per request, in order, whatever the provider returns."""
+    if type(requests) is not tuple or not requests or any(type(item) is not TranslationProviderRequest for item in requests):
+        raise ProviderRegistryError("invalid_request")
+    try:
+        results = provider.execute_batch(requests)
+    except Exception as error:
+        failure = normalize_failure(error)
+        return tuple(failed_result(request, failure) for request in requests)
+    if type(results) is not tuple or len(results) != len(requests):
+        failure = JobFailure(JobFailureFamily.PROVIDER_PERMANENT, "malformed_provider_result")
+        return tuple(failed_result(request, failure) for request in requests)
+    return tuple(_checked(request, result) for request, result in zip(requests, results))
+
+
+def _checked(request: TranslationProviderRequest, result: object) -> TranslationProviderResult:
     if type(result) is not TranslationProviderResult:
         return failed_result(request, JobFailure(JobFailureFamily.PROVIDER_PERMANENT, "malformed_provider_result"))
     if result.request_id != request.request_id:

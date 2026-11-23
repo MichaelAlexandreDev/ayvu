@@ -14,6 +14,10 @@ PROMPT_REVISION_OWNER = "ayvu"
 PROMPT_REVISION_NAMESPACE = "llm_prompt"
 PROMPT_SNAPSHOT_KIND = "llm_prompt"
 MAX_RETRY_WAIT_MS = 10 * 60 * 1000
+# A book's units sent several per request, one chapter at a time (#410). The model sees a unit's neighbours,
+# so the scope is semantic identity; one unit per request (``None``) adds nothing, as before batching.
+CHAPTER_BATCH_SCOPE = "chapter"
+BATCH_SCOPES = (CHAPTER_BATCH_SCOPE,)
 
 
 @dataclass(frozen=True)
@@ -29,13 +33,18 @@ class LlmSemantics:
 
 @dataclass(frozen=True, repr=False)
 class LlmSettings:
-    """``rate_limit_retries`` and ``max_retry_wait_ms`` are operational, so they stay out of the identity."""
+    """``rate_limit_retries`` and ``max_retry_wait_ms`` are operational, so they stay out of the identity.
+
+    ``batch_scope`` says how a run groups its units into requests: ``None`` sends one unit per request,
+    ``"chapter"`` sends a chapter's units in the batches ``batch`` plans. Only the set scope is identity.
+    """
 
     prompt: PromptTemplate = DEFAULT_PROMPT
     batch: BatchPolicy = BatchPolicy()
     decoding: DecodingSettings = DecodingSettings()
     rate_limit_retries: int = 1
     max_retry_wait_ms: int = 60_000
+    batch_scope: str | None = None
 
     def __post_init__(self) -> None:
         if (type(self.prompt) is not PromptTemplate or type(self.batch) is not BatchPolicy
@@ -45,6 +54,8 @@ class LlmSettings:
             raise LlmCoreError("invalid_llm_settings")
         if type(self.max_retry_wait_ms) is not int or not 0 <= self.max_retry_wait_ms <= MAX_RETRY_WAIT_MS:
             raise LlmCoreError("invalid_llm_settings")
+        if self.batch_scope is not None and self.batch_scope not in BATCH_SCOPES:
+            raise LlmCoreError("invalid_llm_settings")
 
     def __repr__(self) -> str:
         return f"LlmSettings(prompt_revision={self.prompt.revision})"
@@ -52,6 +63,7 @@ class LlmSettings:
     def semantics(self) -> LlmSemantics:
         parameters = (("llm_core_version", "integer", LLM_CORE_VERSION),
                       ("output_schema_revision", "integer", OUTPUT_SCHEMA_REVISION),
-                      *self.batch.parameters(), *self.decoding.parameters())
+                      *self.batch.parameters(), *self.decoding.parameters(),
+                      *((("batch_scope", "string", self.batch_scope),) if self.batch_scope is not None else ()))
         return LlmSemantics(PROMPT_STRATEGY, self.prompt.revision, f"llm-prompt-v{self.prompt.revision}",
                             f"{PROMPT_SNAPSHOT_KIND}:{self.prompt.digest}", tuple(sorted(parameters)))

@@ -18,7 +18,7 @@ from .prices import (
     cost_micro_usd, micro_usd, price_overrides, resolve_price,
 )
 from .remote import RemoteCredential, RemoteModelAdapter, RemoteModelLimits, check_remote_adapter, credential_from_environment
-from .service import TranslationProvider, execute
+from .service import BatchingProvider, TranslationProvider, execute, execute_batch
 from .translator_settings import validated_translator_settings
 
 __all__ = [
@@ -29,6 +29,6 @@ __all__ = [
     "ProviderCapabilitySnapshot", "ProviderRequirements", "ProviderRoute", "ProviderSetupError",
     "ProviderStatus", "RemoteCredential", "RemoteModelAdapter", "RemoteModelLimits", "Requirement", "ResolvedProviderNetworkDecision", "SYNTHETIC_TEST_TEXT", "SupportState",
     "TranslationProvider", "TranslationProviderRequest", "UnitReference", "capability_fingerprint", "check_remote_adapter",
-    "credential_from_environment", "execute",
+    "credential_from_environment", "execute", "execute_batch", "BatchingProvider",
     "negotiate", "network_refusal", "valid_reference", "validated_translator_settings",
 ]

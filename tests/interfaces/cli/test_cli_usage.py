@@ -60,7 +60,7 @@ def test_libretranslate_reports_characters_zero_tokens_and_zero_cost(tmp_path, m
 
 
 def test_ollama_reports_its_tokens_at_zero_cost(tmp_path, monkeypatch):
-    result, session = ollama(tmp_path, monkeypatch)
+    result, session = ollama(tmp_path, monkeypatch, "--no-batch")  # one unit per chat, one record each (#410)
     assert result.exit_code == 0, text(result)
     chats = [body for method, _, body in session.requests if method == "POST"]
     output = flat(result)
@@ -73,7 +73,7 @@ def test_ollama_reports_its_tokens_at_zero_cost(tmp_path, monkeypatch):
 def test_the_cap_stops_the_job_and_a_resume_with_a_new_cap_finishes_it_counted_once(tmp_path, monkeypatch):
     # $1,000 per million tokens: each call reserves about $4.46 and really costs $0.019 (19 tokens).
     prices = {"ollama": {MODEL: {"input": "1000", "output": "1000"}}}
-    result, session = ollama(tmp_path, monkeypatch, "--max-cost", "4.50", prices=prices)
+    result, session = ollama(tmp_path, monkeypatch, "--max-cost", "4.50", "--no-batch", prices=prices)
     assert result.exit_code == 1, text(result)
     output = flat(result)
     assert "The cost cap was reached before the next request" in output
@@ -84,7 +84,8 @@ def test_the_cap_stops_the_job_and_a_resume_with_a_new_cap_finishes_it_counted_o
     first_chats = sum(1 for method, _, _ in session.requests if method == "POST")
     assert first_chats == 3 == len(usage_rows(tmp_path))
     session.requests.clear()
-    resumed = runner.invoke(cli.app, ["--mode", "developer", "--max-cost", "100", "resume", str(tmp_path / "book.epub")])
+    resumed = runner.invoke(cli.app, ["--mode", "developer", "--max-cost", "100", "--no-batch", "resume",
+                                      str(tmp_path / "book.epub")])
     assert resumed.exit_code == 0, text(resumed)
     assert (tmp_path / "out.epub").exists()
     second_chats = sum(1 for method, _, _ in session.requests if method == "POST")

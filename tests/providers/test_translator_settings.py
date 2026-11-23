@@ -28,3 +28,13 @@ def test_openai_takes_the_same_effort_levels_and_never_none_or_minimal():
     for effort in ("none", "minimal", "ultra"):
         with pytest.raises(ProviderSetupError):
             translator_settings({"openai": {"effort": effort}})
+
+
+def test_every_llm_translator_takes_a_batch_mode_and_nothing_else_does():
+    """#410: ``chapter`` (the default) or ``off``, one unit per request."""
+    for name in ("anthropic", "openai", "ollama"):
+        for mode in ("chapter", "off"):
+            assert translator_settings({name: {"batch": mode}}) == {name: {"batch": mode}}
+    for data in ({"anthropic": {"batch": "book"}}, {"ollama": {"batch": True}}, {"libretranslate": {"batch": "off"}}):
+        with pytest.raises(ProviderSetupError, match="invalid_setting"):
+            translator_settings(data)
