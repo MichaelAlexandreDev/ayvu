@@ -9,6 +9,20 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Avaliação de provedores, parte 2 (#378): a qualidade passa a ser medida por MQM. Cada tradução é revisada pela
+  revisão por LLM do Ayvu (a da AI-10, com o mesmo prompt, esquema, consentimento, política de rede e teto de custo)
+  feita por um modelo de outro provedor, `--judges anthropic:<modelo> openai:<modelo>`: o Claude avalia o GPT, o GPT
+  avalia o Claude, e LibreTranslate e Ollama são avaliados pelos dois, com média. A juíza vê só o original e a
+  tradução, nunca o modelo. A nota é a penalidade a cada 100 palavras (leve 1, grave 5, crítico 10), por modelo e
+  por tipo de trecho, com os achados por categoria; a chrF++ fica como medida secundária. Cada juíza tem o próprio
+  medidor e o próprio `--max-cost`. Depois da rodada, um formulário privado de revisão às cegas
+  (`<relatório>-blind.csv`, 12 pares sorteados com semente, "A", "B" ou "tie") e a chave à parte; `--score-blind
+  FORMULÁRIO.csv` conta as vitórias e a concordância entre você e a juíza (os dois arquivos ficam fora do git).
+  Também: `--reuse RESULTADOS.json` reaproveita trechos já traduzidos com a mesma identidade, o mesmo prompt e o
+  mesmo texto (o custo antigo aparece à parte); `--segments` e `--segment-timeout` para rodar só alguns trechos de
+  um modelo local lento; `--batched` mede o corpus em lotes do núcleo de LLM ao lado do modo por trecho; uma
+  contagem de marcas do português de Portugal por modelo; e seis parágrafos longos de domínio público no corpus
+  (agora com 36 trechos). O `--dry-run` estima tradução, lotes e juízas e conta só o que seria enviado.
 - Harness de avaliação de provedores em `benchmarks/` (#378), fora do pacote instalado e do CI com provedores
   reais: `uv run python benchmarks/run_eval.py --models PROVEDOR:MODELO ... (--dry-run | --fake | --real)`.
   O `--dry-run` estima chamadas, tokens e custo por modelo com o estimador do Ayvu e a tabela de preços datada,
