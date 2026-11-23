@@ -1,11 +1,11 @@
 {
-  "corpus_id": "ayvu-eval-en-pt-br-v1",
+  "corpus_id": "ayvu-eval-en-pt-br-v2",
   "source_language": "en",
   "target_language": "pt",
   "target_variant": "pt-BR",
   "glossary": "terms.json",
   "licences": {
-    "public-domain": "Short excerpts of works whose authors died before 1956, so the works are in the public domain in Brazil (author's life plus 70 years) and in the United States (published before 1931). Transcribed from the cited editions with straight quotation marks; no licence or trademark text of any distributor is included.",
+    "public-domain": "Excerpts of works whose authors died before 1956, so the works are in the public domain in Brazil (author's life plus 70 years) and in the United States (published before 1931). Transcribed from the cited editions with straight quotation marks; no licence or trademark text of any distributor is included.",
     "project-authored": "Written for this corpus by the Ayvu project and distributed under the project's licence."
   },
   "segments": [
@@ -161,6 +161,37 @@
     {
       "id": "mkp-06", "kind": "markup", "licence": "project-authored",
       "html": "<p>Water, or H<sub>2</sub>O, boils at a lower temperature on a high mountain than at sea level.</p>"
+    },
+    {
+      "id": "par-01", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "Anne of Green Gables", "author": "L. M. Montgomery", "death_year": 1942, "url": "https://www.gutenberg.org/ebooks/45"},
+      "html": "<p>\"I suppose you are Mr. Matthew Cuthbert of Green Gables?\" she said in a peculiarly clear, sweet voice. \"I'm very glad to see you. I was beginning to be afraid you weren't coming for me and I was imagining all the things that might have happened to prevent you. I had made up my mind that if you didn't come for me to-night I'd go down the track to that big wild cherry-tree at the bend, and climb up into it to stay all night. I wouldn't be a bit afraid, and it would be lovely to sleep in a wild cherry-tree all white with bloom in the moonshine, don't you think? You could imagine you were dwelling in marble halls, couldn't you? And I was quite sure you would come for me in the morning, if you didn't to-night.\"</p>"
+    },
+    {
+      "id": "par-02", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "The Hound of the Baskervilles", "author": "Arthur Conan Doyle", "death_year": 1930, "url": "https://www.gutenberg.org/ebooks/2852"},
+      "html": "<p>Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up all night, was seated at the breakfast table. I stood upon the hearth-rug and picked up the stick which our visitor had left behind him the night before. It was a fine, thick piece of wood, bulbous-headed, of the sort which is known as a \"Penang lawyer.\" Just under the head was a broad silver band nearly an inch across. \"To James Mortimer, M.R.C.S., from his friends of the C.C.H.,\" was engraved upon it, with the date \"1884.\" It was just such a stick as the old-fashioned family practitioner used to carry—dignified, solid, and reassuring.</p>",
+      "glossary_checks": {"required": ["Sherlock Holmes"], "forbidden": []}
+    },
+    {
+      "id": "par-03", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "A Christmas Carol", "author": "Charles Dickens", "death_year": 1870, "url": "https://www.gutenberg.org/ebooks/46"},
+      "html": "<p>\"There are many things from which I might have derived good, by which I have not profited, I dare say,\" returned the nephew. \"Christmas among the rest. But I am sure I have always thought of Christmas time, when it has come round—apart from the veneration due to its sacred name and origin, if anything belonging to it can be apart from that—as a good time; a kind, forgiving, charitable, pleasant time; the only time I know of, in the long calendar of the year, when men and women seem by one consent to open their shut-up hearts freely, and to think of people below them as if they really were fellow-passengers to the grave, and not another race of creatures bound on other journeys. And therefore, uncle, though it has never put a scrap of gold or silver in my pocket, I believe that it has done me good, and will do me good; and I say, God bless it!\"</p>"
+    },
+    {
+      "id": "par-04", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "Little Women", "author": "Louisa May Alcott", "death_year": 1888, "url": "https://www.gutenberg.org/ebooks/514"},
+      "html": "<p>Margaret, the eldest of the four, was sixteen, and very pretty, being plump and fair, with large eyes, plenty of soft brown hair, a sweet mouth, and white hands, of which she was rather vain. Fifteen-year-old Jo was very tall, thin, and brown, and reminded one of a colt, for she never seemed to know what to do with her long limbs, which were very much in her way. She had a decided mouth, a comical nose, and sharp, gray eyes, which appeared to see everything, and were by turns fierce, funny, or thoughtful. Her long, thick hair was her one beauty, but it was usually bundled into a net, to be out of her way. Round shoulders had Jo, big hands and feet, a flyaway look to her clothes, and the uncomfortable appearance of a girl who was rapidly shooting up into a woman and didn't like it.</p>"
+    },
+    {
+      "id": "par-05", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "The Adventures of Sherlock Holmes (A Scandal in Bohemia)", "author": "Arthur Conan Doyle", "death_year": 1930, "url": "https://www.gutenberg.org/ebooks/1661"},
+      "html": "<p>\"It is simplicity itself,\" said he; \"my eyes tell me that on the inside of your left shoe, just where the firelight strikes it, the leather is scored by six almost parallel cuts. Obviously they have been caused by someone who has very carelessly scraped round the edges of the sole in order to remove crusted mud from it. Hence, you see, my double deduction that you had been out in vile weather, and that you had a particularly malignant boot-slitting specimen of the London slavey. As to your practice, if a gentleman walks into my rooms smelling of iodoform, with a black mark of nitrate of silver upon his right forefinger, and a bulge on the right side of his top-hat to show where he has secreted his stethoscope, I must be dull, indeed, if I do not pronounce him to be an active member of the medical profession.\"</p>"
+    },
+    {
+      "id": "par-06", "kind": "paragraph", "licence": "public-domain",
+      "work": {"title": "Wuthering Heights", "author": "Emily Brontë", "death_year": 1848, "url": "https://www.gutenberg.org/ebooks/768"},
+      "html": "<p>1801.—I have just returned from a visit to my landlord—the solitary neighbour that I shall be troubled with. This is certainly a beautiful country! In all England, I do not believe that I could have fixed on a situation so completely removed from the stir of society. A perfect misanthropist's heaven: and Mr. Heathcliff and I are such a suitable pair to divide the desolation between us. A capital fellow! He little imagined how my heart warmed towards him when I beheld his black eyes withdraw so suspiciously under their brows, as I rode up, and when his fingers sheltered themselves, with a jealous resolution, still further in his waistcoat, as I announced my name.</p>"
     }
   ]
 }

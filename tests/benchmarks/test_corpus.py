@@ -12,21 +12,21 @@ from benchmarks.harness.corpus import (
 from tests.benchmarks.bench_support import CORPUS, authored, write_corpus
 
 
-def test_the_corpus_has_thirty_segments_of_every_kind_and_ten_reviewed_references():
+def test_the_corpus_has_thirty_six_segments_of_every_kind_and_ten_reviewed_references():
     corpus = load_corpus(CORPUS)
-    assert len(corpus.segments) == 30
+    assert len(corpus.segments) == 36 and corpus.total_segments == 36
     assert {segment.kind for segment in corpus.segments} == set(KINDS)
     assert len(corpus.references) == 10 and corpus.draft_references == 0
-    assert {segment.kind for segment in corpus.references} == set(KINDS)
+    assert {segment.kind for segment in corpus.references} == set(KINDS) - {"paragraph"}  # MQM needs no reference
     assert (corpus.source, corpus.target, corpus.target_variant) == ("en", "pt", "pt-BR")
 
 
 def test_every_public_domain_segment_cites_a_work_whose_author_died_before_1956():
     corpus = load_corpus(CORPUS)
     public = [segment for segment in corpus.segments if segment.licence == "public-domain"]
-    assert len(public) == 18
+    assert len(public) == 24
     for segment in public:
-        assert segment.kind in ("prose", "dialogue")
+        assert segment.kind in ("prose", "dialogue", "paragraph")
         assert segment.work.death_year < PUBLIC_DOMAIN_DEATH_BEFORE
         assert segment.work.url.startswith("https://") and segment.work.title and segment.work.author
     authored_segments = [segment for segment in corpus.segments if segment.licence == "project-authored"]
@@ -54,6 +54,32 @@ def test_the_corpus_identity_is_the_hash_of_its_manifest_and_glossary():
     corpus = load_corpus(CORPUS)
     expected = hashlib.sha256((CORPUS / "manifest.json").read_bytes() + b"\0" + (CORPUS / "terms.json").read_bytes())
     assert corpus.sha256 == expected.hexdigest()
+    assert corpus.glossary_sha256 == hashlib.sha256((CORPUS / "terms.json").read_bytes()).hexdigest()
+
+
+def test_six_long_public_domain_paragraphs_need_no_reference():
+    paragraphs = [segment for segment in load_corpus(CORPUS).segments if segment.kind == "paragraph"]
+    assert [segment.id for segment in paragraphs] == [f"par-0{index}" for index in range(1, 7)]
+    for segment in paragraphs:
+        assert segment.licence == "public-domain" and segment.reference is None
+        assert 110 <= segment.words <= 180 and segment.work.death_year < PUBLIC_DOMAIN_DEATH_BEFORE
+    assert sum('"' in segment.source_text for segment in paragraphs) >= 4  # dialogue or quoted speech
+    assert any(segment.has_glossary_checks for segment in paragraphs)
+
+
+def test_a_selection_keeps_corpus_order_and_refuses_an_unknown_id():
+    corpus = load_corpus(CORPUS)
+    chosen = corpus.select(["mkp-01", "lit-02"])
+    assert [segment.id for segment in chosen.segments] == ["lit-02", "mkp-01"]
+    assert chosen.sha256 == corpus.sha256 and chosen.total_segments == 36
+    assert corpus.select(None) is corpus
+    with pytest.raises(CorpusError, match="unknown segment id: nope"):
+        corpus.select(["lit-02", "nope"])
+
+
+def test_a_request_is_identified_by_the_hash_of_the_text_a_provider_receives():
+    [segment] = [item for item in load_corpus(CORPUS).segments if item.id == "tec-06"]
+    assert segment.request_sha256 == hashlib.sha256(segment.request_text.encode("utf-8")).hexdigest()
 
 
 def test_markup_becomes_tag_tokens_and_comes_back_by_ayvus_html_rules():
