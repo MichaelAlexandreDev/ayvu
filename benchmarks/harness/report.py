@@ -15,7 +15,7 @@ from .corpus import Corpus
 from .execution import ModelRun
 from .metrics import TRANSLATED, Summary, summarize, usd
 from .ptpt import count_markers
-from .report_quality import Evaluation, batched_markdown, quality_data, quality_markdown, segment_mqm
+from .report_quality import Evaluation, batched_labels, batched_markdown, quality_data, quality_markdown, segment_mqm
 
 REPORT_SCHEMA = "ayvu-provider-evaluation"
 REPORT_VERSION = 2
@@ -93,7 +93,7 @@ def report_data(info: RunInfo, corpus: Corpus, runs: list[ModelRun], evaluation:
                     "pt_pt_markers": asdict(_markers(run)),
                     "wall_seconds": run.wall_seconds, "stopped_at_cost_cap": run.stopped_at_cap,
                     "segments": [asdict(result) for result in run.results]} for run in runs],
-        **quality_data(evaluation, [run.prepared.spec.label for run in runs]),
+        **quality_data(evaluation, [run.prepared.spec.label for run in runs] + batched_labels(evaluation)),
     }
 
 

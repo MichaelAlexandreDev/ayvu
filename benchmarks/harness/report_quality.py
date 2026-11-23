@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
-from .batched import BatchedRun
+from .batched import BatchedRun, book_label
 from .corpus import KINDS
 from .metrics import sum_known, usd
 from .mqm import CATEGORIES, NONE, SEVERITY_WEIGHTS, Judgement, ModelQuality, model_quality
@@ -107,23 +107,32 @@ def quality_markdown(evaluation: Evaluation, labels: list[str]) -> list[str]:
     return [*lines, "", "### Judges", "", *_judges_table(evaluation), ""]
 
 
+def batched_labels(evaluation: Evaluation) -> list[str]:
+    """The labels the batched translations are judged under, in the pass's order."""
+    return [book_label(run.model) for run in evaluation.batched if book_label(run.model) in evaluation.assignment]
+
+
 def batched_markdown(evaluation: Evaluation) -> list[str]:
     if not evaluation.batched:
         return []
+    found = qualities(evaluation, batched_labels(evaluation)) if evaluation.judges else {}
     lines = ["## Per book (`--batched`)", "",
              "The whole corpus in the LLM core's own batches (`execute_batch`, the model's batch policy), next to the "
              "per-segment default above. Ayvu's book pipeline sends one unit per request today, so this is what the "
-             "core's batching would cost.", "",
-             *_header("Model", "Requests (planned)", "Translated", "Failed", "Tokens in", "Tokens out", "Cost US$",
-                      "Wall s")]
+             "core's batching would cost. Each segment then goes through the per-segment stages, answered from its "
+             "batch; a request the batches did not hold is sent alone (single calls, whose cost is in the model's "
+             "summary). With judges, the batched translations get their own MQM score, by the same judges.", "",
+             *_header("Model", "Requests (planned)", "Translated", "Failed", "Single calls", "MQM / 100 words",
+                      "Tokens in", "Tokens out", "Cost US$", "Wall s")]
     for run in evaluation.batched:
         if not run.applicable:
-            lines.append(_row(f"`{run.model}`", "n/a (no batch)", "n/a", "n/a", "n/a", "n/a", "n/a", "n/a"))
+            lines.append(_row(f"`{run.model}`", "n/a (no batch)", *("n/a" for _ in range(8))))
             continue
         failed = f"{run.failed} ({', '.join(run.failures)})" if run.failures else str(run.failed)
-        lines.append(_row(f"`{run.model}`", run.batches, f"{run.translated}/{run.segments}", failed,
-                          _known(run.input_tokens), _known(run.output_tokens), usd(run.cost_micro_usd),
-                          f"{run.wall_seconds:.2f}"))
+        quality = found.get(book_label(run.model))
+        lines.append(_row(f"`{run.model}`", run.batches, f"{run.translated}/{run.segments}", failed, run.single_calls,
+                          "n/a" if quality is None else _score(quality.score), _known(run.input_tokens),
+                          _known(run.output_tokens), usd(run.cost_micro_usd), f"{run.wall_seconds:.2f}"))
     return [*lines, ""]
 
 

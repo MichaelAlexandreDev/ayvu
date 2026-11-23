@@ -4,7 +4,7 @@
    stops the run here, with nothing of the corpus sent anywhere.
 2. Each model translates the corpus segment by segment, taking from ``--reuse`` what an earlier run already
    translated under the same identity; with ``--batched``, it then translates the corpus again in batches.
-3. Each judge reviews the translations of the models of other providers.
+3. Each judge reviews the translations of the models of other providers, the batched ones included.
 4. The report is written, then the blind review form and its key.
 
 A dry run does none of this: it estimates what steps 2 and 3 would send, and sends nothing.
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import wiring
-from .batched import run_batched
+from .batched import book_label, run_batched_scored
 from .blind import DEFAULT_PAIRS, DEFAULT_SEED, draw_pairs, write_blind
 from .corpus import Corpus
 from .estimate import estimate_batched, estimate_judge, estimate_model, render_estimate
@@ -66,6 +66,8 @@ def dry_run(plan: Plan) -> str:
     assignment = assign(plan.specs, plan.judges)
     for judge in plan.judges:
         judged = [spec for spec in plan.specs if judge.label in assignment[spec.label]]
+        if plan.batched:  # the batched translations of each LLM model are judged too
+            judged += [spec for spec in judged if wiring.run_settings(spec, plan.settings) is not None]
         rows.append(estimate_judge(judge, judged, plan.corpus, plan.settings))
     note = None
     if plan.earlier or plan.notes:
@@ -84,8 +86,8 @@ def _refused(refusal: HarnessRefusal, emit: Callable[[str], None]) -> int:
     return EXIT_REFUSED
 
 
-def _translate(prepared, plan: Plan, emit) -> tuple[list, list]:
-    runs, batched = [], []
+def _translate(prepared, plan: Plan, emit) -> tuple[list, list, list]:
+    runs, batched, scored = [], [], []
     hints = glossary_hints(plan.corpus.glossary)
     for model in prepared:
         emit(f"running {model.spec.label} over {len(plan.corpus.segments)} segments")
@@ -94,8 +96,26 @@ def _translate(prepared, plan: Plan, emit) -> tuple[list, list]:
             f"  {result.segment_id}: {result.status}" + ("" if result.reused_from is None else " (reused)"))))
         if plan.batched:
             emit(f"running {model.spec.label} over the corpus in batches")
-            batched.append(run_batched(model, plan.corpus, hints))
-    return runs, batched
+            measure, translations = run_batched_scored(model, plan.corpus, hints)
+            batched.append(measure)
+            if translations is not None:
+                scored.append(translations)
+    return runs, batched, scored
+
+
+def _judge(judges, runs, scored, assignment, corpus, evaluation: Evaluation, emit) -> None:
+    for judge in judges:
+        for run in runs:
+            if judge.spec.label in assignment[run.prepared.spec.label]:
+                emit(f"judging {run.prepared.spec.label} with {judge.spec.label}")
+                evaluation.judgements += judge_model(judge, run, corpus)
+        for run in scored:
+            label = run.prepared.spec.label
+            if judge.spec.label in assignment[label]:
+                emit(f"judging {book_label(label)} with {judge.spec.label}")
+                for judgement in judge_model(judge, run, corpus):
+                    judgement.model = book_label(label)
+                    evaluation.judgements.append(judgement)
 
 
 def execute(source, plan: Plan, info: RunInfo, out: Path, emit: Callable[[str], None]) -> int:
@@ -107,14 +127,11 @@ def execute(source, plan: Plan, info: RunInfo, out: Path, emit: Callable[[str], 
         for spec in plan.judges:
             judges.append(source.prepare_judge(spec, plan.corpus, max_cost_micro_usd=plan.cap))
             emit(f"prepared judge {spec.label}")
-        runs, batched = _translate(prepared, plan, emit)
+        runs, batched, scored = _translate(prepared, plan, emit)
         assignment = assign(plan.specs, plan.judges)
+        assignment.update({book_label(run.prepared.spec.label): assignment[run.prepared.spec.label] for run in scored})
         evaluation = Evaluation(judges, [], assignment, batched, list(plan.notes))
-        for judge in judges:
-            for run in runs:
-                if judge.spec.label in assignment[run.prepared.spec.label]:
-                    emit(f"judging {run.prepared.spec.label} with {judge.spec.label}")
-                    evaluation.judgements += judge_model(judge, run, plan.corpus)
+        _judge(judges, runs, scored, assignment, plan.corpus, evaluation, emit)
     except HarnessRefusal as refusal:
         return _refused(refusal, emit)
     finally:

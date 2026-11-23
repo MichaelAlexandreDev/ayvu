@@ -167,7 +167,10 @@ lower penalty, or a tie when equal). A low rate means the judge does not measure
   the earlier tokens and cost of reused segments, apart.
 - **Per book (`--batched`):** the whole corpus through the LLM core's `execute_batch` with the model's batch
   policy, so the instructions and glossary are paid once per batch. Ayvu's book pipeline sends one unit per
-  request today, so this is what the core's batching would cost, next to the per-segment default.
+  request today, so this is what the core's batching would cost, next to the per-segment default. Each segment
+  then goes through the per-segment stages, answered from its batch (a request the batches did not hold is sent
+  alone and counted as a single call), and with `--judges` the batched translations are judged under
+  `<model> (per book)`, by the same judges, with their own MQM score. The dry run counts that judging too.
 
 ## Reusing earlier results
 

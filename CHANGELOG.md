@@ -9,6 +9,10 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Avaliação de provedores (#378): com `--batched` e `--judges`, as traduções feitas em lotes também são julgadas,
+  como `<modelo> (per book)`, com nota MQM própria na seção "Per book". Cada trecho passa pelas mesmas conferências
+  e pelo mesmo glossário do modo trecho a trecho, usando a resposta do lote; um pedido que o lote não tinha vai
+  sozinho e é contado. O `--dry-run` inclui esse julgamento na estimativa.
 - Avaliação de provedores, parte 2 (#378): a qualidade passa a ser medida por MQM. Cada tradução é revisada pela
   revisão por LLM do Ayvu (a da AI-10, com o mesmo prompt, esquema, consentimento, política de rede e teto de custo)
   feita por um modelo de outro provedor, `--judges anthropic:<modelo> openai:<modelo>`: o Claude avalia o GPT, o GPT
