@@ -10,6 +10,7 @@ from ayvu.jobs.execution import CancellationSource
 from tests.interfaces.cli.test_cli_rich_workers import Sessions, run
 from tests.support.cli_rich_runtime_support import config, isolate, text  # noqa: F401
 from tests.support.cli_translate_project_support import _book, _jobs
+from tests.support.sigint_support import ctrl_c_reaches_python  # noqa: F401
 
 pytestmark = pytest.mark.skipif(not hasattr(signal, "pthread_kill"), reason="needs POSIX thread signals")
 LONG_CHAPTER = "".join(f"<p>Para {i} of the long chapter.</p>" for i in range(1, 13))
