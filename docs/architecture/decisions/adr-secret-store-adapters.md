@@ -20,14 +20,17 @@ The effective production allowlist remains empty. The recommendation is to quali
 the Linux candidate below before proposing its admission. The sandbox refused the
 D-Bus socket before any CRUD. Later, the reviewer ran the proof outside the
 sandbox, in the authorized session, and observed real CRUD with confirmed cleanup in
-the environment locked by `uv.lock` (see below). That is insufficient for support:
-locked, denied/cancelled, service identity and packaging remain unproven,
-and there is no license to promote a package installation to a storage guarantee.
+the environment locked by `uv.lock` (see below). On 2026-11-29 a disposable,
+unprivileged container observed the locked, cancelled-prompt and missing-collection
+states and attested the service owner (see [container evidence](#container-evidence-2026-11-29)).
+That is still insufficient for support: the container is not the claimed desktop,
+packaging and the native license audit remain unproven, and there is no license to
+promote a package installation to a storage guarantee.
 This record and the research commands are a partial delivery of #160.
 
 | Environment | Minimum version / architecture / distribution | Sole candidate backend | Support in this review |
 | --- | --- | --- | --- |
-| Linux GNOME/Wayland desktop, GNOME Keyring Secret Service | Only the Arch Linux rolling snapshot observed on 2026-11-06, x86_64, CPython 3.14.9, GNOME Shell 51.1, GNOME Keyring 51.1; no extrapolation to another version/distro | `keyring.backends.SecretService.Keyring`, distribution `keyring==25.7.0`, SecretStorage 3.5.0 | Pending: native failures (locked, denied/cancelled, missing collection), service identity and packaging. Real CRUD, unavailability and locked resolution observed by the reviewer |
+| Linux GNOME/Wayland desktop, GNOME Keyring Secret Service | Only the Arch Linux rolling snapshot observed on 2026-11-06, x86_64, CPython 3.14.9, GNOME Shell 51.1, GNOME Keyring 51.1; no extrapolation to another version/distro | `keyring.backends.SecretService.Keyring`, distribution `keyring==25.7.0`, SecretStorage 3.5.0 | Pending: the failure states and service identity on the desktop itself, and packaging. Real CRUD, unavailability and locked resolution observed by the reviewer; locked, cancelled prompt, missing collection and service identity observed in a disposable container |
 | Linux KWallet or another Secret Service provider | No approved version/architecture | None | Unsupported |
 | Linux headless, container, session without D-Bus, minimal system | No approved version/architecture | None | Unsupported |
 | Windows | No approved version/architecture/package format | None | Unsupported; no native host |
@@ -83,8 +86,8 @@ records the hash of the [research `uv.lock`](../../../spikes/secret-store/uv.loc
 With system Python, `missing-bus` returned `probe_failed` because the working
 folder had a long path: the fake socket exceeded the 108-byte `AF_UNIX`
 limit. Use a short `--work-root`. Locked, denied/cancelled and missing
-collection remain **unobserved**: authorization prohibits provoking them in
-the personal keyring.
+collection were not provoked in the personal keyring, which authorization
+prohibits; the container evidence below observes them in a disposable keyring.
 
 No personal entry was read, enumerated, exported or changed.
 The proof generates service `ayvu-test-<uuid>` and account `canary-<uuid>`, with two
@@ -102,6 +105,34 @@ preexisting default collection, no collection creation/lock/unlock/deletion,
 no prompt and no service activation. The CRUD call still uses the real backend.
 A successful proof must record `guarded_upstream=true`; it validates neither
 the upstream path without these guards nor an Ayvu adapter.
+
+## Container evidence (2026-11-29)
+
+[`spikes/secret-store/container/`](../../../spikes/secret-store/container/states.sh) builds a
+disposable image from the stage-2 Arch base (GNOME Keyring `1:51.1-1`, D-Bus `1.16.4-1`,
+GLib `2.90.1-1`, CPython `3.14.10`) with the same locked research set, and runs it with
+`--network none`, `--cap-drop ALL` and `no-new-privileges`, as an unprivileged user. Each state
+gets its own HOME, runtime folder and private session bus, so its keyring starts empty; the
+password that creates the disposable login keyring is a fixed research string. The probe is
+unchanged; separate operator steps lock the collection, ask the service to unlock it and attest
+the service owner. The [results](../../../spikes/secret-store/results/container-states-2026-11-29.jsonl)
+hold one JSON line per observation.
+
+| State | Observation |
+| --- | --- |
+| Unlocked default collection | `crud_pass`: create, read, rotate, delete, `cleanup_verified`; zero isolated files |
+| Service identity | owner of `org.freedesktop.secrets` is `/usr/bin/gnome-keyring-daemon`, package `gnome-keyring 1:51.1-1`, same UID |
+| Collection locked by the operator | probe refuses with `locked`, no CRUD event, no unlock attempted |
+| Unlock requested while headless | the service starts `gcr-prompter`, which cannot open a display; the prompt returns dismissed and the collection stays locked; the probe then still refuses with `locked` |
+| Service running, no keyring files | probe refuses with `missing_collection`, no collection created |
+| Missing bus, missing service | `unavailable`, `missing_service` |
+| Null, fail-only, chain, unexpected, spoofed, overrides | `backend_rejected` or `override_rejected` |
+
+What it establishes: the guarded probe maps these service states to distinct closed outcomes
+without unlocking, prompting or creating anything, and the service owner can be attested by
+process and package. What it does not: a container is outside the support matrix (no desktop
+session, no real prompt, no autostart or login unlock), so desktop behaviour, a prompt a person
+answers or denies, and the packaged executable remain to be observed there.
 
 ## Official sources and refresh
 
@@ -195,8 +226,11 @@ These are proposed rules, not production code:
 4. Check the current owner of `org.freedesktop.secrets`, approved GNOME Keyring
    implementation and accessible preexisting collection, without autoactivation/unlocking.
    The Secret Service protocol and reported availability do not identify the
-   provider; the spike **does not attest** the owner. This check still needs to be
-   defined and proved in the package before admitting the target.
+   provider; the probe itself **does not attest** the owner. The container's operator
+   step attests it by process, executable and package (`/proc/<pid>/exe` owned by
+   `gnome-keyring`), which shows the check is possible; it only identifies a same-user
+   process, not isolation. This check still needs to be defined and proved in the
+   package before admitting the target.
 5. Require a real operation with the application's own canary, without enumerating
    others' entries, and clean up. Revalidate identity/state on new connections/operations;
    an initial check does not resolve a lock/service replacement race.
@@ -231,13 +265,15 @@ headless: no support. Do not recommend a privileged container.
 | Denied/cancelled | Inform of denied/cancelled access; respect refusal, without automatic retry or backend switch |
 | Unexpected error / timeout / unconfirmed cleanup | Stop and report sanitized code; never declare success or confirmed erasure |
 
-`access_denied` observed in sandbox is a socket access refusal; locked and
-denied/cancelled from the real service remain **unobserved**. Fakes exercise
+`access_denied` observed in sandbox is a socket access refusal. Fakes exercise
 guards and cleanup; they do not satisfy these proofs. Authorization for this machine
-prohibits provoking lock/unlock, creating/deleting collections or changing configuration.
-To qualify such states, use an authorized disposable session/VM where the
-state is already prepared by its operator, without touching the personal keyring.
-Until then support remains absent; do not omit these cases from the matrix.
+prohibits provoking lock/unlock, creating/deleting collections or changing configuration
+in the personal keyring. The container evidence observes locked, cancelled and missing
+collection from the real service in a disposable keyring prepared by an operator step.
+GNOME Keyring has no per-application access control for same-user clients, so it never
+answers a client with a denial: a dismissed prompt is the only refusal it produces, and
+the guarded probe refuses before any prompt. The same states still have to be observed
+on the claimed desktop and in the package before support; do not omit them from the matrix.
 
 For Windows/macOS, neither development Python nor upstream support proves
 Ayvu package isolation. Future research needs OS name/version/architecture,

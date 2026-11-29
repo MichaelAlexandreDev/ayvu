@@ -1,0 +1,17 @@
+{"state": "unlocked", "observation": {"executable": "/usr/bin/gnome-keyring-daemon", "package": "gnome-keyring 1:51.1-1", "same_uid": true, "step": "identity"}}
+{"state": "unlocked", "observation": {"backend": "keyring.backends.SecretService.Keyring", "case": "native", "events": ["create", "read", "rotate", "delete", "cleanup_verified"], "guarded_upstream": true, "isolated_files": 0, "native_evidence": true, "outcome": "crud_pass", "packaged": false, "service_identity": "not_attested", "timestamp_utc": "2026-11-29T19:02:17.922047+00:00"}}
+{"state": "locked", "observation": {"locked": true, "step": "lock"}}
+{"state": "locked", "observation": {"case": "native", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "locked", "timestamp_utc": "2026-11-29T19:02:18.429188+00:00"}}
+{"state": "locked", "observation": {"locked_after": true, "result": "dismissed", "step": "unlock_attempt"}}
+{"state": "locked", "observation": {"case": "native", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "locked", "timestamp_utc": "2026-11-29T19:02:18.946550+00:00"}}
+{"state": "no-collection", "observation": {"executable": "/usr/bin/gnome-keyring-daemon", "package": "gnome-keyring 1:51.1-1", "same_uid": true, "step": "identity"}}
+{"state": "no-collection", "observation": {"case": "native", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "missing_collection", "timestamp_utc": "2026-11-29T19:02:19.467741+00:00"}}
+{"state": "refusals", "observation": {"case": "missing-bus", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "unavailable", "timestamp_utc": "2026-11-29T19:02:19.872048+00:00"}}
+{"state": "refusals", "observation": {"case": "missing-service", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "missing_service", "timestamp_utc": "2026-11-29T19:02:20.285467+00:00"}}
+{"state": "refusals", "observation": {"case": "null", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "backend_rejected", "timestamp_utc": "2026-11-29T19:02:20.696752+00:00"}}
+{"state": "refusals", "observation": {"case": "fail", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "backend_rejected", "timestamp_utc": "2026-11-29T19:02:21.118541+00:00"}}
+{"state": "refusals", "observation": {"case": "environment", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "override_rejected", "timestamp_utc": "2026-11-29T19:02:21.526084+00:00"}}
+{"state": "refusals", "observation": {"case": "property", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "override_rejected", "timestamp_utc": "2026-11-29T19:02:21.942521+00:00"}}
+{"state": "refusals", "observation": {"case": "chain", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "backend_rejected", "timestamp_utc": "2026-11-29T19:02:22.375696+00:00"}}
+{"state": "refusals", "observation": {"case": "unexpected", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "backend_rejected", "timestamp_utc": "2026-11-29T19:02:22.780478+00:00"}}
+{"state": "refusals", "observation": {"case": "spoofed", "events": [], "isolated_files": 0, "native_evidence": false, "outcome": "backend_rejected", "timestamp_utc": "2026-11-29T19:02:23.195963+00:00"}}
