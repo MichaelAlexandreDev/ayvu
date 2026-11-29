@@ -61,9 +61,9 @@ class DocumentWork:
     call the public sink and observer. No worker owns a CLI callback.
     """
 
-    def __init__(self, factory, context, *, checkpoint=lambda: None):
+    def __init__(self, factory, context, *, checkpoint=lambda: None, interrupt=lambda: None):
         self.factory, self.context = factory, context
-        self.scheduler = DocumentScheduler(checkpoint)
+        self.scheduler = DocumentScheduler(checkpoint, interrupt)
 
     def execute(self, document, index=0, check=None):
         check = check or self.scheduler.check
@@ -104,12 +104,17 @@ class DocumentWork:
             engine_checkpoint(ENGINE_BEFORE_UNIT)
 
         with closing(self.scheduler.ordered(chapters, request.workers, execute, admit)) as ordered:
-            for chapter, outcome in ordered:
-                self.scheduler.observe()
-                self.consume(outcome, observer.on_text_processed or (lambda _: None))
-                result.stats.merge(outcome.stats)
-                result.chapters_processed += 1
-                if observer.on_chapter_done:
-                    observer.on_chapter_done(chapter.index, len(chapters), chapter.name, outcome.stats)
-                yield chapter, outcome
+            try:
+                for chapter, outcome in ordered:
+                    self.scheduler.observe()
+                    self.consume(outcome, observer.on_text_processed or (lambda _: None))
+                    result.stats.merge(outcome.stats)
+                    result.chapters_processed += 1
+                    if observer.on_chapter_done:
+                        observer.on_chapter_done(chapter.index, len(chapters), chapter.name, outcome.stats)
+                    yield chapter, outcome
+            except KeyboardInterrupt:
+                # Ctrl+C here, on the coordinator, must be announced before closing drains the started tasks.
+                self.scheduler.interrupt()
+                raise
         self.scheduler._checkpoint()  # Final authority check before reconstruction.

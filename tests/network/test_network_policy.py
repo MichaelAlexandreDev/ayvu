@@ -86,7 +86,7 @@ def test_none_precedes_translation_body_serialization(monkeypatch):
     def serialize(payload):
         serialized.append(payload)
         raise AssertionError("source serialized")
-    monkeypatch.setattr("ayvu.providers.libretranslate.client.LibreTranslatePayload.as_json", serialize)
+    monkeypatch.setattr("ayvu.providers.libretranslate.wire.LibreTranslatePayload.as_json", serialize)
     with pytest.raises(TranslatorPolicyError, match="motivo=strict_offline"):
         LibreTranslateTranslator(network_policy="none").translate("PRIVATE_SOURCE", "en", "pt")
     assert serialized == []

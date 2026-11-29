@@ -4,12 +4,13 @@ import time
 import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Protocol
 
 import requests
 
 from ...network import NetworkPolicy, NetworkPolicyError, resolve_network_policy
 from ...network.http import NetworkAuthorization, create_http_session
+from .retry_gate import wait_before_retry
+from .wire import HttpSession, LibreTranslatePayload
 
 
 SUPPORTED_TRANSLATORS = ("libretranslate",)
@@ -120,32 +121,6 @@ class RoutedTranslator(Translator):
         assert intermediate is not None
         first = self._base.translate(text, source, intermediate)
         return self._base.translate(first, intermediate, target)
-
-
-class HttpSession(Protocol):
-    def close(self) -> None:
-        pass
-
-    def get(self, url: str, *, timeout: float, allow_redirects: bool) -> requests.Response:
-        pass
-
-    def post(self, url: str, *, json: dict[str, str], timeout: float, allow_redirects: bool) -> requests.Response:
-        pass
-
-
-@dataclass(frozen=True, repr=False)
-class LibreTranslatePayload:
-    text: str
-    source: str
-    target: str
-
-    def as_json(self) -> dict[str, str]:
-        return {
-            "q": self.text,
-            "source": self.source,
-            "target": self.target,
-            "format": "text",
-        }
 
 
 @dataclass(frozen=True)
@@ -322,7 +297,7 @@ class LibreTranslateTranslator(Translator):
                 response = self._post(payload)
                 self._reject_redirect(response)
                 if self._should_retry_response(response, attempt):
-                    self._wait_before_retry(attempt)
+                    wait_before_retry(self.retry_policy.delay_for(attempt))
                     continue
                 response.raise_for_status()
                 return self.response_parser.parse(response)
@@ -364,7 +339,7 @@ class LibreTranslateTranslator(Translator):
                 response = self._get_languages(endpoint)
                 self._reject_redirect(response)
                 if self._should_retry_response(response, attempt):
-                    self._wait_before_retry(attempt)
+                    wait_before_retry(self.retry_policy.delay_for(attempt))
                     continue
                 response.raise_for_status()
                 return LibreTranslateLanguagesParser().parse(response)
@@ -416,11 +391,8 @@ class LibreTranslateTranslator(Translator):
         if not self.retry_policy.can_retry(attempt):
             return False
 
-        self._wait_before_retry(attempt)
+        wait_before_retry(self.retry_policy.delay_for(attempt))
         return True
-
-    def _wait_before_retry(self, attempt: int) -> None:
-        time.sleep(self.retry_policy.delay_for(attempt))
 
     @staticmethod
     def _http_error(exc: requests.exceptions.HTTPError) -> TranslatorError:

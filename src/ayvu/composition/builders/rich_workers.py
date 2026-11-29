@@ -28,8 +28,9 @@ from ...knowledge.glossary import apply_glossary_with_usage, effective_glossary_
 from ...projects.schema import ProjectDatabaseTurns, project_migration_runner
 from ...projects.usage import SqliteProviderUsageRepository
 from ...provenance.store import SqliteProvenanceRepository
+from ...providers.libretranslate.retry_gate import retries_stop_when
 from ...translation import (
-    ArbitratedExactCache, CacheOnlyDocumentExecutor, DocumentTranslator, DocumentWork, LocalCachePlanIntent,
+    INTERRUPTED, ArbitratedExactCache, CacheOnlyDocumentExecutor, DocumentTranslator, DocumentWork, LocalCachePlanIntent,
     TranslationResources, TranslationExecutionError, TranslationCancelled,
 )
 from .rich_document_executor import RichDocumentExecutor, map_offline_execution
@@ -195,9 +196,16 @@ def _parallel_online(runtime, context, plan, usage=None):
                 WorkerProvenance(provenance, check), events, exact_cache=cache, clock=runtime._clock,
                 translation_context=runtime._translation_context, usage=usage,
                 batches=batching_provider(runtime, provider))
-            with cache.worker(check), flushing(usage):
+            # Once the run is asked to stop, this worker sends no LibreTranslate retry (#335).
+            with cache.worker(check), flushing(usage), retries_stop_when(lambda: context.cancellation.requested is not None):
                 yield RichDocumentExecutor(translator_of_document, replace(context, events=events))
         finally:
             provider.close()
 
-    return TranslationResources(None, documents=DocumentWork(factory, context, checkpoint=authority.check))
+    def interrupt():
+        # Ctrl+C asks the run to stop before the drain, so a started worker sends nothing new (#335). The
+        # coordinator settles the interruption afterwards with the same reason, which keeps this first request.
+        context.cancellation.request(INTERRUPTED, runtime._clock())
+
+    return TranslationResources(None, documents=DocumentWork(factory, context, checkpoint=authority.check,
+                                                             interrupt=interrupt))

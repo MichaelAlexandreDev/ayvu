@@ -2,7 +2,9 @@
 
 A completed result occupies its slot until the coordinator consumes it. Failures
 stop admission immediately, including failures beyond the next ordered result.
-The executor remains alive until all started tasks have joined.
+The executor remains alive until all started tasks have joined. Ctrl+C on the
+coordinator is announced through ``interrupt`` before that drain (#335), so a
+started task stops at its next safe point instead of finishing its document.
 """
 from __future__ import annotations
 
@@ -16,9 +18,10 @@ class DocumentWorkStopped(Exception):
 
 
 class DocumentScheduler:
-    def __init__(self, checkpoint=lambda: None):
+    def __init__(self, checkpoint=lambda: None, interrupt=lambda: None):
         self.stopping = Event()
         self._checkpoint = checkpoint
+        self.interrupt = interrupt
         self._lock = Lock()
         self._failures = {}
 
@@ -99,6 +102,9 @@ class DocumentScheduler:
                     pending.append((following, threads.submit(self._work, following, execute)))
         except DocumentWorkStopped:
             self._raise_failure()
+        except KeyboardInterrupt:
+            self.interrupt()
+            raise
         finally:
             self.stopping.set()
             for _, future in pending:
