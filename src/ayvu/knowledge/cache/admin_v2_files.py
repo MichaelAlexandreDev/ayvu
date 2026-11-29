@@ -1,6 +1,7 @@
 """Owned cache interchange files and durable publication."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import stat
@@ -36,38 +37,61 @@ def _safe_file(path, cache, *, allow_owned=False):
             raise CacheStorageError('destination_is_cache')
 
 
+def _create_owned_stage(directory, prefix, suffix=''):
+    """Create a private stage file and return ``(fd, name, identity)``.
+
+    The caller owns the descriptor only once this returns. When the new file
+    cannot be identified, its descriptor is closed here, and its name is
+    removed only while it still looks like the empty file just created, so an
+    inode installed by another participant is never unlinked.
+    """
+    fd, name = tempfile.mkstemp(prefix=prefix, suffix=suffix, dir=directory)
+    try:
+        info = os.fstat(fd)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.close(fd)
+        _unlink_fresh_stage(Path(name))
+        raise
+    return fd, name, (info.st_dev, info.st_ino)
+
+
+def _unlink_fresh_stage(path):
+    with contextlib.suppress(OSError):
+        info = path.lstat()
+        if (stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size == 0 and
+                info.st_uid == os.getuid()):
+            path.unlink()
+
+
 def _publication_backup(path, expected, request):
     """Restricted streaming rollback image; no hard-link capability is needed."""
-    descriptor, name = tempfile.mkstemp(prefix='.ayvu-cache-export-rollback-', dir=path.parent)
-    info = os.fstat(descriptor)
-    backup_identity = info.st_dev, info.st_ino
+    descriptor, name, backup_identity = _create_owned_stage(path.parent, '.ayvu-cache-export-rollback-')
     try:
-        source_fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
-        with os.fdopen(source_fd, 'rb') as source, os.fdopen(descriptor, 'wb') as target:
-            info = os.fstat(source.fileno())
-            if (info.st_dev, info.st_ino) != expected or info.st_nlink != 1:
-                raise CacheStorageError('cache_identity_changed')
-            total = 0
-            while chunk := source.read(65536):
-                checkpoint(request, 'cache_between_entries')
-                total += len(chunk)
-                if total > request.limits.serialized_export:
-                    raise CacheStorageError('file_too_large')
-                target.write(chunk)
-            after = os.fstat(source.fileno())
-            if ((after.st_size, after.st_mtime_ns) != (info.st_size, info.st_mtime_ns) or
-                    _file_identity(path) != expected):
-                raise CacheStorageError('cache_identity_changed')
+        # The stream owns the descriptor from here on, so it is closed exactly once.
+        with os.fdopen(descriptor, 'wb') as target:
+            source_fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+            with os.fdopen(source_fd, 'rb') as source:
+                info = os.fstat(source.fileno())
+                if (info.st_dev, info.st_ino) != expected or info.st_nlink != 1:
+                    raise CacheStorageError('cache_identity_changed')
+                total = 0
+                while chunk := source.read(65536):
+                    checkpoint(request, 'cache_between_entries')
+                    total += len(chunk)
+                    if total > request.limits.serialized_export:
+                        raise CacheStorageError('file_too_large')
+                    target.write(chunk)
+                after = os.fstat(source.fileno())
+                if ((after.st_size, after.st_mtime_ns) != (info.st_size, info.st_mtime_ns) or
+                        _file_identity(path) != expected):
+                    raise CacheStorageError('cache_identity_changed')
             target.flush()
             # The rollback image stays restricted until restoration is needed.
             os.fsync(target.fileno())
         _verify_owned(Path(name), backup_identity)
         return name, backup_identity
     except BaseException:
-        try:
-            os.close(descriptor)
-        except OSError:
-            pass
         _unlink_owned(Path(name), backup_identity)
         raise
 

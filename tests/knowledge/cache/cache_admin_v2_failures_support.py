@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import tempfile
 from dataclasses import replace
 from types import SimpleNamespace
 import pytest
@@ -43,3 +44,42 @@ def src(env, entries):
 
 def request(env, path, **kwargs):
     return ImportRequest(CacheRef(str(env.path)), FileRef(str(path)), scope_map=env.mapping, **kwargs)
+
+
+def fail_fstat_after_mkstemp(monkeypatch, prefix, number=errno.EIO):
+    """Fail the first ``os.fstat`` of the stage that ``mkstemp`` creates with ``prefix``.
+
+    Returns the created stages as ``(fd, identity)`` so a test can tell a
+    leaked descriptor from a closed one whose number was reused.
+    """
+    real_mkstemp, real_fstat, armed, created = tempfile.mkstemp, os.fstat, [], []
+
+    def mkstemp(*args, **kwargs):
+        fd, name = real_mkstemp(*args, **kwargs)
+        if kwargs.get("prefix") == prefix:
+            info = real_fstat(fd)
+            created.append((fd, (info.st_dev, info.st_ino)))
+            armed.append(fd)
+        return fd, name
+
+    def fstat(fd):
+        if armed and fd == armed[0]:
+            armed.clear()
+            raise OSError(number, "SECRET-FSTAT")
+        return real_fstat(fd)
+
+    monkeypatch.setattr("tempfile.mkstemp", mkstemp)
+    monkeypatch.setattr("os.fstat", fstat)
+    return created
+
+
+def still_open(created):
+    """Whether any created stage descriptor is still open on its own inode."""
+    for fd, identity in created:
+        try:
+            info = os.stat(fd)
+        except OSError:
+            continue
+        if (info.st_dev, info.st_ino) == identity:
+            return True
+    return False

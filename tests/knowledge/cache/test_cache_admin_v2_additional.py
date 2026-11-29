@@ -156,7 +156,7 @@ def test_permission_errors_are_sanitized_and_preserve_files(tmp_path, monkeypatc
     before_cache, before_source = cache.read_bytes(), source.read_bytes()
     def denied(*args, **kwargs):
         raise PermissionError(errno.EACCES, 'SECRET-PRIVATE-PATH')
-    monkeypatch.setattr('ayvu.knowledge.cache.admin_v2_import.tempfile.mkstemp', denied)
+    monkeypatch.setattr('tempfile.mkstemp', denied)
     services = cache_admin_services()
     if operation == 'import':
         result = services.preview_import.execute(ImportRequest(

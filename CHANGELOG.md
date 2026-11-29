@@ -672,6 +672,11 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- `cache export` e `cache import` não escondem mais uma falha do disco ao criar o arquivo temporário (#333). Se o
+  arquivo recém-criado não podia ser identificado, o Ayvu mostrava um erro interno, deixava o descritor aberto e um
+  `.ayvu-cache-export-*` ou `.ayvu-cache-import-*` esquecido na pasta. Agora o erro é o de disco (`file_error` ou
+  `disk_full`), o descritor é fechado e o arquivo é apagado, só se ainda for o arquivo vazio que o Ayvu criou. A
+  cópia de segurança do `export --overwrite` também não fecha mais o mesmo descritor duas vezes quando falha.
 - A revisão por LLM com um modelo da Anthropic não falha mais em todo trecho (#408). A API recusava o esquema da
   resposta (`severity` com um `enum` dentro de uma lista de tipos), e cada revisão terminava em `provider_rejected`;
   agora esse campo vai como `anyOf`. A OpenAI recebe o mesmo esquema de antes, e a tradução não muda.

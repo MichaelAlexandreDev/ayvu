@@ -7,7 +7,6 @@ import secrets
 import json
 import os
 import stat
-import tempfile
 from threading import Lock
 from pathlib import Path
 import sqlite3
@@ -18,7 +17,7 @@ from .admin_store import CacheStorageError, _error
 from .schema import V2_COLUMNS, _location, _identity
 from .admin import FileRef, ImportPreview, ImportCounts
 from .admin_v2_queries import _authority, _db_revision, _import_connection, _integrity, _lookup
-from .admin_v2_files import _file_digest, _file_identity, _safe_file, _unlink_owned, _verify_owned
+from .admin_v2_files import _create_owned_stage, _file_digest, _file_identity, _safe_file, _unlink_owned, _verify_owned
 from .admin_v2_records import _LEGACY_FIELDS, _map, _read_row, _remap, _row_json, _verified_records
 
 
@@ -66,9 +65,7 @@ def _preview_import(self, request):
         # A closed map must cover the whole verified envelope before creating
         # even the private stage. This pass retains only bounded descriptors.
         _verify_import_scopes(source, mapping, request, source_digest)
-        fd, stage_name = tempfile.mkstemp(prefix='.ayvu-cache-import-', suffix='.sqlite', dir=cache.parent)
-        info = os.fstat(fd)
-        stage_identity = info.st_dev, info.st_ino
+        fd, stage_name, stage_identity = _create_owned_stage(cache.parent, '.ayvu-cache-import-', '.sqlite')
         os.close(fd)
         _verify_owned(Path(stage_name), stage_identity)
         stage = sqlite3.connect(Path(stage_name).absolute().as_uri() + '?mode=rw', uri=True)

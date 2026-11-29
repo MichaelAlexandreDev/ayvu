@@ -9,7 +9,7 @@ from ayvu.composition.builders.cache_admin import NamespaceCacheStore
 from ayvu.knowledge.cache.repository import SQLiteExactCache
 from tests.support.cache_repository_v2_support import entry
 
-from tests.knowledge.cache.cache_admin_v2_failures_support import env, legacy, request, rows, src
+from tests.knowledge.cache.cache_admin_v2_failures_support import env, fail_fstat_after_mkstemp, legacy, request, rows, src, still_open
 
 
 def test_export_size_failure_preserves_existing_target_and_stage(tmp_path):
@@ -281,3 +281,45 @@ def test_target_hardlinked_after_backup_is_refused_before_publication(tmp_path):
     assert result.failure.code == 'unsafe_cache_path'
     assert output.read_bytes() == alias.read_bytes() == b'prior target'
     assert not list(tmp_path.glob('.ayvu-cache-export-*'))
+
+
+def _export_request(tmp_path, target_text="original", **kwargs):
+    cache = tmp_path / "cache.sqlite"
+    item = entry()
+    SQLiteExactCache(cache).put_if_absent(item)
+    target = tmp_path / "out.json"
+    target.write_text(target_text)
+    return target, ExportRequest(CacheRef(str(cache)), FileRef(str(target)), overwrite=True,
+                                 namespace=CacheNamespace.v2(item.key.scope), **kwargs)
+
+
+@pytest.mark.parametrize("prefix", [".ayvu-cache-export-", ".ayvu-cache-export-rollback-"])
+@pytest.mark.parametrize("number,expected", [(errno.EIO, "file_error"), (errno.ENOSPC, "disk_full")])
+def test_stage_identity_failure_is_typed_and_leaves_nothing(tmp_path, monkeypatch, caplog, prefix, number, expected):
+    target, req = _export_request(tmp_path)
+    created = fail_fstat_after_mkstemp(monkeypatch, prefix, number)
+    result = ExportCache(NamespaceCacheStore(), None).execute(req)
+    assert created, "the injected stage was never created"
+    assert result.failure.code == expected
+    assert "SECRET-FSTAT" not in repr(result) + caplog.text
+    assert not still_open(created)
+    assert target.read_text() == "original"
+    assert not list(tmp_path.glob(".ayvu-cache-export-*"))
+
+
+def test_failed_rollback_copy_closes_its_descriptor_once(tmp_path, monkeypatch):
+    target, req = _export_request(tmp_path, "x" * 20000, limits=CacheInterchangeLimits(serialized_export=10000))
+    real_close, closed_twice = os.close, []
+    def close(fd):
+        try:
+            real_close(fd)
+        except OSError as exc:
+            if exc.errno == errno.EBADF:
+                closed_twice.append(fd)
+            raise
+    monkeypatch.setattr("os.close", close)
+    result = ExportCache(NamespaceCacheStore(), None).execute(req)
+    assert result.failure.code == "file_too_large"
+    assert closed_twice == []
+    assert target.read_text() == "x" * 20000
+    assert not list(tmp_path.glob(".ayvu-cache-export-*"))

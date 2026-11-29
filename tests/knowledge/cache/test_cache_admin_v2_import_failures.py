@@ -15,7 +15,7 @@ from ayvu.knowledge.cache.repository import SQLiteExactCache
 from ayvu.knowledge.cache.schema import participating_connection
 from tests.support.cache_repository_v2_support import entry
 
-from tests.knowledge.cache.cache_admin_v2_failures_support import env, legacy, request, rows, src
+from tests.knowledge.cache.cache_admin_v2_failures_support import env, fail_fstat_after_mkstemp, legacy, request, rows, src, still_open
 
 
 def test_import_cancel_at_commit_rolls_back(env):
@@ -289,3 +289,16 @@ def test_oversized_database_row_refused_before_text_materialization(tmp_path, mo
     assert result.failure.code == 'text_too_large'
     assert target.read_text() == 'prior'
     assert accessed == []
+
+
+@pytest.mark.parametrize("number,expected", [(errno.EIO, "file_error"), (errno.ENOSPC, "disk_full")])
+def test_import_stage_identity_failure_is_typed_and_leaves_nothing(env, monkeypatch, caplog, number, expected):
+    path = src(env, [legacy("one")])
+    created = fail_fstat_after_mkstemp(monkeypatch, ".ayvu-cache-import-", number)
+    result = PreviewImport(env.store).execute(request(env, path))
+    assert created, "the injected stage was never created"
+    assert result.failure.code == expected
+    assert "SECRET-FSTAT" not in repr(result) + caplog.text
+    assert not still_open(created)
+    assert rows(env.path) == []
+    assert not list(env.dir.glob(".ayvu-cache-import-*"))
