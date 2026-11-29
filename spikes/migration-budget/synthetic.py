@@ -4,7 +4,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 import hashlib
+import json
 from pathlib import Path
+import shutil
 import tempfile
 from uuid import UUID, uuid4
 
@@ -125,9 +127,10 @@ def create_memory_entry(project, job_id, memory, scope, number):
 
 
 class Workspace:
-    """No caller-supplied database paths: all names are derived beneath this owned root."""
-    def __init__(self, root):
+    """Database names are derived beneath this owned root, or the caller's opt-in fixture cache."""
+    def __init__(self, root, cache=None):
         self.root = root
+        self.cache = cache
         self.sequence = 0
 
     def directory(self):
@@ -137,6 +140,20 @@ class Workspace:
         return path
 
     def fixture(self, kind, size, version):
+        """Build one fixture, or reuse the copy an earlier run left in the fixture cache."""
+        if self.cache is None:
+            return self.build(kind, size, version)
+        stored = self.cache / f'{kind}-{size}-v{version}.sqlite'
+        recorded = stored.with_suffix('.json')
+        if stored.is_file() and recorded.is_file():
+            return stored, json.loads(recorded.read_text(encoding='utf-8'))
+        database, population = self.build(kind, size, version)
+        self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+        shutil.copyfile(database, stored)
+        recorded.write_text(json.dumps(population, sort_keys=True), encoding='utf-8')
+        return stored, population
+
+    def build(self, kind, size, version):
         directory = self.directory()
         if kind == 'project':
             project = ProjectHistory(directory / 'history', version)
@@ -145,6 +162,6 @@ class Workspace:
 
 
 @contextmanager
-def workspace(parent=None):
+def workspace(parent=None, cache=None):
     with tempfile.TemporaryDirectory(prefix='ayvu-migration-synthetic-', dir=parent) as temporary:
-        yield Workspace(Path(temporary).resolve())
+        yield Workspace(Path(temporary).resolve(), cache)

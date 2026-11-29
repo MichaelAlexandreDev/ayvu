@@ -101,3 +101,37 @@ def test_quick_cli_covers_scenarios_steps_and_verified_backups(tmp_path, safe_en
     opening = report['project_open']
     assert opening['status'] == 'measured'
     assert opening['first_open_calls'] == opening['reopen_calls'] == 3
+
+
+def test_fixture_cache_is_filled_once_and_reused_without_rebuilding(tmp_path, safe_environment, monkeypatch):
+    cache = tmp_path / 'fixtures'
+    assert measure.main(['--quick', '--temp-parent', str(tmp_path), '--fixtures-only',
+                         '--fixture-cache', str(cache)]) == 0
+    stored = sorted(path.name for path in cache.iterdir())
+    assert stored == sorted(f'{kind}-{size}-v{version}.{suffix}'
+                            for kind, sizes, versions in (('project', (0, 2), (6, 7)), ('memory', (0, 3), (2, 3)))
+                            for size in sizes for version in versions for suffix in ('sqlite', 'json'))
+    assert sorted(path.name for path in tmp_path.iterdir()) == ['fixtures', 'isolated-private-user', 'probe']
+
+    def refuse(*_):
+        raise AssertionError('fixture rebuilt')
+    monkeypatch.setattr(measure.synthetic.Workspace, 'build', refuse)
+    with measure.synthetic.workspace(tmp_path, cache) as work:
+        database, population = work.fixture('memory', 3, 3)
+    assert database == cache / 'memory-3-v3.sqlite'
+    assert population == {'approved_entries': 3, 'provenance': 6}
+
+
+def test_cold_cache_evicts_each_copy_before_it_is_measured(tmp_path, safe_environment, monkeypatch):
+    evicted = []
+    real = os.posix_fadvise
+    def spy(descriptor, offset, length, advice):
+        evicted.append((os.readlink(f'/proc/self/fd/{descriptor}'), advice))
+        return real(descriptor, offset, length, advice)
+    monkeypatch.setattr(measure.os, 'posix_fadvise', spy)
+    with measure.synthetic.workspace(tmp_path) as work:
+        row = measure.measure_case(work, 'project', 2, 'unchanged', 2, cold=True)
+        warm = measure.measure_case(work, 'project', 2, 'unchanged', 1)
+    assert [sample['status'] for sample in row['samples'] + warm['samples']] == ['unchanged'] * 3
+    assert len(evicted) == 2
+    assert all(path.endswith('measured.sqlite') and advice == os.POSIX_FADV_DONTNEED for path, advice in evicted)

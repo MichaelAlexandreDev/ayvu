@@ -85,7 +85,17 @@ def summarize(samples):
             'status_counts': dict(Counter(sample['status'] for sample in samples)), 'samples': samples}
 
 
-def measure_case(work, kind, size, scenario, repetitions):
+def evict(database):
+    """Drop the copy's clean pages, so the measured open reads the disk (no root needed)."""
+    descriptor = os.open(database, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+        os.posix_fadvise(descriptor, 0, 0, os.POSIX_FADV_DONTNEED)
+    finally:
+        os.close(descriptor)
+
+
+def measure_case(work, kind, size, scenario, repetitions, cold=False):
     registry = synthetic.REGISTRIES[kind]
     previous = len(registry) - 1
     source, population = None, {}
@@ -102,6 +112,8 @@ def measure_case(work, kind, size, scenario, repetitions):
         database = directory / 'measured.sqlite'
         if source is not None:
             shutil.copyfile(source, database)
+            if cold:
+                evict(database)
         before_bytes = database.stat().st_size if database.exists() else 0
         runner = synthetic.SqliteMigrationRunner(registry)
         sample = timing.Timing().measure(runner, database, directory / 'backups')
@@ -145,21 +157,34 @@ def count_project_open(work):
             'scope': 'open_translate_project storage construction; no preflight, remote consent, usage or optional memory'}
 
 
+def prepare_fixtures(options):
+    """Fill the fixture cache only, so throttled runs do not spend hours generating history."""
+    with synthetic.workspace(options.temp_parent, options.fixture_cache) as work:
+        for kind, sizes in (('project', options.project_sizes), ('memory', options.memory_sizes)):
+            registry = synthetic.REGISTRIES[kind]
+            for size in sizes:
+                for version in (len(registry) - 1, len(registry)):
+                    work.fixture(kind, size, version)
+
+
 def collect(options):
-    with synthetic.workspace(options.temp_parent) as work:
+    with synthetic.workspace(options.temp_parent, options.fixture_cache) as work:
         results = []
         for kind, sizes in (('project', options.project_sizes), ('memory', options.memory_sizes)):
             # Creation always starts empty; populated fixtures apply to reopen/upgrade only.
             results.append(measure_case(work, kind, 0, 'created', options.repetitions))
             for size in sizes:
                 for scenario in ('unchanged', 'upgraded'):
-                    results.append(measure_case(work, kind, size, scenario, options.repetitions))
+                    results.append(measure_case(work, kind, size, scenario, options.repetitions,
+                                                options.cold_cache))
         report = {'schema_version': 1, 'machine': machine(work.root),
                   'settings': {'label': options.label, 'repetitions': options.repetitions,
                                'project_sizes': options.project_sizes, 'memory_sizes': options.memory_sizes,
-                               'read_bps': options.read_bps, 'write_bps': options.write_bps, 'cpus': options.cpus,
+                               'read_bps': options.read_bps, 'write_bps': options.write_bps,
+                               'read_iops': options.read_iops, 'write_iops': options.write_iops, 'cpus': options.cpus,
                                'budget_seconds': 5.0, 'busy_timeout_seconds': 0.5,
-                               'page_cache': 'uncontrolled; fixtures and copies warm the cache'},
+                               'page_cache': ('cold: each copy is evicted before its open' if options.cold_cache
+                                              else 'warm: fixtures and copies stay in the page cache')},
                   'results': results}
         try:
             report['project_open'] = count_project_open(work)
@@ -187,7 +212,7 @@ def sizes(value):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--label', default='native')
     parser.add_argument('--repetitions', type=positive, default=5)
     parser.add_argument('--project-sizes', type=sizes, default=sizes('100,500,2000'))
@@ -195,12 +220,24 @@ def main(argv=None):
     parser.add_argument('--temp-parent', type=Path)
     parser.add_argument('--read-bps', type=positive)
     parser.add_argument('--write-bps', type=positive)
+    parser.add_argument('--read-iops', type=positive)
+    parser.add_argument('--write-iops', type=positive)
     parser.add_argument('--cpus', type=float)
+    parser.add_argument('--fixture-cache', type=Path, help='reuse or keep generated fixtures here')
+    parser.add_argument('--fixtures-only', action='store_true', help='fill --fixture-cache and stop')
+    parser.add_argument('--cold-cache', action='store_true', help='evict each copy before its open')
     parser.add_argument('--quick', action='store_true')
     options = parser.parse_args(argv)
     if options.quick:
         options.project_sizes, options.memory_sizes = [0, 2], [0, 3]
         options.repetitions = 1
+    if options.fixtures_only:
+        if options.fixture_cache is None:
+            parser.error('--fixtures-only needs --fixture-cache')
+        prepare_fixtures(options)
+        return 0
+    if options.output_dir is None:
+        parser.error('--output-dir is required')
     report = collect(options)
     options.output_dir.mkdir(parents=True, exist_ok=True)
     output = options.output_dir / 'measurement.json'
