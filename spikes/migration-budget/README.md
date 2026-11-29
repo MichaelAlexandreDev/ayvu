@@ -2,8 +2,9 @@
 
 This harness measures the production `SqliteMigrationRunner` with synthetic project
 history and approved translation memory. It changes no product settings or code.
-Real disk measurements and the architecture recommendation are a later maintainer task.
-No measurement results are supplied here.
+The results of 2026-11-29 are in `results/` (for example [`hdd.json`](results/hdd.json)), and the recommendation drawn
+from them is the [research record](../../docs/architecture/decisions/migration-budget-slow-disks.md).
+`native-btrfs.json` predates `--cold-cache` and ran with a warm page cache.
 
 ## Scenarios and fixtures
 
