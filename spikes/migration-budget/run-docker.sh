@@ -42,6 +42,15 @@ calibrate() {
     cd "$(mktemp -d)"
     echo "sequential 32 MiB with fsync:"; dd if=/dev/zero of=seq bs=1M count=32 conv=fsync 2>&1 | tail -1
     echo "200 synchronous 4 KiB writes:"; dd if=/dev/zero of=sync bs=4k count=200 oflag=dsync 2>&1 | tail -1
+    /home/ayvu/venvs/system/bin/python -c "if True:
+      import os, random, time
+      descriptor = os.open(\"seq\", os.O_RDONLY)
+      os.posix_fadvise(descriptor, 0, 0, os.POSIX_FADV_DONTNEED)
+      os.posix_fadvise(descriptor, 0, 0, os.POSIX_FADV_RANDOM)
+      start = time.perf_counter()
+      for page in random.Random(1).sample(range(8192), 300):
+          os.pread(descriptor, 4096, page * 4096)
+      print(f\"300 cold random 4 KiB reads: {time.perf_counter() - start:.2f} s\")"
   ' > "spikes/migration-budget/results/$label.calibration.txt" 2>&1
 }
 
@@ -67,19 +76,27 @@ prepare_fixtures() {
   [[ -d "$fixtures_parent/fixtures" ]]
 }
 
-run_case() {
-  local label="$1" rate="$2" iops="$3" cpu="$4"
-  shift 4
-  local container status=0
-  local -a limits=() settings=()
-  if (( rate > 0 )); then
-    limits+=(--device-read-bps "$device:$rate" --device-write-bps "$device:$rate")
-    settings+=(--read-bps "$rate" --write-bps "$rate")
+# Appends one direction's caps to the caller's limits and settings. A cap of 0 means none.
+add_caps() {
+  local direction="$1" mib="$2" iops="$3"
+  if (( mib > 0 )); then
+    limits+=("--device-$direction-bps" "$device:$(( mib * 1048576 ))")
+    settings+=("--$direction-bps" "$(( mib * 1048576 ))")
   fi
   if (( iops > 0 )); then
-    limits+=(--device-read-iops "$device:$iops" --device-write-iops "$device:$iops")
-    settings+=(--read-iops "$iops" --write-iops "$iops")
+    limits+=("--device-$direction-iops" "$device:$iops")
+    settings+=("--$direction-iops" "$iops")
   fi
+}
+
+# Arguments: label, read MiB/s, read IOPS, write MiB/s, write IOPS, CPUs (or none), measure.py's.
+run_case() {
+  local label="$1" cpu="$6"
+  local container status=0
+  local -a limits=() settings=()
+  add_caps read "$2" "$3"
+  add_caps write "$4" "$5"
+  shift 6
   if [[ "$cpu" != none ]]; then
     limits+=(--cpus "$cpu")
     settings+=(--cpus "$cpu")
@@ -105,16 +122,20 @@ run_case() {
   return "$status"
 }
 
-# Nominal bandwidth and IOPS caps, experimental points rather than hardware claims. Synchronous
-# small writes are what SQLite commits and the runner's fsyncs pay for, so IOPS matters most.
+# Nominal caps, experimental points rather than hardware claims (see README.md). The block
+# layer counts every request: SQLite reads a scan one page at a time with no drive cache to
+# absorb it, and btrfs issues about seven requests per synchronous 4 KiB write. So the IOPS
+# caps are set for the effective latency the calibration file shows, not the device's datasheet.
 # A deadline on a slow disk is a result, not a reason to skip the other cases.
 prepare_fixtures "$@"
 failed=()
-run_case overlayfs 0 0 none "$@" || failed+=(overlayfs)
-run_case hdd 52428800 100 none "$@" || failed+=(hdd)
-run_case sd-card 5242880 50 none "$@" || failed+=(sd-card)
-run_case usb2 20971520 100 none "$@" || failed+=(usb2)
-run_case cpu-starved 0 0 0.5 "$@" || failed+=(cpu-starved)
+#        label           read MiB/s IOPS  write MiB/s IOPS  CPUs
+run_case overlayfs       0   0     0   0    none "$@" || failed+=(overlayfs)
+run_case hdd             100 1000  100 300  none "$@" || failed+=(hdd)
+run_case hdd-fragmented  100 150   100 300  none "$@" || failed+=(hdd-fragmented)
+run_case sd-card         20  1500  10  100  none "$@" || failed+=(sd-card)
+run_case usb2            30  1000  10  150  none "$@" || failed+=(usb2)
+run_case cpu-starved     0   0     0   0    0.5  "$@" || failed+=(cpu-starved)
 if (( ${#failed[@]} )); then
   echo "cases with failed samples or no result: ${failed[*]}" >&2
   exit 1

@@ -90,21 +90,32 @@ A first, uncapped container fills the fixture cache and streams it back to a hos
 temporary directory, which is removed at exit; each case receives those fixtures in
 its tar stream and measures with `--cold-cache`.
 Runs are sequential and containers are removed, including on failure. Results go
-to `results/overlayfs.json`, `hdd.json`, `sd-card.json`, `usb2.json` and
-`cpu-starved.json`. A case whose samples fail (a deadline on a slow disk is a
+to `results/overlayfs.json`, `hdd.json`, `hdd-fragmented.json`, `sd-card.json`,
+`usb2.json` and `cpu-starved.json`. A case whose samples fail (a deadline on a slow disk is a
 result) does not stop the others; the script exits nonzero and names those cases.
 
-Experimental caps (equal reads and writes) are 50 MiB/s and 100 IOPS for the HDD
-label, 5 MiB/s and 50 IOPS for SD and 20 MiB/s and 100 IOPS for USB 2. SQLite
-commits and the runner's fsyncs are small synchronous writes, so the IOPS cap stands
-in for seek and flush latency, which bandwidth alone does not model. These are
-deliberately separated points chosen to explore the budget; they are not measured
-hardware performance or claims about all devices in those classes. The CPU case uses
+Experimental caps, read then write, in MiB/s and IOPS:
+
+| Label | Read | Write | Stands for |
+| --- | --- | --- | --- |
+| `hdd` | 100, 1000 | 100, 300 | a 7200 rpm disk scanning a mostly contiguous file |
+| `hdd-fragmented` | 100, 150 | 100, 300 | the same disk when every page read seeks: a lower bound |
+| `sd-card` | 20, 1500 | 10, 100 | a Class 10 card: fast random reads, slow synchronous writes |
+| `usb2` | 30, 1000 | 10, 150 | a USB 2 flash drive |
+
+Docker's caps act at the block layer, which counts every request. SQLite reads a scan
+one page at a time, and no drive cache or read-ahead absorbs those requests the way a
+real disk does, so a cap equal to a disk's random-read IOPS makes every scan a seek
+storm; `hdd-fragmented` keeps that bound on purpose. btrfs issues about seven requests
+for each synchronous 4 KiB write, so write IOPS are set for the effective latency of a
+synchronous write (about 23 ms for `hdd`, 70 ms for `sd-card`), which the calibration
+file shows. These are deliberately separated points chosen to explore the budget; they
+are not measured hardware performance or claims about all devices in those classes. The CPU case uses
 `--cpus 0.5` without an I/O cap. The baseline has no cap. Only the first read of each
 open is cold: later reads in the same open, such as the backup copy after the
 integrity check, may hit the page cache, as they would for a user. Before each case the runner writes
-`results/<label>.calibration.txt`: a 32 MiB write with fsync and 200 synchronous
-4 KiB writes under the same caps, which shows whether the caps reached the disk. Docker's
+`results/<label>.calibration.txt`: a 32 MiB write with fsync, 200 synchronous
+4 KiB writes and 300 cold random 4 KiB reads under the same caps, which shows whether the caps reached the disk. Docker's
 storage driver, cgroup setup and host device mapping determine whether throttling
 actually takes effect. Verify effective I/O and host load before treating results
 as evidence; labels alone do not prove enforcement. Repeat on real target storage
