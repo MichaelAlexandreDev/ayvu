@@ -100,7 +100,7 @@ def test_transitional_inventory_includes_every_decision():
     discovered = {path for path in discovered if path.relative_to(ARCHITECTURE).as_posix() not in COMPANIONS}
     assert {path.relative_to(ARCHITECTURE).as_posix() for path in discovered} == set(RECORDS)
     actual = Counter(parse_header(path.read_text(encoding="utf-8"))["status"] for path in discovered)
-    assert actual == {"Accepted": 19, "Proposed": 5}
+    assert actual == {"Accepted": 19, "Proposed": 6}
 
 
 @pytest.mark.parametrize("relative", RECORDS)

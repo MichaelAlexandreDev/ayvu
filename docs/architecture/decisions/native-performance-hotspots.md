@@ -17,7 +17,7 @@ The source baseline is `4e23ff7337f3592ee9e8b07855e650ef681748be`.
 The [harness](../../../spikes/native-hotspots/README.md) and
 [raw evidence](../../../spikes/native-hotspots/results/linux-x86_64.json)
 are the primary empirical sources. Claims apply to this synthetic workload,
-interpreter and sandbox qualification, not to every EPUB or provider.
+interpreter and host, not to every EPUB or provider.
 
 ## Method and evidence qualification
 
@@ -50,13 +50,12 @@ timing samples, but it can distort relative costs of very small Python calls.
 SQLite C calls/common infrastructure remain a separate shared area instead of
 being arbitrarily allocated to cache and durable repositories.
 
-Production SQLite refuses this sandbox's UID-65534 `/` and `/tmp` ancestors
-with `unsafe_path`. The recorded run explicitly permits only `/` at mode 0555
-and `/tmp` at mode 1777 with that UID, in the spike's ancestor check. All other
-ownership, mode, symlink and regular-file checks remain. The default harness
-retains production checks. **Native revalidation is required**; these qualified
-measurements are not deployment benchmarks. Load averages are attached to
-every sample, including runs overlapping other host work.
+Measured natively on 2026-11-29 (Linux x86_64, 12 logical CPUs, CPython 3.12.12), with
+temporary folders on tmpfs, while an unrelated interactive application used about two cores
+(load average 2.8 to 5.0, recorded with every sample). The 50 ms cold totals that carry the
+conclusion vary by at most 3.2% between repetitions; short warm and zero-latency runs vary by up
+to 18%, so only medians are compared. An earlier run inside the agent sandbox, which needed a relaxed ancestor check,
+is superseded and not used; the harness has no such relaxation.
 
 The extra memory configuration uses one worker and an empty approved store.
 It measures retrieval misses, not populated candidate scoring. Memory with
@@ -65,12 +64,7 @@ populated fuzzy search follows from an empty store.
 
 ## Results
 
-The primary matrix has 108 unprofiled samples (three repetitions), plus five
-additional warm-memory samples after a 45% initial min/max spread. The recheck
-uses a fresh project per sample and seeds its identical exact cache with the
-zero-latency fake; the measured warm invocation is configured at 50 ms and sends
-no requests. The final warm-memory median uses eight samples. All raw samples
-and the recheck protocol remain in the JSON.
+The primary matrix has 108 unprofiled samples (three repetitions). All raw samples remain in the JSON.
 
 The following are marginal medians in seconds at 50 ms/request; marginal
 component medians need not add to the median total. P1/P2 mean one/two workers;
@@ -78,26 +72,26 @@ M1 means one worker with the empty approved store.
 
 | Chapters | Mode | Cold total | Fake wall | Ayvu residual | Warm total |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 10 | P1 | 2.878 | 2.506 | 0.372 | 0.217 |
-| 10 | P2 | 1.655 | 1.291 | 0.367 | 0.282 |
-| 10 | M1 | 2.945 | 2.505 | 0.440 | 0.233 |
-| 100 | P1 | 28.657 | 25.083 | 3.573 | 2.159 |
-| 100 | P2 | 16.179 | 12.920 | 3.255 | 2.712 |
-| 100 | M1 | 29.103 | 25.062 | 4.040 | 2.298 |
-| 500 | P1 | 143.275 | 125.406 | 18.061 | 11.370 |
-| 500 | P2 | 81.835 | 64.758 | 17.085 | 17.481 |
-| 500 | M1 | 147.490 | 125.259 | 22.277 | 11.801 |
+| 10 | P1 | 2.939 | 2.504 | 0.435 | 0.335 |
+| 10 | P2 | 1.712 | 1.293 | 0.418 | 0.417 |
+| 10 | M1 | 3.010 | 2.504 | 0.506 | 0.332 |
+| 100 | P1 | 28.937 | 25.040 | 3.897 | 2.849 |
+| 100 | P2 | 16.804 | 12.972 | 3.827 | 4.012 |
+| 100 | M1 | 29.730 | 25.040 | 4.691 | 2.931 |
+| 500 | P1 | 145.408 | 125.201 | 20.201 | 14.679 |
+| 500 | P2 | 84.732 | 64.910 | 19.853 | 20.320 |
+| 500 | M1 | 149.213 | 125.201 | 24.012 | 14.656 |
 
-For P1, zero-latency cold/warm medians are 0.267/0.218 s (10 chapters),
-2.733/2.184 s (100) and 13.279/10.504 s (500). At 50 ms the 500-chapter
-P2 fake service sum is 125.431 s but its wall union is 64.758 s; subtracting
+For P1, zero-latency cold/warm medians are 0.396/0.318 s (10 chapters),
+3.650/2.900 s (100) and 17.517/13.771 s (500). At 50 ms the 500-chapter
+P2 fake service sum is 125.463 s but its wall union is 64.910 s; subtracting
 the sum would incorrectly produce a negative Ayvu residual. P2 improves the
-cold wall median from 143.275 to 81.835 s, but worsens the warm median from
-11.370 to 17.481 s. More workers are not a general internal-throughput gain.
+cold wall median from 145.408 to 84.732 s, but worsens the warm median from
+14.679 to 20.320 s. More workers are not a general internal-throughput gain.
 
 In the actual sample at the P1 500-chapter median total, the paired breakdown
-is **143.275 s = 125.213 s fake + 18.061 s Ayvu**, so Ayvu is **12.61%**.
-Even eliminating all that residual gives a theoretical ceiling of 1.144x.
+is **145.408 s = 125.206 s fake + 20.201 s Ayvu**, so Ayvu is **13.89%**.
+Even eliminating all that residual gives a theoretical ceiling of 1.161x.
 This is a sensitivity bound, not a predicted speedup from a language change.
 
 ### Profile interpretation and recommendation
@@ -108,35 +102,34 @@ This is a sensitivity bound, not a predicted speedup from a language change.
 P1 500-chapter diagnostic own time is shown below. These are profiled
 thread-seconds, not the unprofiled 13.279/10.504 s zero-latency wall medians.
 Virtual profiler roots and the disabling setprofile call are excluded;
-statistics are finalized inside each task. Initial diagnostics containing
-impossible idle-time accounting were discarded and all 18 were repeated.
-Every final diagnostic satisfies own thread time <= (workers + 1) * wall time.
+statistics are finalized inside each task. Every one of the 18 diagnostics
+satisfies own thread time <= (workers + 1) * wall time.
 
 | Area | Cold own s | Cold own share | Warm own s |
 | --- | ---: | ---: | ---: |
-| approved_memory_similarity | 0.0074 | 0.02% | 0.0099 |
-| cache_sqlite | 2.8478 | 8.00% | 3.1008 |
-| chunking | 0.0145 | 0.04% | 0.0000 |
-| durable_sqlite | 0.8206 | 2.30% | 0.8915 |
-| epub_zip | 0.3053 | 0.86% | 0.3297 |
-| html | 5.2139 | 14.64% | 5.7422 |
-| other | 18.8530 | 52.93% | 18.1191 |
-| scheduling | 0.0137 | 0.04% | 0.0103 |
-| sqlite_shared | 7.0486 | 19.79% | 9.0212 |
-| strict_result | 0.4874 | 1.37% | 0.2281 |
-| translator_fake | 0.0073 | 0.02% | 0.0000 |
+| approved_memory_similarity | 0.0113 | 0.03% | 0.0121 |
+| cache_sqlite | 3.4562 | 8.10% | 2.9602 |
+| chunking | 0.0185 | 0.04% | 0.0000 |
+| durable_sqlite | 1.0361 | 2.43% | 0.9089 |
+| epub_zip | 0.3404 | 0.80% | 0.3616 |
+| html | 5.9499 | 13.94% | 5.9871 |
+| other | 22.6040 | 52.97% | 17.6542 |
+| scheduling | 0.0174 | 0.04% | 0.0100 |
+| sqlite_shared | 8.6427 | 20.25% | 6.6338 |
+| strict_result | 0.6013 | 1.41% | 0.2239 |
+| translator_fake | 0.0103 | 0.02% | 0.0000 |
 
-The largest own-time functions are SQLite execute (126,325 calls; 5.328 s),
-OS stat (480,818; 1.868 s), type checks (3,182,833; 0.853 s), close
-(17,574; 0.695 s) and SQLite connect (9,524; 0.599 s). General path,
+The largest own-time functions are SQLite execute (126,325 calls; 6.490 s),
+OS stat (480,818; 2.220 s), type checks (3,182,833; 0.997 s), close
+(17,574; 0.799 s) and SQLite connect (9,524; 0.780 s). General path,
 dataclass, serialization, hashing and OS/library costs remain in other.
 Scheduling includes bare lock operations; its parallel thread-seconds also
 include waits and profiler-induced waiting, not just useful CPU work.
 No isolated Python parsing/chunking/scoring algorithm dominates this profile.
 
-As an **optimistic projection**, halving the shared SQLite area's 19.79%
-own-time share would correspond to approximately 1.787 s, or
-1.25% of the 50 ms P1 cold total, if the profile distribution
+As an **optimistic projection**, halving the shared SQLite area's 20.25%
+own-time share would correspond to approximately 2.045 s, or
+1.41% of the 50 ms P1 cold total, if the profile distribution
 transferred to unprofiled execution. This is not a measured optimization gain.
 A follow-up should count connections/queries and test document-scoped reuse
 without weakening identity/schema/ledger checks, leases or crash recovery.
@@ -155,8 +148,7 @@ The [SQLite connection boundary](../../../src/ayvu/kernel/sqlite/migrations.py)
 rechecks file identity, schema version, application ID and migration ledger for
 short transactions. These checks preserve invariants. Reducing their repetition
 requires a separately reviewed lifetime/transaction design, not removing safety
-checks from a hot loop. The harness's sandbox allowance is not a proposed
-production optimization.
+checks from a hot loop.
 
 Go, C++ and Rust would all introduce another runtime or FFI boundary, packaging
 and maintenance work. None eliminates SQLite transactions or filesystem calls

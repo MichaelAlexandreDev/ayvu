@@ -6,7 +6,6 @@ from io import BytesIO
 import os
 from pathlib import Path
 import socket
-import stat
 from threading import Lock
 import time
 from types import SimpleNamespace
@@ -73,33 +72,6 @@ def isolated(root):
             yield
         finally:
             os.chdir(old_cwd)
-
-
-@contextmanager
-def sandbox_ancestors(enabled):
-    """Explicit research-only allowance for immutable/sticky synthetic sandbox roots."""
-    if not enabled:
-        yield
-        return
-    from ayvu.kernel.sqlite import migrations
-    from ayvu.kernel.sqlite import MigrationError
-
-    def private_parents(path):
-        for item in path.parents:
-            try:
-                info = item.stat()
-            except FileNotFoundError:
-                continue
-            sandbox_root = (str(item) == '/' and stat.S_IMODE(info.st_mode) == 0o555)
-            sandbox_tmp = (str(item) == '/tmp' and stat.S_IMODE(info.st_mode) == 0o1777)
-            allowed_owner = info.st_uid in {0, os.getuid()} or (
-                info.st_uid == 65534 and (sandbox_root or sandbox_tmp))
-            if (not stat.S_ISDIR(info.st_mode) or not allowed_owner
-                    or (info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX)):
-                raise MigrationError('unsafe_path')
-
-    with patch.object(migrations, '_private_parents', private_parents):
-        yield
 
 
 class FakeTranslator:

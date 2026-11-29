@@ -22,10 +22,21 @@ def spike():
     return module
 
 
+@pytest.fixture(autouse=True)
+def safe_ancestors(tmp_path):
+    from ayvu.kernel.sqlite import SqliteMigrationRunner
+    probe = tmp_path / 'probe'
+    probe.mkdir()
+    result = SqliteMigrationRunner().migrate(probe / 'probe.sqlite', probe / 'backups')
+    if result.error == 'unsafe_path':
+        pytest.skip('sandbox ancestor ownership is refused by the real migration runner')
+    assert result.ok
+
+
 @pytest.fixture
 def quick(spike, tmp_path):
     output = tmp_path / 'results.json'
-    assert spike.main(['--quick', '--sandbox-ancestors', '--output', str(output)]) == 0
+    assert spike.main(['--quick', '--output', str(output)]) == 0
     return json.loads(output.read_text())
 
 
@@ -119,7 +130,7 @@ def test_all_product_writes_and_defaults_stay_in_temporary_root(spike, tmp_path,
     monkeypatch.setattr(spike.w, 'execute', checked)
     sys.addaudithook(audit)
     try:
-        spike.collect(root, quick=True, sandbox=True)
+        spike.collect(root, quick=True)
     finally:
         active[0] = False
     assert writes and any(p.suffix == '.sqlite' for p in writes)
@@ -133,29 +144,6 @@ def test_overlapping_translator_intervals_use_union(spike):
         meter.record(start, end)
     assert meter.summary() == dict(requests=4, translator_wall_seconds=6,
                                   translator_service_seconds=8)
-
-
-def test_sandbox_allowance_is_opt_in_and_rejects_other_unowned_parents(spike, tmp_path, monkeypatch):
-    from ayvu.kernel.sqlite import MigrationError, migrations
-    foreign = tmp_path / 'foreign'
-    foreign.mkdir(mode=0o700)
-    real_stat, original_checker = Path.stat, migrations._private_parents
-
-    def foreign_owner(path, *args, **kwargs):
-        info = real_stat(path, *args, **kwargs)
-        if path == foreign:
-            values = list(info)
-            values[4] = 65534
-            return os.stat_result(values)
-        return info
-
-    monkeypatch.setattr(Path, 'stat', foreign_owner)
-    with spike.w.sandbox_ancestors(False):
-        assert migrations._private_parents is original_checker
-    with spike.w.sandbox_ancestors(True):
-        with pytest.raises(MigrationError, match='unsafe_path'):
-            migrations._private_parents(foreign / 'synthetic.sqlite')
-    assert migrations._private_parents is original_checker
 
 
 def test_synthetic_profiler_roots_do_not_count_as_product_time(spike):

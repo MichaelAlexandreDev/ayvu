@@ -68,7 +68,6 @@ contains human-readable tables; `python -m json.tool` can expand the raw data.
 | `profile.areas` | Area call/function counts, summed self seconds and maximum function cumulative seconds |
 | `profile.worker_profiles` | Number of document task profiles merged into the coordinator profile |
 | `profile.profiler` | `cProfile`, or the Python 3.12+ stdlib `profile` fallback |
-| `sandbox_ancestor_adaptation` | Whether the explicit sandbox-only ancestor allowance was enabled |
 
 Areas are `html`, `chunking`, `strict_result`, `cache_sqlite`, `durable_sqlite`,
 `approved_memory_similarity`, `scheduling`, `epub_zip`, `sqlite_shared`,
@@ -94,30 +93,23 @@ SQLite fetch primitives remain in the shared SQLite group.
 
 ## Recorded timing example
 
-Linux x86_64, 12 reported logical CPUs, Python 3.12.12; qualified sandbox run.
+Linux x86_64, 12 reported logical CPUs, Python 3.12.12; native run of 2026-11-29, with another
+application using about two cores (load average 2.8 to 5.0).
 The 0/50 ms totals below are medians of three cold P1 runs. The decomposition
 uses the actual sample at the median 50 ms total, so its components add exactly.
 
 | Chapters | 0 ms total s | 50 ms total s | Paired fake s | Paired Ayvu s | Ayvu share |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 0.267 | 2.878 | 2.506 | 0.372 | 12.92% |
-| 100 | 2.733 | 28.657 | 25.083 | 3.573 | 12.47% |
-| 500 | 13.279 | 143.275 | 125.213 | 18.061 | 12.61% |
+| 10 | 0.396 | 2.939 | 2.504 | 0.435 | 14.80% |
+| 100 | 3.650 | 28.937 | 25.040 | 3.897 | 13.47% |
+| 500 | 17.517 | 145.408 | 125.206 | 20.201 | 13.89% |
 
-The noisy 500-chapter warm-memory case was repeated five more times, giving an
-eight-sample median of 11.801 s. Its cache was seeded at zero fake latency in
-fresh projects; the measured warm calls still use the 50 ms configuration and
-send no requests. Profiles and all timings are retained in the linked JSON.
+Profiles and all timings are retained in the linked JSON.
 
-## Sandbox qualification and limits
+## Limits
 
-This sandbox exposes `/` as UID 65534/mode 0555 and `/tmp` as UID 65534/mode
-1777. Production SQLite ancestor ownership checks correctly refuse them with
-`unsafe_path`. For **research only**, `--sandbox-ancestors` accepts those exact
-two metadata combinations in the ancestor check. It does not change `src/`,
-file checks, symlink checks, hardlink checks, mode checks, or database operations.
-The default command retains the original checker. Recorded sandbox results
-must be repeated natively before treating timings as deployment evidence.
+The production SQLite path checks refuse temporary folders whose ancestors belong to another user,
+as some agent sandboxes present them. The harness does not relax that check; its tests skip there.
 
 The fake's 50 ms latency is illustrative, not measured translator performance.
 It does not model token generation, queueing, rate limits, retries or contention

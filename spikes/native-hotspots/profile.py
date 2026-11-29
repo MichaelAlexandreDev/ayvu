@@ -67,12 +67,12 @@ def summarize(rows):
             for key, group in groups.items()]
 
 
-def collect(root, *, quick=False, repetitions=3, sizes=None, latencies=None, sandbox=False):
+def collect(root, *, quick=False, repetitions=3, sizes=None, latencies=None):
     sizes = sizes or ([2] if quick else [10, 100, 500])
     latencies = latencies if latencies is not None else ([0, 1] if quick else [0, 50])
     repetitions = 1 if quick else repetitions
     rows, diagnostics = [], []
-    with w.isolated(root), w.sandbox_ancestors(sandbox):
+    with w.isolated(root):
         # Warm imports outside measured calls, still inside the isolated environment.
         import ayvu.composition.cli  # noqa: F401
         for index, (chapters, workers, memory, latency, repeat) in enumerate(cases(sizes, latencies, repetitions)):
@@ -94,7 +94,6 @@ def collect(root, *, quick=False, repetitions=3, sizes=None, latencies=None, san
                 python=platform.python_version(), sizes=sizes, latencies_ms=latencies,
                 repetitions=repetitions, samples=rows, medians=summarize(rows), diagnostics=diagnostics,
                 area_names=list(m.AREAS), memory_fixture='empty_approved_store',
-                sandbox_ancestor_adaptation=sandbox,
                 timing='unprofiled; translator wall is union of request intervals; Ayvu is residual',
                 area_units='profiled thread-seconds; self additive across threads, cumulative maxima non-additive')
 
@@ -123,8 +122,6 @@ def main(argv=None):
     parser.add_argument('--sizes', type=int, nargs='+')
     parser.add_argument('--latencies-ms', type=float, nargs='+')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--sandbox-ancestors', action='store_true',
-                        help='research only: allow exact UID-65534 sandbox / and /tmp ancestors')
     args = parser.parse_args(argv)
     if args.repetitions < 1 or any(n < 1 or n > 500 for n in args.sizes or []):
         parser.error('repetitions must be positive; sizes must be between 1 and 500')
@@ -133,7 +130,7 @@ def main(argv=None):
     output = args.output.resolve()
     with tempfile.TemporaryDirectory(prefix='ayvu-native-synthetic-') as temporary:
         result = collect(Path(temporary), quick=args.quick, repetitions=args.repetitions,
-                         sizes=args.sizes, latencies=args.latencies_ms, sandbox=args.sandbox_ancestors)
+                         sizes=args.sizes, latencies=args.latencies_ms)
     output.write_text(encode_report(result), encoding='utf-8')
     return 0
 
