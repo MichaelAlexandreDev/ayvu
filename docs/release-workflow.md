@@ -107,6 +107,11 @@ Debian trixie, Fedora 43 e Arch, cada um com o Python do sistema, mais o alvo
   glossarios, `.ayvu-pessoal/`, arquivos de agente) nunca entra no container.
 - Os testes rodam sem rede (`--network none`), como usuario comum, e o container
   e removido no fim.
+- Uma etapa 2 por vez para cada usuario: uma segunda execucao do script sai com
+  status 3 enquanto a primeira roda (#336). Etapas em paralelo carregavam a maquina
+  ate estourar prazos de testes que passam sozinhos. Os testes mantem os prazos de
+  producao (nenhum multiplicador): sob carga nativa pesada (quatro suites ao mesmo
+  tempo, com CPU e disco carregados, ou presas a 2 nucleos) nenhum prazo estourou.
 
 Windows e macOS nao rodam em Docker. Eles entram com o trabalho de release do
 Desktop.
