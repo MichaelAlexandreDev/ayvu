@@ -9,6 +9,13 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Adicionado
 
+- Perfil opt-in `--performance-profile auto` (#102): mede frases sintéticas em um tradutor local e escolhe
+  configurações conservadoras, respeitando o teto do provedor e as opções explícitas. O plano mostra a
+  escolha e o motivo; dry-run não envia nada. O tamanho de trecho continua o do `standard`, para que
+  uma medição diferente não traduza o livro de novo. Provedores remotos/pagos, rede `none` e `cache-only` são
+  recusados com orientação para usar `standard`. O benchmark não lê texto do livro, não grava traduções
+  no cache nem cria proveniência; o padrão continua `standard`.
+
 - Estilo de tradução escolhido pelo leitor, a partir de amostras conferidas do livro (#419): com um tradutor LLM
   (Ollama, Claude ou OpenAI), `ayvu perfil livro.epub --samples` mostra dois trechos do livro (um narrativo e um
   com diálogo, de 100 palavras ou mais; num livro curto, os mais longos, e o Ayvu avisa) traduzidos em três estilos:

@@ -342,6 +342,7 @@ def test_frozen_post_predecessor_cli_contract_with_explicit_159_and_162_addition
             default=False, nargs=1, multiple=False, envvar=None, type='boolean', choices=None, is_flag=True, help=help_text)]
         translate.remove(added[0])
     changed_help = {
+        'performance_profile_name': 'Performance profile: low, standard, high, custom, or auto (synthetic local benchmark).',
         'translation_memory': 'Enable translation memory: approved repository in rich/v2; legacy cache fuzzy reuse without a model label. Off by default.',
         'tm_apply_threshold': 'Similarity threshold (0-1). Rich/v2 fuzzy auto-apply also requires --tm-conservative-auto-apply and at least 0.98.',
         'tm_suggest_threshold': 'Minimum similarity for a review suggestion (0-1). Rich/v2 fuzzy matches are suggestions by default.',
@@ -367,7 +368,7 @@ def test_matrix_covers_every_current_presentation_helper_and_compatibility_deleg
         symbols.extend(re.findall(r'`([^`]+)`', helpers))
     # The presenter's helpers: app.py and the modules REF-14 splits out of it (contracts and progress are not here).
     cli = ROOT / 'src/ayvu/interfaces/cli'
-    files = [cli / 'app.py', cli / 'render.py', cli / 'options.py', cli / 'settings.py', cli / 'report.py', cli / 'output.py', cli / 'plan.py', cli / 'translate_options.py', cli / 'run_messages.py', cli / 'run_support.py', cli / 'run.py', cli / 'batch.py', cli / 'preview.py', *sorted((cli / 'commands').glob('*.py')), *sorted((cli / 'guided').glob('*.py'))]
+    files = [cli / 'app.py', cli / 'render.py', cli / 'options.py', cli / 'settings.py', cli / 'report.py', cli / 'output.py', cli / 'plan.py', cli / 'translate_options.py', cli / 'automatic_performance.py', cli / 'run_messages.py', cli / 'run_support.py', cli / 'run.py', cli / 'batch.py', cli / 'preview.py', *sorted((cli / 'commands').glob('*.py')), *sorted((cli / 'guided').glob('*.py'))]
     actual = {node.name for path in files for node in ast.parse(path.read_text()).body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
     assert len(symbols) == len(set(symbols)), 'helper classified more than once'
     assert set(symbols) == actual, 'unmapped or stale presentation helper'

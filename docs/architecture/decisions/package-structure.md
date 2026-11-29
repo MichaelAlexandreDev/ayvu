@@ -259,6 +259,7 @@ src/ayvu/
                    style_sampler)
   projects/        model, service, store, schema, consent, usage, book_files, work_profile_store, translation_style_store; profiles/ (model, service, store, glossary_store)
   translation/     ports, plan, pipeline, engine, document, chunking, preflight, project, batch, batch_output, report, usage;
+                   performance, performance_benchmark;
                    stages/ (memory_retrieval); context/ (model, execution, source)
   review/          application, exchange, exchange_model, exchange_parts, exchange_mapping,
                    exchange_codec, exchange_files, csv_export, csv_import; ai_review, ai_review_model, ai_review_cache;
@@ -266,7 +267,7 @@ src/ayvu/
                    local_files, local_context, local_packages, local_start, local_operations, local_ai_review,
                    local_decisions, local_progress
   recovery/        service, store, checkpoint, checkpoint_scan
-  composition/     cli, desktop, editions (later); builders/ (including checkpoint and translator selection)
+  composition/     cli, desktop, editions (later); builders/ (including checkpoint, translator selection and performance probes)
   interfaces/      cli/ (app, commands/, render, progress); desktop/; server/ (later)
 ```
 

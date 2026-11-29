@@ -370,3 +370,9 @@ def remote_egress_notice(translator_name):
 
 def revoke_remote_consent(processing_dir, target, translator=None):
     return remote_consent.revoke_remote_consent(processing_dir, target, translator)
+
+
+def automatic_performance(**configuration):
+    from .builders.performance import automatic_performance as tune
+
+    return tune(**configuration)

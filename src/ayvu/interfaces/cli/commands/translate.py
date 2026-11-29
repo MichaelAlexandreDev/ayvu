@@ -8,6 +8,7 @@ import typer
 from ....kernel import DEFAULT_PERFORMANCE_PROFILE, UserMode
 from ....network import NetworkPolicy
 
+from ..automatic_performance import automatic_controls
 from ..options import DEFAULT_CACHE_PATH, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
 
 # Typer ships its own click, so the parameter source is compared by name. An explicit value
@@ -66,7 +67,7 @@ def translate(
     performance_profile_name: str = typer.Option(
         DEFAULT_PERFORMANCE_PROFILE,
         "--performance-profile",
-        help="Performance profile: low, standard, high, or custom.",
+        help="Performance profile: low, standard, high, custom, or auto (synthetic local benchmark).",
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Process without writing translated EPUB."),
     fail_fast: bool = typer.Option(False, "--fail-fast", help="Stop at the first chapter/text error."),
@@ -173,7 +174,7 @@ def translate(
         performance_profile_name, workers, requests_per_second, retries,
         retry_backoff, retry_backoff_max, chunk_limit, mode,
     )
-    selected = _command_translator(profile_name, mode, translator_name, model, url, dry_run, cache_only,
+    selected, execution_controls = _command_translator(profile_name, mode, translator_name, model, url, dry_run, cache_only,
                                    ctx, tm_options, execution_controls)
 
     if len(epub_list) > 1:
@@ -286,7 +287,7 @@ def _command_translator(profile_name, mode, translator_name, model, url, dry_run
         tm_options, selected.config, selected.translator, workers=controls.workers, cache_only=cache_only, mode=mode,
         explicit_apply_threshold=getattr(ctx.get_parameter_source("tm_apply_threshold"), "name", "DEFAULT") not in _DEFAULT_SOURCES,
     )
-    return selected
+    return selected, automatic_controls(ctx, selected, controls, tm_options)
 
 
 def _command_inputs(epub_list, output, output_dir, review_output, missing_output, mode,

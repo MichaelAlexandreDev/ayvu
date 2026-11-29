@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -274,6 +274,10 @@ PERFORMANCE_PROFILES: dict[str, PerformanceProfile] = {
         description="Start from standard settings and rely on explicit CLI overrides.",
     ),
 }
+
+# Auto is an admission mode. Only its resolved preset reaches translation identity.
+PERFORMANCE_PROFILES['auto'] = replace(PERFORMANCE_PROFILES['standard'], name='auto',
+                                       description='Measure synthetic local requests before choosing a preset.')
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,8 @@
 """Admission and guided setup share composition's model-label rule (REF-18 step 4)."""
+from .architecture_performance_edges import PERFORMANCE_EDGES
+
 MODEL_LABEL_EDGES = {
+    *PERFORMANCE_EDGES,
     ("ayvu.composition.builders.providers", "ayvu.preferences.model"),
     ("ayvu.composition.builders.providers", "ayvu.translation.errors"),
     ("ayvu.composition.builders.providers", "ayvu.composition.builders.selection"),

@@ -77,6 +77,7 @@ FEATURES = (
     _definition(Feature.TRANSLATION_SUMMARY, "1.12", "interfaces.cli.report._print_report", Feature.TRANSLATE_EPUB),
     _definition(Feature.TEST_TRANSLATOR, "3.6", "interfaces.cli.commands.translator.test_translator"),
     _definition(Feature.FULL_REPORT, "1.12", "composition.cli.publish_cli_report", Feature.TRANSLATION_SUMMARY),
+    # Covers every PERFORMANCE_PROFILES value, including opt-in auto; Lite keeps its fixed preset.
     _definition(Feature.PERFORMANCE_PROFILE_SELECTION, "3.1", "kernel.values.PerformanceProfile", Feature.TRANSLATE_EPUB),
     _definition(Feature.BATCH_TRANSLATION, "1.3", "composition.cli.translate_batch", Feature.TRANSLATE_EPUB),
     _definition(Feature.CHAPTER_SELECTION, "1.4", "composition.cli.resolve_chapter_selection", Feature.TRANSLATE_EPUB),

@@ -81,6 +81,7 @@ The operating contracts of each module.
 | [Translation context](modules/translation-context.md) |
 | [Project translation](modules/translation-project.md) |
 | [Translation pipeline](modules/translation.md) |
+| [Automatic tuning](modules/translation-performance.md) |
 
 ## Cross-cutting
 

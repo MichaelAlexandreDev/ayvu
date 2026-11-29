@@ -256,8 +256,8 @@ degraded, unknown, no route, unsupported, indeterminate, cancelled, deadline exp
 requirement is rejected from static facts, with no I/O and before the network decision is checked.
 Unknown or configuration-dependent requirements yield `indeterminate`, never implicit support.
 
-**`test_provider` is the only operation that sends text**, the known `Hello world`, and only because
-a person asked for that test.
+**Within discovery, only `test_provider` sends text**, the known `Hello world`, on explicit request.
+Opt-in automatic tuning also sends synthetic text outside discovery; see [performance](../../guide/performance.md).
 
 **Freshness** is `fresh`, `cached` or `unknown`. `availability` reuses earlier evidence only if asked
 to and only before it expires, and `describe` reports expired evidence as unknown.
