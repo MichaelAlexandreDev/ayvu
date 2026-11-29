@@ -40,12 +40,21 @@ def test_measured_stats_and_strict_synthetic_requests(monkeypatch):
     assert session.posts == [SYNTHETIC_TEXT] * 5
 
 
-@pytest.mark.parametrize('failure', ['timeout', 429, 500, 'invalid'])
+@pytest.mark.parametrize('failure', [429, 500, 'invalid'])
 def test_first_failure_selects_low_without_retry_or_leaking_response(monkeypatch, failure):
     result, session = tuned(monkeypatch, failure=failure)
     assert (result.choice.profile.name, result.choice.reason) == ('low', 'failure')
     assert len(session.posts) == 1
-    assert result.levels[0].failures == 1
+    assert (result.levels[0].failures, result.levels[0].timeouts) == (1, 0)
+    assert 'PRIVATE_RESPONSE' not in repr(result)
+
+
+def test_a_probe_that_runs_out_of_time_is_slow_not_broken(monkeypatch):
+    # A local model that is still loading answers after the benchmark's per-call timeout.
+    result, session = tuned(monkeypatch, failure='timeout')
+    assert (result.choice.profile.name, result.choice.reason) == ('low', 'timeout')
+    assert len(session.posts) == 1
+    assert (result.levels[0].failures, result.levels[0].timeouts) == (0, 1)
     assert 'PRIVATE_RESPONSE' not in repr(result)
 
 

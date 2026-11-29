@@ -50,6 +50,7 @@ def automatic_controls(ctx, selected, controls, memory):
         effective = replace(effective, chunk_limit=PERFORMANCE_PROFILES['standard'].chunk_limit)
     translate_options._validate_worker_options(effective.workers, memory, mode)
     reasons = {'failure': 'falha no benchmark', 'slow': 'latência sequencial alta',
+               'timeout': 'tradutor lento: um pedido de teste passou do tempo do benchmark',
                'budget': 'limite do benchmark atingido', 'dry_run': 'seria medido ao traduzir; nada enviado'}
     reason = reasons.get(choice.reason, f'{choice.profile.workers} pedido(s) simultâneo(s) sem falhas, '
                                        f'vazão {choice.throughput_ratio:.1f}×')

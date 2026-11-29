@@ -14,6 +14,11 @@ SYNTHETIC_TEXT = (
 ) * 4 + '__AYVU_TAG_0__sample__AYVU_TAG_1__ __AYVU_PROTECTED_0__'
 
 
+# A probe returns True on a valid result, False on a failure, or PROBE_TIMEOUT when the call ran
+# out of its share of the benchmark budget.
+PROBE_TIMEOUT = 'timeout'
+
+
 @dataclass(frozen=True)
 class BenchmarkRun:
     levels: tuple[BenchmarkLevel, ...]
@@ -23,10 +28,11 @@ class BenchmarkRun:
 def _sample(probe, clock):
     started = clock()
     try:
-        succeeded = probe()
+        outcome = probe()
     except Exception:
-        succeeded = False
-    return max(clock() - started, 0.000001), not succeeded
+        outcome = False
+    outcome = outcome if outcome == PROBE_TIMEOUT else bool(outcome)
+    return max(clock() - started, 0.000001), outcome
 
 
 def measure_performance(probe, max_workers, *, clock, deadline, translation_memory=False) -> BenchmarkRun:
@@ -46,19 +52,21 @@ def measure_performance(probe, max_workers, *, clock, deadline, translation_memo
                 if clock() >= deadline:
                     return BenchmarkRun(tuple(levels), True)
                 samples.append(_sample(probe, clock))
-                if samples[-1][1]:
+                if samples[-1][1] is not True:
                     break
         else:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = [pool.submit(_sample, probe, clock) for _ in range(workers)]
                 samples = [future.result() for future in futures]
         elapsed = max(clock() - started, 0.000001)
-        failures = sum(failed for _, failed in samples)
-        levels.append(BenchmarkLevel(workers, median(t for t, _ in samples),
-                                     max(t for t, _ in samples), failures, (len(samples) - failures) / elapsed))
+        failures = sum(outcome is False for _, outcome in samples)
+        timeouts = sum(outcome == PROBE_TIMEOUT for _, outcome in samples)
+        succeeded = len(samples) - failures - timeouts
+        levels.append(BenchmarkLevel(workers, median(t for t, _ in samples), max(t for t, _ in samples),
+                                     failures, succeeded / elapsed, timeouts))
         if clock() >= deadline:
             return BenchmarkRun(tuple(levels), True)
-        if failures:
+        if failures or timeouts:
             break
         choice = choose_performance(levels, max_workers, translation_memory=translation_memory)
         if choice.reason == 'slow' or choice.profile.workers != workers:

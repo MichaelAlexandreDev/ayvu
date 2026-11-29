@@ -4,8 +4,8 @@ import pytest
 from ayvu.translation import BenchmarkLevel, choose_performance, performance_levels
 
 
-def level(workers, throughput, maximum=1.0, failures=0, median=1.0):
-    return BenchmarkLevel(workers, median, maximum, failures, throughput)
+def level(workers, throughput, maximum=1.0, failures=0, median=1.0, timeouts=0):
+    return BenchmarkLevel(workers, median, maximum, failures, throughput, timeouts)
 
 
 @pytest.mark.parametrize('cap,memory,expected', [(1, False, (1,)), (2, False, (1, 2)),
@@ -21,6 +21,8 @@ def test_levels_never_raise_provider_or_memory_ceiling(cap, memory, expected):
     ([level(1, 1), level(2, 1.3), level(4, 2)], 2, False, False, 'high', 2, 'measured'),
     ([level(1, 1), level(2, 1.5), level(4, 3, maximum=3.1)], 4, False, False, 'high', 2, 'measured'),
     ([level(1, 1), level(2, 2, failures=1)], 4, False, False, 'low', 1, 'failure'),
+    ([level(1, 0, timeouts=1)], 4, False, False, 'low', 1, 'timeout'),
+    ([level(1, 0, failures=1, timeouts=1)], 4, False, False, 'low', 1, 'failure'),
     ([level(1, 0.1, maximum=9, median=9)], 4, False, False, 'low', 1, 'slow'),
     ([level(1, 1)], 4, False, True, 'low', 1, 'budget'),
     ([level(1, 1), level(2, 2), level(4, 4)], 1, False, False, 'standard', 1, 'measured'),

@@ -18,7 +18,7 @@ from ...providers.ollama.chat import OllamaChatModel
 from ...providers.ollama.client import OllamaClient
 from ...providers.ollama.discovery import find_model, ollama_producer
 from ...providers.session import CliProviderSession
-from ...translation import SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
+from ...translation import PROBE_TIMEOUT, SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
 from .ollama import OllamaSettings, ollama_url
 
 BENCHMARK_SECONDS = 20.0
@@ -108,6 +108,8 @@ def automatic_performance(*, translator_name, url, language_pair, model=None, ti
                 request = TranslationProviderRequest(str(uuid4()), SYNTHETIC_TEXT,
                                                      language_pair.source, language_pair.target)
                 result = execute(provider, request)
+                if result.failure is not None and result.failure.code == 'provider_timeout':
+                    return PROBE_TIMEOUT
                 return (result.status is ProviderStatus.SUCCEEDED
                         and protected_content_is_intact(SYNTHETIC_TEXT, result.text))
             finally:

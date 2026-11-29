@@ -11,6 +11,8 @@ class BenchmarkLevel:
     maximum_seconds: float
     failures: int
     requests_per_second: float
+    # Probes that ran out of the benchmark's per-call time: a slow translator, not a broken one.
+    timeouts: int = 0
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,8 @@ def choose_performance(levels, max_workers: int, *, translation_memory: bool = F
         return PerformanceChoice(low, 'budget')
     if not levels or any(level.failures for level in levels):
         return PerformanceChoice(low, 'failure')
+    if any(level.timeouts for level in levels):
+        return PerformanceChoice(low, 'timeout')
     sequential = levels[0]
     # The standard retry patience is also the upper bound for a healthy sequential probe.
     if sequential.median_seconds >= standard.retry_backoff_max:

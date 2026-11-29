@@ -59,7 +59,10 @@ Without `--chunk-limit`, `auto` keeps the `standard` chunk limit whatever preset
 The benchmark measures median and maximum latency, failed results and successful requests per second.
 It stops at the first failed level or level without a qualifying improvement. Any timeout, 429, 5xx,
 invalid result, exhausted budget or sequential median latency of at least the `standard` maximum retry
-backoff (currently 8 seconds) selects `low`. Otherwise it starts at `standard` and accepts each next
+backoff (currently 8 seconds) selects `low`. The plan tells a timeout apart from a
+failure: each probe gets at most half of the remaining budget (10 seconds for the first one), so a
+local model that is still loading, or slow on this machine, is reported as a slow translator, not a
+broken one. Otherwise it starts at `standard` and accepts each next
 worker level only with at least 30% more throughput and maximum latency at most three times the
 sequential maximum. Accepted parallel levels use the `high` operational settings with the measured worker count,
 including 2 when 4 is slower. The plan shows the choice, the reason and the throughput ratio.
