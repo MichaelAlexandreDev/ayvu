@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 import stat
-import tempfile
 from pathlib import Path
 
 from .admin import ExportReceipt, checkpoint, report
@@ -14,7 +13,7 @@ from .interchange import write_envelope
 from .admin import validate_payload
 from . import admin_store as legacy_storage
 from .admin_v2_queries import _administration_connection, _scope, _table_exists, _tables, _validate_stored_sizes, _where
-from .admin_v2_files import _file_identity, _publication_backup, _publish_new_owned, _safe_file, _unlink_owned, _verify_owned
+from .admin_v2_files import _create_owned_stage, _file_identity, _publication_backup, _publish_new_owned, _safe_file, _unlink_owned, _verify_owned
 from .admin_v2_records import _LEGACY_FIELDS
 
 
@@ -49,9 +48,7 @@ def _export(self, request, *, legacy_errors=False):
     try:
         checkpoint(request, 'cache_before_read')
         path, cache, target_identity, target_mode, parent_identity, cache_identity = _export_target_snapshot(request)
-        fd, name = tempfile.mkstemp(prefix='.ayvu-cache-export-', dir=path.parent)
-        staged_info = os.fstat(fd)
-        staged_identity = (staged_info.st_dev, staged_info.st_ino)
+        fd, name, staged_identity = _create_owned_stage(path.parent, '.ayvu-cache-export-')
         with os.fdopen(fd, 'wb') as stream:
             format_version, count = _write_export_payload(stream, cache, request)
             stream.flush()
