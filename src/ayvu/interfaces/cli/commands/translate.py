@@ -164,22 +164,9 @@ def translate(
     """Translate EPUB visible text while preserving EPUB structure."""
     mode = ctx.obj.get("mode", UserMode.DEVELOPER)
     epub_list = list(epub_paths)
-    translate_options._validate_translate_command_options(
-        epub_paths=epub_list,
-        output=output,
-        output_dir=output_dir,
-        review_output=review_output,
-        missing_output=missing_output,
-        mode=mode,
+    resolved_output_dir, chapter_selection = _command_inputs(
+        epub_list, output, output_dir, review_output, missing_output, mode, cache_only, require_full_cache, chapters,
     )
-    translate_options._validate_cache_only_options(
-        cache_only=cache_only,
-        require_full_cache=require_full_cache,
-        missing_output=missing_output,
-        mode=mode,
-    )
-    resolved_output_dir = translate_options._resolve_translation_output_dir(output_dir, mode=mode)
-    chapter_selection = translate_options._parse_chapter_selection(chapters, mode=mode)
     tm_options = _memory_options(translation_memory, tm_apply_threshold, tm_suggest_threshold,
                                  tm_conservative_auto_apply, tm_legacy_cache_compatibility, mode)
     execution_controls = _execution_controls(
@@ -300,3 +287,25 @@ def _command_translator(profile_name, mode, translator_name, model, url, dry_run
         explicit_apply_threshold=getattr(ctx.get_parameter_source("tm_apply_threshold"), "name", "DEFAULT") not in _DEFAULT_SOURCES,
     )
     return selected
+
+
+def _command_inputs(epub_list, output, output_dir, review_output, missing_output, mode,
+                    cache_only, require_full_cache, chapters):
+    """Validate input/output combinations before selecting execution resources."""
+    translate_options._validate_translate_command_options(
+        epub_paths=epub_list,
+        output=output,
+        output_dir=output_dir,
+        review_output=review_output,
+        missing_output=missing_output,
+        mode=mode,
+    )
+    translate_options._validate_cache_only_options(
+        cache_only=cache_only,
+        require_full_cache=require_full_cache,
+        missing_output=missing_output,
+        mode=mode,
+    )
+    resolved_output_dir = translate_options._resolve_translation_output_dir(output_dir, mode=mode)
+    chapter_selection = translate_options._parse_chapter_selection(chapters, mode=mode)
+    return resolved_output_dir, chapter_selection
