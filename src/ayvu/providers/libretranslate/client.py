@@ -4,12 +4,12 @@ import time
 import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Protocol
 
 import requests
 
 from ...network import NetworkPolicy, NetworkPolicyError, resolve_network_policy
 from ...network.http import NetworkAuthorization, create_http_session
+from .wire import HttpSession, LibreTranslatePayload
 
 
 SUPPORTED_TRANSLATORS = ("libretranslate",)
@@ -120,32 +120,6 @@ class RoutedTranslator(Translator):
         assert intermediate is not None
         first = self._base.translate(text, source, intermediate)
         return self._base.translate(first, intermediate, target)
-
-
-class HttpSession(Protocol):
-    def close(self) -> None:
-        pass
-
-    def get(self, url: str, *, timeout: float, allow_redirects: bool) -> requests.Response:
-        pass
-
-    def post(self, url: str, *, json: dict[str, str], timeout: float, allow_redirects: bool) -> requests.Response:
-        pass
-
-
-@dataclass(frozen=True, repr=False)
-class LibreTranslatePayload:
-    text: str
-    source: str
-    target: str
-
-    def as_json(self) -> dict[str, str]:
-        return {
-            "q": self.text,
-            "source": self.source,
-            "target": self.target,
-            "format": "text",
-        }
 
 
 @dataclass(frozen=True)

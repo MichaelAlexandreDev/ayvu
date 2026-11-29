@@ -254,7 +254,7 @@ src/ayvu/
   knowledge/       cache/ (identity, schema, protocol_names, legacy_schema, legacy_format, legacy_stream, legacy_admin_store, repository, interchange, admin, admin_store, admin_v2_store, admin_v2_queries, admin_v2_files, admin_v2_export, admin_v2_records, admin_v2_import);
                    memory/ (fuzzy; approved/ model, service, store); glossary/ (rules, catalog, catalog_store)
   providers/       ports, capabilities, discovery, service, network, session, prices, translator_settings;
-                   libretranslate/ (client, adapter); anthropic/ (adapter, model, wire); openai/ (adapter, model, wire); llm/ (model, prompt, batching, output, failures, facts, settings, core, calls, estimate, schema,
+                   libretranslate/ (client, wire, adapter); anthropic/ (adapter, model, wire); openai/ (adapter, model, wire); llm/ (model, prompt, batching, output, failures, facts, settings, core, calls, estimate, schema,
                    review, review_prompt, review_output, work_profile, profile_prompt, profiler, style, style_passages,
                    style_sampler)
   projects/        model, service, store, schema, consent, usage, book_files, work_profile_store, translation_style_store; profiles/ (model, service, store, glossary_store)

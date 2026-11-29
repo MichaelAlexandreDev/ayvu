@@ -59,8 +59,8 @@ succeeded, so it never hides the block's error.
 
 ### LibreTranslate compatibility adapter
 
-Payload, route and call order, retries, backoff, timeout and rate limiting stay inside
-the wrapped translator. Each `create` invokes the translator factory once, so each
+Payload (`wire`), route and call order, retries, backoff, timeout and rate limiting stay
+inside the wrapped translator. Each `create` invokes the translator factory once, so each
 parallel task keeps its own HTTP session, while a rate limiter given to that factory stays
 shared, as it is today.
 

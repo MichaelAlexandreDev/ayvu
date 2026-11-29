@@ -192,6 +192,7 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.providers.libretranslate.adapter", "ayvu.providers.ports"),
     ("ayvu.providers.libretranslate.adapter", "ayvu.providers.service"),
     ("ayvu.providers.libretranslate.adapter", "ayvu.providers.libretranslate.client"),
+    ("ayvu.providers.libretranslate.client", "ayvu.providers.libretranslate.wire"),
     ("ayvu.projects.schema", "ayvu.provenance.model"),
     ("ayvu.projects.schema", "ayvu.provenance.store"),
     ("ayvu.provenance.service", "ayvu.provenance.model"),
