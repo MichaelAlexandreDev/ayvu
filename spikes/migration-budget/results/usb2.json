@@ -1,0 +1,4489 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+    "logical_cores": 12,
+    "architecture": "x86_64",
+    "kernel": "6.18.65-1-lts",
+    "system": "Linux",
+    "filesystem": "overlay",
+    "filesystem_device": {
+      "major": 0,
+      "minor": 56
+    },
+    "python": "3.14.10"
+  },
+  "settings": {
+    "label": "usb2",
+    "repetitions": 5,
+    "project_sizes": [
+      0,
+      100,
+      500,
+      2000
+    ],
+    "memory_sizes": [
+      0,
+      1000,
+      10000
+    ],
+    "read_bps": 31457280,
+    "write_bps": 10485760,
+    "read_iops": 1000,
+    "write_iops": 150,
+    "cpus": null,
+    "budget_seconds": 5.0,
+    "busy_timeout_seconds": 0.5,
+    "page_cache": "cold: each copy is evicted before its open"
+  },
+  "results": [
+    {
+      "database": "project",
+      "size": 0,
+      "scenario": "created",
+      "population": {},
+      "target_version": 7,
+      "median_seconds": 0.19596489899777225,
+      "worst_seconds": 0.2066270989998884,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00019629000234999694,
+          "worst_seconds": 0.0002221670038125012
+        },
+        "connect": {
+          "median_seconds": 0.000603285003307974,
+          "worst_seconds": 0.024055814999883296
+        },
+        "integrity": {
+          "median_seconds": 0.000645882999378955,
+          "worst_seconds": 0.0007084680000843946
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0002582640008768067,
+          "worst_seconds": 0.0003248449975217227
+        },
+        "apply": {
+          "median_seconds": 0.10873452500163694,
+          "worst_seconds": 0.20115251999595785
+        },
+        "fsync_file": {
+          "median_seconds": 0.0009714299994811881,
+          "worst_seconds": 0.09583133799969801
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012334500024735462,
+          "worst_seconds": 0.09458602699669427
+        },
+        "other": {
+          "median_seconds": 0.001429837997420691,
+          "worst_seconds": 0.0015256260012392886
+        }
+      },
+      "dominant_step": "apply",
+      "status_counts": {
+        "created": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.13726868600133457,
+          "steps_seconds": {
+            "lock": 0.0002117570002155844,
+            "connect": 0.024055814999883296,
+            "integrity": 0.0006180119999044109,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00023631400108570233,
+            "apply": 0.10873452500163694,
+            "fsync_file": 0.0009283609979320318,
+            "fsync_directory": 0.0009582759994373191,
+            "other": 0.0015256260012392886
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002117570002155844,
+            "connect": 0.024055814999883296,
+            "integrity": 0.0006180119999044109,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0009515330020803958,
+            "apply": 0.10894023199944058,
+            "fsync_file": 0.0009283609979320318,
+            "fsync_directory": 0.0009582759994373191,
+            "other": 0.0015256260012392886
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.19539677699867752,
+          "steps_seconds": {
+            "lock": 0.00019629000234999694,
+            "connect": 0.0004750600019178819,
+            "integrity": 0.0005555569987336639,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00024057100381469354,
+            "apply": 0.0970736740018765,
+            "fsync_file": 0.0009320880017185118,
+            "fsync_directory": 0.09458602699669427,
+            "other": 0.0013375099915720057
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00019629000234999694,
+            "connect": 0.0004750600019178819,
+            "integrity": 0.0005555569987336639,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0009690050028439146,
+            "apply": 0.09718955600328627,
+            "fsync_file": 0.0009320880017185118,
+            "fsync_directory": 0.09458602699669427,
+            "other": 0.0013375099915720057
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.20121036699856631,
+          "steps_seconds": {
+            "lock": 0.00018559999807621352,
+            "connect": 0.000603285003307974,
+            "integrity": 0.000645882999378955,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0002582640008768067,
+            "apply": 0.10098947799997404,
+            "fsync_file": 0.09583133799969801,
+            "fsync_directory": 0.0012666809998336248,
+            "other": 0.001429837997420691
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018559999807621352,
+            "connect": 0.000603285003307974,
+            "integrity": 0.000645882999378955,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0011035220013582148,
+            "apply": 0.10113026600083685,
+            "fsync_file": 0.09583133799969801,
+            "fsync_directory": 0.0012666809998336248,
+            "other": 0.001429837997420691
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.2066270989998884,
+          "steps_seconds": {
+            "lock": 0.0002221670038125012,
+            "connect": 0.000630054000794189,
+            "integrity": 0.0007084680000843946,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0002908040005422663,
+            "apply": 0.20115251999595785,
+            "fsync_file": 0.0009714299994811881,
+            "fsync_directory": 0.0012315759995544795,
+            "other": 0.0014200799996615387
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002221670038125012,
+            "connect": 0.000630054000794189,
+            "integrity": 0.0007084680000843946,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0011958409995713737,
+            "apply": 0.2013280119972478,
+            "fsync_file": 0.0009714299994811881,
+            "fsync_directory": 0.0012315759995544795,
+            "other": 0.0014200799996615387
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.19596489899777225,
+          "steps_seconds": {
+            "lock": 0.00018970699966303073,
+            "connect": 0.0005968530022073537,
+            "integrity": 0.000667914002406178,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0003248449975217227,
+            "apply": 0.19031305499811424,
+            "fsync_file": 0.001203724998049438,
+            "fsync_directory": 0.0012334500024735462,
+            "other": 0.0014353499973367434
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018970699966303073,
+            "connect": 0.0005968530022073537,
+            "integrity": 0.000667914002406178,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0011806330003309995,
+            "apply": 0.19045199999891338,
+            "fsync_file": 0.001203724998049438,
+            "fsync_directory": 0.0012334500024735462,
+            "other": 0.0014353499973367434
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 110592
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 0,
+      "scenario": "unchanged",
+      "population": {
+        "artifacts": 0,
+        "jobs": 0,
+        "provenance": 0,
+        "usage": 0,
+        "usage_omitted": false
+      },
+      "target_version": 7,
+      "median_seconds": 0.0019877209997503087,
+      "worst_seconds": 0.0026669059989217203,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.0001827039995987434,
+          "worst_seconds": 0.000342447998264106
+        },
+        "connect": {
+          "median_seconds": 0.00039817000288167037,
+          "worst_seconds": 0.0006170599990582559
+        },
+        "integrity": {
+          "median_seconds": 0.0005113170009281021,
+          "worst_seconds": 0.0005697039996448439
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0008429129957221448,
+          "worst_seconds": 0.0011376940019545145
+        }
+      },
+      "dominant_step": "other",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.002027855000051204,
+          "steps_seconds": {
+            "lock": 0.00018172300042351708,
+            "connect": 0.000496338998345891,
+            "integrity": 0.0005383659990911838,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008114270021906123
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018172300042351708,
+            "connect": 0.000496338998345891,
+            "integrity": 0.0005383659990911838,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008114270021906123
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.0017167349978990387,
+          "steps_seconds": {
+            "lock": 0.00015516400526394136,
+            "connect": 0.0003723820009327028,
+            "integrity": 0.00041802600026130676,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0007711629914410878
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00015516400526394136,
+            "connect": 0.0003723820009327028,
+            "integrity": 0.00041802600026130676,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0007711629914410878
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.0026669059989217203,
+          "steps_seconds": {
+            "lock": 0.000342447998264106,
+            "connect": 0.0006170599990582559,
+            "integrity": 0.0005697039996448439,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011376940019545145
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.000342447998264106,
+            "connect": 0.0006170599990582559,
+            "integrity": 0.0005697039996448439,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011376940019545145
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.0019877209997503087,
+          "steps_seconds": {
+            "lock": 0.0001827039995987434,
+            "connect": 0.00039817000288167037,
+            "integrity": 0.0005113170009281021,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008955299963417929
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001827039995987434,
+            "connect": 0.00039817000288167037,
+            "integrity": 0.0005113170009281021,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008955299963417929
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.001822187998186564,
+          "steps_seconds": {
+            "lock": 0.00019857500228681602,
+            "connect": 0.0003772609998122789,
+            "integrity": 0.0004034390003653243,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008429129957221448
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00019857500228681602,
+            "connect": 0.0003772609998122789,
+            "integrity": 0.0004034390003653243,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0008429129957221448
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 0,
+      "scenario": "upgraded",
+      "population": {
+        "artifacts": 0,
+        "jobs": 0,
+        "provenance": 0,
+        "usage": 0,
+        "usage_omitted": true
+      },
+      "target_version": 7,
+      "median_seconds": 0.39947218999805045,
+      "worst_seconds": 0.4969145489994844,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00022388000070350245,
+          "worst_seconds": 0.0002630620001582429
+        },
+        "connect": {
+          "median_seconds": 0.0019585850022849627,
+          "worst_seconds": 0.002022055003180867
+        },
+        "integrity": {
+          "median_seconds": 0.002097141001286218,
+          "worst_seconds": 0.002582983004685957
+        },
+        "backup_copy": {
+          "median_seconds": 0.0981502679969708,
+          "worst_seconds": 0.19478593100211583
+        },
+        "backup_verify": {
+          "median_seconds": 0.0004936959958286025,
+          "worst_seconds": 0.0006253839892451651
+        },
+        "apply": {
+          "median_seconds": 0.10415894499965361,
+          "worst_seconds": 0.19763989100101753
+        },
+        "fsync_file": {
+          "median_seconds": 0.0012413029980962165,
+          "worst_seconds": 0.096287566000683
+        },
+        "fsync_directory": {
+          "median_seconds": 0.09210257900122087,
+          "worst_seconds": 0.27757282400125405
+        },
+        "other": {
+          "median_seconds": 0.002243051007098984,
+          "worst_seconds": 0.002496965000318596
+        }
+      },
+      "dominant_step": "apply",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.29871522300163633,
+          "steps_seconds": {
+            "lock": 0.00025258199821109883,
+            "connect": 0.001829500004532747,
+            "integrity": 0.002097141001286218,
+            "backup_copy": 0.09787827900072443,
+            "backup_verify": 0.0004936959958286025,
+            "apply": 0.1003214640004444,
+            "fsync_file": 0.0012430169990693685,
+            "fsync_directory": 0.09210257900122087,
+            "other": 0.002496965000318596
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00025258199821109883,
+            "connect": 0.001829500004532747,
+            "integrity": 0.002097141001286218,
+            "backup_copy": 0.09787827900072443,
+            "backup_verify": 0.0021373150011640973,
+            "apply": 0.10046075900027063,
+            "fsync_file": 0.0012430169990693685,
+            "fsync_directory": 0.09210257900122087,
+            "other": 0.002496965000318596
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.29577371399864205,
+          "steps_seconds": {
+            "lock": 0.00022251699920161627,
+            "connect": 0.002022055003180867,
+            "integrity": 0.002582983004685957,
+            "backup_copy": 0.09457603999908315,
+            "backup_verify": 0.0005010969980503432,
+            "apply": 0.10006373199939844,
+            "fsync_file": 0.001237467000464676,
+            "fsync_directory": 0.09215269099877332,
+            "other": 0.0024151319958036765
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022251699920161627,
+            "connect": 0.002022055003180867,
+            "integrity": 0.002582983004685957,
+            "backup_copy": 0.09457603999908315,
+            "backup_verify": 0.0024088720019790344,
+            "apply": 0.1002851279990864,
+            "fsync_file": 0.001237467000464676,
+            "fsync_directory": 0.09215269099877332,
+            "other": 0.0024151319958036765
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.488496486999793,
+          "steps_seconds": {
+            "lock": 0.0002630620001582429,
+            "connect": 0.0020088999990548473,
+            "integrity": 0.002232750008261064,
+            "backup_copy": 0.0981502679969708,
+            "backup_verify": 0.0006253839892451651,
+            "apply": 0.10415894499965361,
+            "fsync_file": 0.0012413029980962165,
+            "fsync_directory": 0.27757282400125405,
+            "other": 0.002243051007098984
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002630620001582429,
+            "connect": 0.0020088999990548473,
+            "integrity": 0.002232750008261064,
+            "backup_copy": 0.0981502679969708,
+            "backup_verify": 0.0026476199964236002,
+            "apply": 0.10433107000062591,
+            "fsync_file": 0.0012413029980962165,
+            "fsync_directory": 0.27757282400125405,
+            "other": 0.002243051007098984
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "fsync_directory",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.4969145489994844,
+          "steps_seconds": {
+            "lock": 0.00022388000070350245,
+            "connect": 0.0019585850022849627,
+            "integrity": 0.0020406869989528786,
+            "backup_copy": 0.1947796290005499,
+            "backup_verify": 0.0004751919987029396,
+            "apply": 0.19763989100101753,
+            "fsync_file": 0.096287566000683,
+            "fsync_directory": 0.0013260199993965216,
+            "other": 0.002183098997193156
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022388000070350245,
+            "connect": 0.0019585850022849627,
+            "integrity": 0.0020406869989528786,
+            "backup_copy": 0.1947796290005499,
+            "backup_verify": 0.0022285230006673373,
+            "apply": 0.19779426300010527,
+            "fsync_file": 0.096287566000683,
+            "fsync_directory": 0.0013260199993965216,
+            "other": 0.002183098997193156
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        },
+        {
+          "total_seconds": 0.39947218999805045,
+          "steps_seconds": {
+            "lock": 0.0002183700016757939,
+            "connect": 0.0017168440026580356,
+            "integrity": 0.002030310010013636,
+            "backup_copy": 0.19478593100211583,
+            "backup_verify": 0.0004738179959531408,
+            "apply": 0.19581388399819843,
+            "fsync_file": 0.0012174799994681962,
+            "fsync_directory": 0.0011992069994448684,
+            "other": 0.0020163459885225166
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002183700016757939,
+            "connect": 0.0017168440026580356,
+            "integrity": 0.002030310010013636,
+            "backup_copy": 0.19478593100211583,
+            "backup_verify": 0.0021902419975958765,
+            "apply": 0.19596825700136833,
+            "fsync_file": 0.0012174799994681962,
+            "fsync_directory": 0.0011992069994448684,
+            "other": 0.0020163459885225166
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 110592,
+          "database_bytes_after": 110592
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 100,
+      "scenario": "unchanged",
+      "population": {
+        "artifacts": 200,
+        "jobs": 100,
+        "provenance": 200,
+        "usage": 800,
+        "usage_omitted": false
+      },
+      "target_version": 7,
+      "median_seconds": 0.012415092998708133,
+      "worst_seconds": 0.09340277099909144,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00019342399900779128,
+          "worst_seconds": 0.0002495480002835393
+        },
+        "connect": {
+          "median_seconds": 0.0004939749996992759,
+          "worst_seconds": 0.0006210680003277957
+        },
+        "integrity": {
+          "median_seconds": 0.010706082000979222,
+          "worst_seconds": 0.09131974600313697
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0011962719981966075,
+          "worst_seconds": 0.0012181929996586405
+        }
+      },
+      "dominant_step": "integrity",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.012277069999981904,
+          "steps_seconds": {
+            "lock": 0.00019342399900779128,
+            "connect": 0.0004701510006270837,
+            "integrity": 0.010395302000688389,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012181929996586405
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00019342399900779128,
+            "connect": 0.0004701510006270837,
+            "integrity": 0.010395302000688389,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012181929996586405
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 954368,
+          "database_bytes_after": 954368
+        },
+        {
+          "total_seconds": 0.09340277099909144,
+          "steps_seconds": {
+            "lock": 0.0002495480002835393,
+            "connect": 0.0006210680003277957,
+            "integrity": 0.09131974600313697,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012124089953431394
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002495480002835393,
+            "connect": 0.0006210680003277957,
+            "integrity": 0.09131974600313697,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012124089953431394
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 954368,
+          "database_bytes_after": 954368
+        },
+        {
+          "total_seconds": 0.012225825998029904,
+          "steps_seconds": {
+            "lock": 0.00020737899831146933,
+            "connect": 0.0004939749996992759,
+            "integrity": 0.010419696998724248,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001104775001294911
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020737899831146933,
+            "connect": 0.0004939749996992759,
+            "integrity": 0.010419696998724248,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001104775001294911
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 954368,
+          "database_bytes_after": 954368
+        },
+        {
+          "total_seconds": 0.08397904899902642,
+          "steps_seconds": {
+            "lock": 0.0001897670008474961,
+            "connect": 0.0004656529999920167,
+            "integrity": 0.0821273569999903,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011962719981966075
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001897670008474961,
+            "connect": 0.0004656529999920167,
+            "integrity": 0.0821273569999903,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011962719981966075
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 954368,
+          "database_bytes_after": 954368
+        },
+        {
+          "total_seconds": 0.012415092998708133,
+          "steps_seconds": {
+            "lock": 0.00017097199815907516,
+            "connect": 0.0005052359992987476,
+            "integrity": 0.010706082000979222,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010328030002710875
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00017097199815907516,
+            "connect": 0.0005052359992987476,
+            "integrity": 0.010706082000979222,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010328030002710875
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 954368,
+          "database_bytes_after": 954368
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 100,
+      "scenario": "upgraded",
+      "population": {
+        "artifacts": 200,
+        "jobs": 100,
+        "provenance": 200,
+        "usage": 0,
+        "usage_omitted": true
+      },
+      "target_version": 7,
+      "median_seconds": 0.3992648649982584,
+      "worst_seconds": 0.4983792890016048,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.0001788279987522401,
+          "worst_seconds": 0.00021747799837612547
+        },
+        "connect": {
+          "median_seconds": 0.0020134190017415676,
+          "worst_seconds": 0.0021699349890695885
+        },
+        "integrity": {
+          "median_seconds": 0.014744761003385065,
+          "worst_seconds": 0.015404240002681036
+        },
+        "backup_copy": {
+          "median_seconds": 0.18597893100013607,
+          "worst_seconds": 0.18748008900001878
+        },
+        "backup_verify": {
+          "median_seconds": 0.0007145380004658364,
+          "worst_seconds": 0.0008119270023598801
+        },
+        "apply": {
+          "median_seconds": 0.19081972699859762,
+          "worst_seconds": 0.19577910299994983
+        },
+        "fsync_file": {
+          "median_seconds": 0.0012726710010610987,
+          "worst_seconds": 0.0013136560010025278
+        },
+        "fsync_directory": {
+          "median_seconds": 0.09403407799982233,
+          "worst_seconds": 0.0948578079987783
+        },
+        "other": {
+          "median_seconds": 0.0027533610045793466,
+          "worst_seconds": 0.0031620830013707746
+        }
+      },
+      "dominant_step": "apply",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.3720820159978757,
+          "steps_seconds": {
+            "lock": 0.00021747799837612547,
+            "connect": 0.0021699349890695885,
+            "integrity": 0.015404240002681036,
+            "backup_copy": 0.1570682579986169,
+            "backup_verify": 0.0006842530056019314,
+            "apply": 0.19081972699859762,
+            "fsync_file": 0.0012726710010610987,
+            "fsync_directory": 0.001283371002500644,
+            "other": 0.0031620830013707746
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00021747799837612547,
+            "connect": 0.0021699349890695885,
+            "integrity": 0.015404240002681036,
+            "backup_copy": 0.1570682579986169,
+            "backup_verify": 0.006259357000089949,
+            "apply": 0.1922699440001452,
+            "fsync_file": 0.0012726710010610987,
+            "fsync_directory": 0.001283371002500644,
+            "other": 0.0031620830013707746
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 655360,
+          "database_bytes_after": 655360
+        },
+        {
+          "total_seconds": 0.4966372359995148,
+          "steps_seconds": {
+            "lock": 0.0002069690017378889,
+            "connect": 0.0020134190017415676,
+            "integrity": 0.014744761003385065,
+            "backup_copy": 0.18568351900103153,
+            "backup_verify": 0.0008119270023598801,
+            "apply": 0.19510135999735212,
+            "fsync_file": 0.0013136560010025278,
+            "fsync_directory": 0.09403407799982233,
+            "other": 0.0027275469910819083
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002069690017378889,
+            "connect": 0.0020134190017415676,
+            "integrity": 0.014744761003385065,
+            "backup_copy": 0.18568351900103153,
+            "backup_verify": 0.006750907003151951,
+            "apply": 0.19669253499887418,
+            "fsync_file": 0.0013136560010025278,
+            "fsync_directory": 0.09403407799982233,
+            "other": 0.0027275469910819083
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 655360,
+          "database_bytes_after": 655360
+        },
+        {
+          "total_seconds": 0.4983792890016048,
+          "steps_seconds": {
+            "lock": 0.0001788279987522401,
+            "connect": 0.001971191002667183,
+            "integrity": 0.014223756999854231,
+            "backup_copy": 0.18748008900001878,
+            "backup_verify": 0.0007145380004658364,
+            "apply": 0.19577910299994983,
+            "fsync_file": 0.0010031679994426668,
+            "fsync_directory": 0.09435128000041004,
+            "other": 0.0026773350000439677
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001788279987522401,
+            "connect": 0.001971191002667183,
+            "integrity": 0.014223756999854231,
+            "backup_copy": 0.18748008900001878,
+            "backup_verify": 0.006208762999449391,
+            "apply": 0.19748281400097767,
+            "fsync_file": 0.0010031679994426668,
+            "fsync_directory": 0.09435128000041004,
+            "other": 0.0026773350000439677
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 655360,
+          "database_bytes_after": 655360
+        },
+        {
+          "total_seconds": 0.3984507319983095,
+          "steps_seconds": {
+            "lock": 0.00017743499847711064,
+            "connect": 0.0017999279989453498,
+            "integrity": 0.014707702997839078,
+            "backup_copy": 0.18626169900016976,
+            "backup_verify": 0.0006919280021975283,
+            "apply": 0.18949774599968805,
+            "fsync_file": 0.0012737439974443987,
+            "fsync_directory": 0.001287187998968875,
+            "other": 0.0027533610045793466
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00017743499847711064,
+            "connect": 0.0017999279989453498,
+            "integrity": 0.014707702997839078,
+            "backup_copy": 0.18626169900016976,
+            "backup_verify": 0.0060753990001103375,
+            "apply": 0.19103893999999855,
+            "fsync_file": 0.0012737439974443987,
+            "fsync_directory": 0.001287187998968875,
+            "other": 0.0027533610045793466
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 655360,
+          "database_bytes_after": 655360
+        },
+        {
+          "total_seconds": 0.3992648649982584,
+          "steps_seconds": {
+            "lock": 0.00017776499953470193,
+            "connect": 0.002051235995168099,
+            "integrity": 0.01517479899484897,
+            "backup_copy": 0.18597893100013607,
+            "backup_verify": 0.000790379006502917,
+            "apply": 0.0962509199998749,
+            "fsync_file": 0.0012062700006936211,
+            "fsync_directory": 0.0948578079987783,
+            "other": 0.002776757002720842
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00017776499953470193,
+            "connect": 0.002051235995168099,
+            "integrity": 0.01517479899484897,
+            "backup_copy": 0.18597893100013607,
+            "backup_verify": 0.006728025000484195,
+            "apply": 0.09792969499903847,
+            "fsync_file": 0.0012062700006936211,
+            "fsync_directory": 0.0948578079987783,
+            "other": 0.002776757002720842
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 655360,
+          "database_bytes_after": 655360
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 500,
+      "scenario": "unchanged",
+      "population": {
+        "artifacts": 1000,
+        "jobs": 500,
+        "provenance": 1000,
+        "usage": 4000,
+        "usage_omitted": false
+      },
+      "target_version": 7,
+      "median_seconds": 0.2864305070033879,
+      "worst_seconds": 0.29443940999772167,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00020684899936895818,
+          "worst_seconds": 0.0002261240006191656
+        },
+        "connect": {
+          "median_seconds": 0.0005644439988827799,
+          "worst_seconds": 0.0006040259977453388
+        },
+        "integrity": {
+          "median_seconds": 0.28436141700149165,
+          "worst_seconds": 0.29236696299994946
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0012711279996437952,
+          "worst_seconds": 0.001510205001977738
+        }
+      },
+      "dominant_step": "integrity",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.2329230670002289,
+          "steps_seconds": {
+            "lock": 0.00019457600137684494,
+            "connect": 0.0005042140001023654,
+            "integrity": 0.23089641499973368,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013278619990160223
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00019457600137684494,
+            "connect": 0.0005042140001023654,
+            "integrity": 0.23089641499973368,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013278619990160223
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4263936,
+          "database_bytes_after": 4263936
+        },
+        {
+          "total_seconds": 0.2864305070033879,
+          "steps_seconds": {
+            "lock": 0.0002261240006191656,
+            "connect": 0.0005718380016332958,
+            "integrity": 0.28436141700149165,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012711279996437952
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002261240006191656,
+            "connect": 0.0005718380016332958,
+            "integrity": 0.28436141700149165,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012711279996437952
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4263936,
+          "database_bytes_after": 4263936
+        },
+        {
+          "total_seconds": 0.2922458809989621,
+          "steps_seconds": {
+            "lock": 0.00020684899936895818,
+            "connect": 0.0005644439988827799,
+            "integrity": 0.290220730999863,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001253857000847347
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020684899936895818,
+            "connect": 0.0005644439988827799,
+            "integrity": 0.290220730999863,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001253857000847347
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4263936,
+          "database_bytes_after": 4263936
+        },
+        {
+          "total_seconds": 0.2096505959998467,
+          "steps_seconds": {
+            "lock": 0.00020962499911547638,
+            "connect": 0.0004992450012650806,
+            "integrity": 0.2074315209974884,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001510205001977738
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020962499911547638,
+            "connect": 0.0004992450012650806,
+            "integrity": 0.2074315209974884,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001510205001977738
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4263936,
+          "database_bytes_after": 4263936
+        },
+        {
+          "total_seconds": 0.29443940999772167,
+          "steps_seconds": {
+            "lock": 0.00020520599719020538,
+            "connect": 0.0006040259977453388,
+            "integrity": 0.29236696299994946,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012632150028366596
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020520599719020538,
+            "connect": 0.0006040259977453388,
+            "integrity": 0.29236696299994946,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012632150028366596
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4263936,
+          "database_bytes_after": 4263936
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 500,
+      "scenario": "upgraded",
+      "population": {
+        "artifacts": 1000,
+        "jobs": 500,
+        "provenance": 1000,
+        "usage": 0,
+        "usage_omitted": true
+      },
+      "target_version": 7,
+      "median_seconds": 0.6013520149972464,
+      "worst_seconds": 0.6977606210020895,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.0002206030003435444,
+          "worst_seconds": 0.0002475929977663327
+        },
+        "connect": {
+          "median_seconds": 0.0020767140013049357,
+          "worst_seconds": 0.0020832680020248517
+        },
+        "integrity": {
+          "median_seconds": 0.15960962799726985,
+          "worst_seconds": 0.16176787299991702
+        },
+        "backup_copy": {
+          "median_seconds": 0.26397335400179145,
+          "worst_seconds": 0.3088874980021501
+        },
+        "backup_verify": {
+          "median_seconds": 0.0010492620021977928,
+          "worst_seconds": 0.001088595006876858
+        },
+        "apply": {
+          "median_seconds": 0.16919314500046312,
+          "worst_seconds": 0.17947188599646324
+        },
+        "fsync_file": {
+          "median_seconds": 0.0013536190017475747,
+          "worst_seconds": 0.0872469869973429
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012594379986694548,
+          "worst_seconds": 0.08726776599723962
+        },
+        "other": {
+          "median_seconds": 0.0036024769906362053,
+          "worst_seconds": 0.0037316449961508624
+        }
+      },
+      "dominant_step": "backup_copy",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.6003063259995542,
+          "steps_seconds": {
+            "lock": 0.00022763699962524697,
+            "connect": 0.0020767140013049357,
+            "integrity": 0.11816260100385989,
+            "backup_copy": 0.30341014499936136,
+            "backup_verify": 0.0010492620021977928,
+            "apply": 0.16919314500046312,
+            "fsync_file": 0.0013492120015143882,
+            "fsync_directory": 0.0012351330005913042,
+            "other": 0.0036024769906362053
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022763699962524697,
+            "connect": 0.0020767140013049357,
+            "integrity": 0.11816260100385989,
+            "backup_copy": 0.30341014499936136,
+            "backup_verify": 0.019753337001020554,
+            "apply": 0.17871045900028548,
+            "fsync_file": 0.0013492120015143882,
+            "fsync_directory": 0.0012351330005913042,
+            "other": 0.0036024769906362053
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 2801664,
+          "database_bytes_after": 2801664
+        },
+        {
+          "total_seconds": 0.6490926990009029,
+          "steps_seconds": {
+            "lock": 0.0002475929977663327,
+            "connect": 0.0020832680020248517,
+            "integrity": 0.15916409100100282,
+            "backup_copy": 0.3088874980021501,
+            "backup_verify": 0.0010671359996194951,
+            "apply": 0.08527369300281862,
+            "fsync_file": 0.0013700090021302458,
+            "fsync_directory": 0.08726776599723962,
+            "other": 0.0037316449961508624
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002475929977663327,
+            "connect": 0.0020832680020248517,
+            "integrity": 0.15916409100100282,
+            "backup_copy": 0.3088874980021501,
+            "backup_verify": 0.02015667600062443,
+            "apply": 0.0948218440025812,
+            "fsync_file": 0.0013700090021302458,
+            "fsync_directory": 0.08726776599723962,
+            "other": 0.0037316449961508624
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 2801664,
+          "database_bytes_after": 2801664
+        },
+        {
+          "total_seconds": 0.6013520149972464,
+          "steps_seconds": {
+            "lock": 0.0002206030003435444,
+            "connect": 0.0020433629942999687,
+            "integrity": 0.16176787299991702,
+            "backup_copy": 0.16603985800247756,
+            "backup_verify": 0.001088595006876858,
+            "apply": 0.17809906000184128,
+            "fsync_file": 0.0872469869973429,
+            "fsync_directory": 0.0012594379986694548,
+            "other": 0.003586237995477859
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002206030003435444,
+            "connect": 0.0020433629942999687,
+            "integrity": 0.16176787299991702,
+            "backup_copy": 0.16603985800247756,
+            "backup_verify": 0.02134717700027977,
+            "apply": 0.18778089600164094,
+            "fsync_file": 0.0872469869973429,
+            "fsync_directory": 0.0012594379986694548,
+            "other": 0.003586237995477859
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 2801664,
+          "database_bytes_after": 2801664
+        },
+        {
+          "total_seconds": 0.5982958200002031,
+          "steps_seconds": {
+            "lock": 0.00017829699936555699,
+            "connect": 0.0020045330020366237,
+            "integrity": 0.15960962799726985,
+            "backup_copy": 0.2617820390005363,
+            "backup_verify": 0.0009539299971947912,
+            "apply": 0.1677550610002072,
+            "fsync_file": 0.0010986119996232446,
+            "fsync_directory": 0.0012580650000018068,
+            "other": 0.003655655003967695
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00017829699936555699,
+            "connect": 0.0020045330020366237,
+            "integrity": 0.15960962799726985,
+            "backup_copy": 0.2617820390005363,
+            "backup_verify": 0.01912944399737171,
+            "apply": 0.17820033599855378,
+            "fsync_file": 0.0010986119996232446,
+            "fsync_directory": 0.0012580650000018068,
+            "other": 0.003655655003967695
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 2801664,
+          "database_bytes_after": 2801664
+        },
+        {
+          "total_seconds": 0.6977606210020895,
+          "steps_seconds": {
+            "lock": 0.0001924720017996151,
+            "connect": 0.002082305003568763,
+            "integrity": 0.16005993699945975,
+            "backup_copy": 0.26397335400179145,
+            "backup_verify": 0.0009818480029935017,
+            "apply": 0.17947188599646324,
+            "fsync_file": 0.0013536190017475747,
+            "fsync_directory": 0.0860563269998238,
+            "other": 0.003588872994441772
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001924720017996151,
+            "connect": 0.002082305003568763,
+            "integrity": 0.16005993699945975,
+            "backup_copy": 0.26397335400179145,
+            "backup_verify": 0.02085012599854963,
+            "apply": 0.18912099299996044,
+            "fsync_file": 0.0013536190017475747,
+            "fsync_directory": 0.0860563269998238,
+            "other": 0.003588872994441772
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 2801664,
+          "database_bytes_after": 2801664
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 2000,
+      "scenario": "unchanged",
+      "population": {
+        "artifacts": 4000,
+        "jobs": 2000,
+        "provenance": 4000,
+        "usage": 16000,
+        "usage_omitted": false
+      },
+      "target_version": 7,
+      "median_seconds": 1.0700444209978741,
+      "worst_seconds": 1.087405733000196,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00023854699975345284,
+          "worst_seconds": 0.000258031996054342
+        },
+        "connect": {
+          "median_seconds": 0.0005904219979129266,
+          "worst_seconds": 0.0006751369983248878
+        },
+        "integrity": {
+          "median_seconds": 1.0677909119985998,
+          "worst_seconds": 1.0852721549999842
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0013502129986591171,
+          "worst_seconds": 0.0014817850023973733
+        }
+      },
+      "dominant_step": "integrity",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 1.0700444209978741,
+          "steps_seconds": {
+            "lock": 0.0002571720033301972,
+            "connect": 0.0006751369983248878,
+            "integrity": 1.0677909119985998,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.00132119999761926
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002571720033301972,
+            "connect": 0.0006751369983248878,
+            "integrity": 1.0677909119985998,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.00132119999761926
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 16912384,
+          "database_bytes_after": 16912384
+        },
+        {
+          "total_seconds": 1.081591619997198,
+          "steps_seconds": {
+            "lock": 0.00023854699975345284,
+            "connect": 0.0005904219979129266,
+            "integrity": 1.0794124380008725,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013502129986591171
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00023854699975345284,
+            "connect": 0.0005904219979129266,
+            "integrity": 1.0794124380008725,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013502129986591171
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 16912384,
+          "database_bytes_after": 16912384
+        },
+        {
+          "total_seconds": 1.0081444659990666,
+          "steps_seconds": {
+            "lock": 0.0002196019959228579,
+            "connect": 0.0005827480017615017,
+            "integrity": 1.0061203180011944,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001221798000187846
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002196019959228579,
+            "connect": 0.0005827480017615017,
+            "integrity": 1.0061203180011944,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001221798000187846
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 16912384,
+          "database_bytes_after": 16912384
+        },
+        {
+          "total_seconds": 1.087405733000196,
+          "steps_seconds": {
+            "lock": 0.00018637100220075808,
+            "connect": 0.0005670389982697088,
+            "integrity": 1.0852721549999842,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013801679997413885
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018637100220075808,
+            "connect": 0.0005670389982697088,
+            "integrity": 1.0852721549999842,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013801679997413885
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 16912384,
+          "database_bytes_after": 16912384
+        },
+        {
+          "total_seconds": 1.0046844290009176,
+          "steps_seconds": {
+            "lock": 0.000258031996054342,
+            "connect": 0.0006676530028926209,
+            "integrity": 1.0022769589995733,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0014817850023973733
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.000258031996054342,
+            "connect": 0.0006676530028926209,
+            "integrity": 1.0022769589995733,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0014817850023973733
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 7,
+          "to_version": 7,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 16912384,
+          "database_bytes_after": 16912384
+        }
+      ]
+    },
+    {
+      "database": "project",
+      "size": 2000,
+      "scenario": "upgraded",
+      "population": {
+        "artifacts": 4000,
+        "jobs": 2000,
+        "provenance": 4000,
+        "usage": 0,
+        "usage_omitted": true
+      },
+      "target_version": 7,
+      "median_seconds": 1.5947083239989297,
+      "worst_seconds": 1.6091923929998302,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.0002711160050239414,
+          "worst_seconds": 0.0002858339976228308
+        },
+        "connect": {
+          "median_seconds": 0.0021108880027895793,
+          "worst_seconds": 0.002202304996899329
+        },
+        "integrity": {
+          "median_seconds": 0.7033471939976152,
+          "worst_seconds": 0.7124379699998826
+        },
+        "backup_copy": {
+          "median_seconds": 0.7094686239979637,
+          "worst_seconds": 0.7115390649996698
+        },
+        "backup_verify": {
+          "median_seconds": 0.0013087779989291448,
+          "worst_seconds": 0.001559246000397252
+        },
+        "apply": {
+          "median_seconds": 0.11927002900483785,
+          "worst_seconds": 0.12350011699891184
+        },
+        "fsync_file": {
+          "median_seconds": 0.06028695399800199,
+          "worst_seconds": 0.061730527002509916
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012833609980589245,
+          "worst_seconds": 0.001383464001264656
+        },
+        "other": {
+          "median_seconds": 0.004032509008538909,
+          "worst_seconds": 0.004204262993880548
+        }
+      },
+      "dominant_step": "backup_copy",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 1.6010185630002525,
+          "steps_seconds": {
+            "lock": 0.0002711160050239414,
+            "connect": 0.002172329997847555,
+            "integrity": 0.7033471939976152,
+            "backup_copy": 0.7104647650012339,
+            "backup_verify": 0.0013087779989291448,
+            "apply": 0.11613612600194756,
+            "fsync_file": 0.061730527002509916,
+            "fsync_directory": 0.001383464001264656,
+            "other": 0.004204262993880548
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002711160050239414,
+            "connect": 0.002172329997847555,
+            "integrity": 0.7033471939976152,
+            "backup_copy": 0.7104647650012339,
+            "backup_verify": 0.07451585999660892,
+            "apply": 0.15921362100198166,
+            "fsync_file": 0.061730527002509916,
+            "fsync_directory": 0.001383464001264656,
+            "other": 0.004204262993880548
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 10924032,
+          "database_bytes_after": 10924032
+        },
+        {
+          "total_seconds": 1.5929991429984511,
+          "steps_seconds": {
+            "lock": 0.0002598369974293746,
+            "connect": 0.002202304996899329,
+            "integrity": 0.6918642639975587,
+            "backup_copy": 0.7088184249987535,
+            "backup_verify": 0.001222969003720209,
+            "apply": 0.12350011699891184,
+            "fsync_file": 0.05978076599785709,
+            "fsync_directory": 0.0012438179983291775,
+            "other": 0.004106642008991912
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002598369974293746,
+            "connect": 0.002202304996899329,
+            "integrity": 0.6918642639975587,
+            "backup_copy": 0.7088184249987535,
+            "backup_verify": 0.07145099500121432,
+            "apply": 0.16372643100112327,
+            "fsync_file": 0.05978076599785709,
+            "fsync_directory": 0.0012438179983291775,
+            "other": 0.004106642008991912
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 10924032,
+          "database_bytes_after": 10924032
+        },
+        {
+          "total_seconds": 1.6091923929998302,
+          "steps_seconds": {
+            "lock": 0.0002858339976228308,
+            "connect": 0.002060362992779119,
+            "integrity": 0.7124379699998826,
+            "backup_copy": 0.7115390649996698,
+            "backup_verify": 0.001559246000397252,
+            "apply": 0.11981809200005955,
+            "fsync_file": 0.0564158920024056,
+            "fsync_directory": 0.0010434219984745141,
+            "other": 0.004032509008538909
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002858339976228308,
+            "connect": 0.002060362992779119,
+            "integrity": 0.7124379699998826,
+            "backup_copy": 0.7115390649996698,
+            "backup_verify": 0.07718841599853477,
+            "apply": 0.16217334600150934,
+            "fsync_file": 0.0564158920024056,
+            "fsync_directory": 0.0010434219984745141,
+            "other": 0.004032509008538909
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "integrity",
+          "database_bytes_before": 10924032,
+          "database_bytes_after": 10924032
+        },
+        {
+          "total_seconds": 1.5947083239989297,
+          "steps_seconds": {
+            "lock": 0.00024015999952098355,
+            "connect": 0.00207053199846996,
+            "integrity": 0.697197989000415,
+            "backup_copy": 0.7094087580007908,
+            "backup_verify": 0.0011123879958176985,
+            "apply": 0.11927002900483785,
+            "fsync_file": 0.06028695399800199,
+            "fsync_directory": 0.0012833609980589245,
+            "other": 0.0038381530030164868
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00024015999952098355,
+            "connect": 0.00207053199846996,
+            "integrity": 0.697197989000415,
+            "backup_copy": 0.7094087580007908,
+            "backup_verify": 0.07392905599772348,
+            "apply": 0.16109718600273482,
+            "fsync_file": 0.06028695399800199,
+            "fsync_directory": 0.0012833609980589245,
+            "other": 0.0038381530030164868
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 10924032,
+          "database_bytes_after": 10924032
+        },
+        {
+          "total_seconds": 1.5940674539997417,
+          "steps_seconds": {
+            "lock": 0.0002846220013452694,
+            "connect": 0.0021108880027895793,
+            "integrity": 0.7064713219988334,
+            "backup_copy": 0.7094686239979637,
+            "backup_verify": 0.001328594000369776,
+            "apply": 0.10824366100132465,
+            "fsync_file": 0.0608327250010916,
+            "fsync_directory": 0.0013406760008365382,
+            "other": 0.003986341995187104
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002846220013452694,
+            "connect": 0.0021108880027895793,
+            "integrity": 0.7064713219988334,
+            "backup_copy": 0.7094686239979637,
+            "backup_verify": 0.08223768900279538,
+            "apply": 0.15207197400013683,
+            "fsync_file": 0.0608327250010916,
+            "fsync_directory": 0.0013406760008365382,
+            "other": 0.003986341995187104
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 6,
+          "to_version": 7,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 10924032,
+          "database_bytes_after": 10924032
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 0,
+      "scenario": "created",
+      "population": {},
+      "target_version": 3,
+      "median_seconds": 0.1999451979972946,
+      "worst_seconds": 0.29548819299816387,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00018667200129129924,
+          "worst_seconds": 0.0002464720018906519
+        },
+        "connect": {
+          "median_seconds": 0.0005588530002569314,
+          "worst_seconds": 0.0006583449976460543
+        },
+        "integrity": {
+          "median_seconds": 0.00038360200414899737,
+          "worst_seconds": 0.00041841700294753537
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.00023094299831427634,
+          "worst_seconds": 0.00026126800003112294
+        },
+        "apply": {
+          "median_seconds": 0.19477072700101417,
+          "worst_seconds": 0.1971528819995001
+        },
+        "fsync_file": {
+          "median_seconds": 0.001282299002923537,
+          "worst_seconds": 0.0013277129983180203
+        },
+        "fsync_directory": {
+          "median_seconds": 0.001262402998690959,
+          "worst_seconds": 0.09676840999964043
+        },
+        "other": {
+          "median_seconds": 0.0012388489922159351,
+          "worst_seconds": 0.0012785399994754698
+        }
+      },
+      "dominant_step": "apply",
+      "status_counts": {
+        "created": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.20254451800065,
+          "steps_seconds": {
+            "lock": 0.0002464720018906519,
+            "connect": 0.0006583449976460543,
+            "integrity": 0.00037983500078553334,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00023832800434320234,
+            "apply": 0.1971528819995001,
+            "fsync_file": 0.0013277129983180203,
+            "fsync_directory": 0.001262402998690959,
+            "other": 0.0012785399994754698
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002464720018906519,
+            "connect": 0.0006583449976460543,
+            "integrity": 0.00037983500078553334,
+            "backup_copy": 0.0,
+            "backup_verify": 0.000940583002375206,
+            "apply": 0.19721740000022692,
+            "fsync_file": 0.0013277129983180203,
+            "fsync_directory": 0.001262402998690959,
+            "other": 0.0012785399994754698
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.19964408499799902,
+          "steps_seconds": {
+            "lock": 0.00016917000175453722,
+            "connect": 0.0005388069985201582,
+            "integrity": 0.00038360200414899737,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00023094299831427634,
+            "apply": 0.19471509600043646,
+            "fsync_file": 0.0012448109991964884,
+            "fsync_directory": 0.0012266470002941787,
+            "other": 0.0011350089953339193
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00016917000175453722,
+            "connect": 0.0005388069985201582,
+            "integrity": 0.00038360200414899737,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0008895390019461047,
+            "apply": 0.19478778900156613,
+            "fsync_file": 0.0012448109991964884,
+            "fsync_directory": 0.0012266470002941787,
+            "other": 0.0011350089953339193
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.1999451979972946,
+          "steps_seconds": {
+            "lock": 0.00018667200129129924,
+            "connect": 0.000590101997659076,
+            "integrity": 0.00041841700294753537,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00026126800003112294,
+            "apply": 0.19464397599949734,
+            "fsync_file": 0.001282299002923537,
+            "fsync_directory": 0.0013236150007287506,
+            "other": 0.0012388489922159351
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018667200129129924,
+            "connect": 0.000590101997659076,
+            "integrity": 0.00041841700294753537,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0010182059995713644,
+            "apply": 0.19469909700274002,
+            "fsync_file": 0.001282299002923537,
+            "fsync_directory": 0.0013236150007287506,
+            "other": 0.0012388489922159351
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.19984173700140673,
+          "steps_seconds": {
+            "lock": 0.00018077200002153404,
+            "connect": 0.0005558680022659246,
+            "integrity": 0.0003834529998130165,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00022400999660021625,
+            "apply": 0.1948619750000944,
+            "fsync_file": 0.0013015740005357657,
+            "fsync_directory": 0.0012228809973748866,
+            "other": 0.0011112040047009941
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018077200002153404,
+            "connect": 0.0005558680022659246,
+            "integrity": 0.0003834529998130165,
+            "backup_copy": 0.0,
+            "backup_verify": 0.000905929999134969,
+            "apply": 0.19491561299946625,
+            "fsync_file": 0.0013015740005357657,
+            "fsync_directory": 0.0012228809973748866,
+            "other": 0.0011112040047009941
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.29548819299816387,
+          "steps_seconds": {
+            "lock": 0.0002133899979526177,
+            "connect": 0.0005588530002569314,
+            "integrity": 0.0004109130022698082,
+            "backup_copy": 0.0,
+            "backup_verify": 0.00022257799719227478,
+            "apply": 0.19477072700101417,
+            "fsync_file": 0.0012807769999199081,
+            "fsync_directory": 0.09676840999964043,
+            "other": 0.0012625449999177363
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002133899979526177,
+            "connect": 0.0005588530002569314,
+            "integrity": 0.0004109130022698082,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0009484969996265136,
+            "apply": 0.19482333400083007,
+            "fsync_file": 0.0012807769999199081,
+            "fsync_directory": 0.09676840999964043,
+            "other": 0.0012625449999177363
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 2,
+            "integrity": 2,
+            "backup_copy": 0,
+            "backup_verify": 1,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "created",
+          "error": null,
+          "from_version": 0,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "apply",
+          "database_bytes_before": 0,
+          "database_bytes_after": 53248
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 0,
+      "scenario": "unchanged",
+      "population": {
+        "approved_entries": 0,
+        "provenance": 0
+      },
+      "target_version": 3,
+      "median_seconds": 0.001867260998551501,
+      "worst_seconds": 0.0022833530019852333,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00020968300304957666,
+          "worst_seconds": 0.00028618399664992467
+        },
+        "connect": {
+          "median_seconds": 0.00046635499893454835,
+          "worst_seconds": 0.000507128999743145
+        },
+        "integrity": {
+          "median_seconds": 0.0003402229995117523,
+          "worst_seconds": 0.0003987700001744088
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0009028630011016503,
+          "worst_seconds": 0.0010967890011670534
+        }
+      },
+      "dominant_step": "other",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.001849598000262631,
+          "steps_seconds": {
+            "lock": 0.0001739289982651826,
+            "connect": 0.000507128999743145,
+            "integrity": 0.0003987700001744088,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0007697700020798948
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001739289982651826,
+            "connect": 0.000507128999743145,
+            "integrity": 0.0003987700001744088,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0007697700020798948
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 53248,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.0018952620011987165,
+          "steps_seconds": {
+            "lock": 0.00020968300304957666,
+            "connect": 0.0004078269994352013,
+            "integrity": 0.0003402229995117523,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0009375289992021862
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020968300304957666,
+            "connect": 0.0004078269994352013,
+            "integrity": 0.0003402229995117523,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0009375289992021862
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 53248,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.0022833530019852333,
+          "steps_seconds": {
+            "lock": 0.00028618399664992467,
+            "connect": 0.0005017190014768858,
+            "integrity": 0.0003986610026913695,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010967890011670534
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00028618399664992467,
+            "connect": 0.0005017190014768858,
+            "integrity": 0.0003986610026913695,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010967890011670534
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 53248,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.001867260998551501,
+          "steps_seconds": {
+            "lock": 0.00025586899937479757,
+            "connect": 0.00046635499893454835,
+            "integrity": 0.00024217399914050475,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0009028630011016503
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00025586899937479757,
+            "connect": 0.00046635499893454835,
+            "integrity": 0.00024217399914050475,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0009028630011016503
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 53248,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.0012765289975504857,
+          "steps_seconds": {
+            "lock": 0.0001430609991075471,
+            "connect": 0.00028754700178978965,
+            "integrity": 0.00021808000019518659,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0006278409964579623
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001430609991075471,
+            "connect": 0.00028754700178978965,
+            "integrity": 0.00021808000019518659,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0006278409964579623
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "other",
+          "database_bytes_before": 53248,
+          "database_bytes_after": 53248
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 0,
+      "scenario": "upgraded",
+      "population": {
+        "approved_entries": 0,
+        "provenance": 0
+      },
+      "target_version": 3,
+      "median_seconds": 0.3994184020011744,
+      "worst_seconds": 0.40563658500104793,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00021502399613382295,
+          "worst_seconds": 0.0003854369970213156
+        },
+        "connect": {
+          "median_seconds": 0.0018169000031775795,
+          "worst_seconds": 0.002632594001624966
+        },
+        "integrity": {
+          "median_seconds": 0.0011133700027130544,
+          "worst_seconds": 0.0018400219996692613
+        },
+        "backup_copy": {
+          "median_seconds": 0.19018284499907168,
+          "worst_seconds": 0.19531499599906965
+        },
+        "backup_verify": {
+          "median_seconds": 0.0003994329999841284,
+          "worst_seconds": 0.0006601190034416504
+        },
+        "apply": {
+          "median_seconds": 0.1975113490007061,
+          "worst_seconds": 0.20659620399965206
+        },
+        "fsync_file": {
+          "median_seconds": 0.001236364998476347,
+          "worst_seconds": 0.0955910220000078
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012635749990295153,
+          "worst_seconds": 0.09181804999752785
+        },
+        "other": {
+          "median_seconds": 0.0019171240091964137,
+          "worst_seconds": 0.0025917450002452824
+        }
+      },
+      "dominant_step": "apply",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.3994184020011744,
+          "steps_seconds": {
+            "lock": 0.00028620399825740606,
+            "connect": 0.0018324880002182908,
+            "integrity": 0.0012173479990451597,
+            "backup_copy": 0.0992211730008421,
+            "backup_verify": 0.0004681990067183506,
+            "apply": 0.1975113490007061,
+            "fsync_file": 0.0955910220000078,
+            "fsync_directory": 0.001247455002157949,
+            "other": 0.002043163993221242
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00028620399825740606,
+            "connect": 0.0018324880002182908,
+            "integrity": 0.0012173479990451597,
+            "backup_copy": 0.0992211730008421,
+            "backup_verify": 0.001963418002560502,
+            "apply": 0.19760008199955337,
+            "fsync_file": 0.0955910220000078,
+            "fsync_directory": 0.001247455002157949,
+            "other": 0.002043163993221242
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 45056,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.40437576600015745,
+          "steps_seconds": {
+            "lock": 0.00021502399613382295,
+            "connect": 0.001622580999537604,
+            "integrity": 0.0010501839969947468,
+            "backup_copy": 0.19531499599906965,
+            "backup_verify": 0.0003523660016071517,
+            "apply": 0.2014035510001122,
+            "fsync_file": 0.001236364998476347,
+            "fsync_directory": 0.0012635749990295153,
+            "other": 0.0019171240091964137
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00021502399613382295,
+            "connect": 0.001622580999537604,
+            "integrity": 0.0010501839969947468,
+            "backup_copy": 0.19531499599906965,
+            "backup_verify": 0.0014763750004931353,
+            "apply": 0.2014737999998033,
+            "fsync_file": 0.001236364998476347,
+            "fsync_directory": 0.0012635749990295153,
+            "other": 0.0019171240091964137
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 45056,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.40563658500104793,
+          "steps_seconds": {
+            "lock": 0.0003854369970213156,
+            "connect": 0.002632594001624966,
+            "integrity": 0.0018400219996692613,
+            "backup_copy": 0.09788404299979447,
+            "backup_verify": 0.0006601190034416504,
+            "apply": 0.20659620399965206,
+            "fsync_file": 0.0012283710020710714,
+            "fsync_directory": 0.09181804999752785,
+            "other": 0.0025917450002452824
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0003854369970213156,
+            "connect": 0.002632594001624966,
+            "integrity": 0.0018400219996692613,
+            "backup_copy": 0.09788404299979447,
+            "backup_verify": 0.002781456001685001,
+            "apply": 0.20672279599966714,
+            "fsync_file": 0.0012283710020710714,
+            "fsync_directory": 0.09181804999752785,
+            "other": 0.0025917450002452824
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 45056,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.3901197900013358,
+          "steps_seconds": {
+            "lock": 0.00018538999938755296,
+            "connect": 0.0018169000031775795,
+            "integrity": 0.0011133700027130544,
+            "backup_copy": 0.19018284499907168,
+            "backup_verify": 0.0003994329999841284,
+            "apply": 0.1923328839984606,
+            "fsync_file": 0.0009829800001170952,
+            "fsync_directory": 0.0012059090004186146,
+            "other": 0.0019000789980054833
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018538999938755296,
+            "connect": 0.0018169000031775795,
+            "integrity": 0.0011133700027130544,
+            "backup_copy": 0.19018284499907168,
+            "backup_verify": 0.0016437020021839999,
+            "apply": 0.1924100449978141,
+            "fsync_file": 0.0009829800001170952,
+            "fsync_directory": 0.0012059090004186146,
+            "other": 0.0019000789980054833
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 45056,
+          "database_bytes_after": 53248
+        },
+        {
+          "total_seconds": 0.3983283789966663,
+          "steps_seconds": {
+            "lock": 0.00018514899784349836,
+            "connect": 0.0016537800001970027,
+            "integrity": 0.0010394539967819583,
+            "backup_copy": 0.19495736200042302,
+            "backup_verify": 0.0003408050069992896,
+            "apply": 0.19562655899790116,
+            "fsync_file": 0.0013751389997196384,
+            "fsync_directory": 0.001322612999501871,
+            "other": 0.0018275179972988553
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00018514899784349836,
+            "connect": 0.0016537800001970027,
+            "integrity": 0.0010394539967819583,
+            "backup_copy": 0.19495736200042302,
+            "backup_verify": 0.0014906310025253333,
+            "apply": 0.1957073669982492,
+            "fsync_file": 0.0013751389997196384,
+            "fsync_directory": 0.001322612999501871,
+            "other": 0.0018275179972988553
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 45056,
+          "database_bytes_after": 53248
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 1000,
+      "scenario": "unchanged",
+      "population": {
+        "approved_entries": 1000,
+        "provenance": 2000
+      },
+      "target_version": 3,
+      "median_seconds": 0.11662768300084281,
+      "worst_seconds": 0.18839075899813906,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00022989999706624076,
+          "worst_seconds": 0.01926606599954539
+        },
+        "connect": {
+          "median_seconds": 0.0006042770000931341,
+          "worst_seconds": 0.000779988997237524
+        },
+        "integrity": {
+          "median_seconds": 0.11404117500205757,
+          "worst_seconds": 0.18659786400166922
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0013147800018487033,
+          "worst_seconds": 0.0015187620010692626
+        }
+      },
+      "dominant_step": "integrity",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.11662768300084281,
+          "steps_seconds": {
+            "lock": 0.0002877570004784502,
+            "connect": 0.000779988997237524,
+            "integrity": 0.11404117500205757,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0015187620010692626
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002877570004784502,
+            "connect": 0.000779988997237524,
+            "integrity": 0.11404117500205757,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0015187620010692626
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4005888,
+          "database_bytes_after": 4005888
+        },
+        {
+          "total_seconds": 0.10818587800167734,
+          "steps_seconds": {
+            "lock": 0.00022989999706624076,
+            "connect": 0.0005165470029169228,
+            "integrity": 0.10612465099984547,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013147800018487033
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022989999706624076,
+            "connect": 0.0005165470029169228,
+            "integrity": 0.10612465099984547,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013147800018487033
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4005888,
+          "database_bytes_after": 4005888
+        },
+        {
+          "total_seconds": 0.13774155699866242,
+          "steps_seconds": {
+            "lock": 0.01926606599954539,
+            "connect": 0.0007688080004299991,
+            "integrity": 0.1163682999977027,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013383830009843223
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.01926606599954539,
+            "connect": 0.0007688080004299991,
+            "integrity": 0.1163682999977027,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013383830009843223
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4005888,
+          "database_bytes_after": 4005888
+        },
+        {
+          "total_seconds": 0.10508225399826188,
+          "steps_seconds": {
+            "lock": 0.0001884949997474905,
+            "connect": 0.0006042770000931341,
+            "integrity": 0.1031983319990104,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010911499994108453
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001884949997474905,
+            "connect": 0.0006042770000931341,
+            "integrity": 0.1031983319990104,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010911499994108453
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4005888,
+          "database_bytes_after": 4005888
+        },
+        {
+          "total_seconds": 0.18839075899813906,
+          "steps_seconds": {
+            "lock": 0.00020036699788761325,
+            "connect": 0.0005045450016041286,
+            "integrity": 0.18659786400166922,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010879829969780985
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00020036699788761325,
+            "connect": 0.0005045450016041286,
+            "integrity": 0.18659786400166922,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0010879829969780985
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 4005888,
+          "database_bytes_after": 4005888
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 1000,
+      "scenario": "upgraded",
+      "population": {
+        "approved_entries": 1000,
+        "provenance": 2000
+      },
+      "target_version": 3,
+      "median_seconds": 0.6012215459995787,
+      "worst_seconds": 0.6975639460033563,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00021181700140004978,
+          "worst_seconds": 0.0002272059973620344
+        },
+        "connect": {
+          "median_seconds": 0.002191063998907339,
+          "worst_seconds": 0.0025716529962664936
+        },
+        "integrity": {
+          "median_seconds": 0.1363123800001631,
+          "worst_seconds": 0.13712335500167683
+        },
+        "backup_copy": {
+          "median_seconds": 0.19679334299871698,
+          "worst_seconds": 0.28059293900150806
+        },
+        "backup_verify": {
+          "median_seconds": 0.0011715549953805748,
+          "worst_seconds": 0.0012244340032339096
+        },
+        "apply": {
+          "median_seconds": 0.1845692599999893,
+          "worst_seconds": 0.18506476800030214
+        },
+        "fsync_file": {
+          "median_seconds": 0.0013380009986576624,
+          "worst_seconds": 0.0901360530006059
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012121710024075583,
+          "worst_seconds": 0.08623635799813201
+        },
+        "other": {
+          "median_seconds": 0.0033341969901812263,
+          "worst_seconds": 0.003653572995972354
+        }
+      },
+      "dominant_step": "backup_copy",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 0.5050660810011323,
+          "steps_seconds": {
+            "lock": 0.00021181700140004978,
+            "connect": 0.002159926003514556,
+            "integrity": 0.12497009999424336,
+            "backup_copy": 0.19679334299871698,
+            "backup_verify": 0.0010365699999965727,
+            "apply": 0.1749617360001139,
+            "fsync_file": 0.0009102679978241213,
+            "fsync_directory": 0.0009407739999005571,
+            "other": 0.0030815470054221805
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00021181700140004978,
+            "connect": 0.002159926003514556,
+            "integrity": 0.12497009999424336,
+            "backup_copy": 0.19679334299871698,
+            "backup_verify": 0.014558771999872988,
+            "apply": 0.18288140499862493,
+            "fsync_file": 0.0009102679978241213,
+            "fsync_directory": 0.0009407739999005571,
+            "other": 0.0030815470054221805
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 3121152,
+          "database_bytes_after": 3948544
+        },
+        {
+          "total_seconds": 0.6975639460033563,
+          "steps_seconds": {
+            "lock": 0.0001945870026247576,
+            "connect": 0.0025716529962664936,
+            "integrity": 0.13712335500167683,
+            "backup_copy": 0.28056932400068035,
+            "backup_verify": 0.0011715549953805748,
+            "apply": 0.18506476800030214,
+            "fsync_file": 0.0013070339991827495,
+            "fsync_directory": 0.08623635799813201,
+            "other": 0.0033253120091103483
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001945870026247576,
+            "connect": 0.0025716529962664936,
+            "integrity": 0.13712335500167683,
+            "backup_copy": 0.28056932400068035,
+            "backup_verify": 0.016356143994926242,
+            "apply": 0.19165688499924727,
+            "fsync_file": 0.0013070339991827495,
+            "fsync_directory": 0.08623635799813201,
+            "other": 0.0033253120091103483
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 3121152,
+          "database_bytes_after": 3948544
+        },
+        {
+          "total_seconds": 0.6016513209979166,
+          "steps_seconds": {
+            "lock": 0.0001806920008675661,
+            "connect": 0.00209225200524088,
+            "integrity": 0.1346696510008769,
+            "backup_copy": 0.28059293900150806,
+            "backup_verify": 0.0009338909985672217,
+            "apply": 0.17729752699960954,
+            "fsync_file": 0.0013380009986576624,
+            "fsync_directory": 0.0012121710024075583,
+            "other": 0.0033341969901812263
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0001806920008675661,
+            "connect": 0.00209225200524088,
+            "integrity": 0.1346696510008769,
+            "backup_copy": 0.28059293900150806,
+            "backup_verify": 0.014716040997882374,
+            "apply": 0.18369598899880657,
+            "fsync_file": 0.0013380009986576624,
+            "fsync_directory": 0.0012121710024075583,
+            "other": 0.0033341969901812263
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 3121152,
+          "database_bytes_after": 3948544
+        },
+        {
+          "total_seconds": 0.6012215459995787,
+          "steps_seconds": {
+            "lock": 0.0002241000038338825,
+            "connect": 0.002191063998907339,
+            "integrity": 0.1363123800001631,
+            "backup_copy": 0.18182885900023393,
+            "backup_verify": 0.0011973240034421906,
+            "apply": 0.1845692599999893,
+            "fsync_file": 0.0901360530006059,
+            "fsync_directory": 0.001287909999518888,
+            "other": 0.003474595992884133
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002241000038338825,
+            "connect": 0.002191063998907339,
+            "integrity": 0.1363123800001631,
+            "backup_copy": 0.18182885900023393,
+            "backup_verify": 0.016591736999544082,
+            "apply": 0.19065466900065076,
+            "fsync_file": 0.0901360530006059,
+            "fsync_directory": 0.001287909999518888,
+            "other": 0.003474595992884133
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 3121152,
+          "database_bytes_after": 3948544
+        },
+        {
+          "total_seconds": 0.6012035849998938,
+          "steps_seconds": {
+            "lock": 0.0002272059973620344,
+            "connect": 0.002400818997557508,
+            "integrity": 0.13660054900174146,
+            "backup_copy": 0.18203890500080888,
+            "backup_verify": 0.0012244340032339096,
+            "apply": 0.18477587799861794,
+            "fsync_file": 0.08911175700268359,
+            "fsync_directory": 0.001170464001916116,
+            "other": 0.003653572995972354
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002272059973620344,
+            "connect": 0.002400818997557508,
+            "integrity": 0.13660054900174146,
+            "backup_copy": 0.18203890500080888,
+            "backup_verify": 0.01642883900058223,
+            "apply": 0.19094020199918305,
+            "fsync_file": 0.08911175700268359,
+            "fsync_directory": 0.001170464001916116,
+            "other": 0.003653572995972354
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "apply",
+          "database_bytes_before": 3121152,
+          "database_bytes_after": 3948544
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 10000,
+      "scenario": "unchanged",
+      "population": {
+        "approved_entries": 10000,
+        "provenance": 20000
+      },
+      "target_version": 3,
+      "median_seconds": 1.4975499200008926,
+      "worst_seconds": 1.5104479809997429,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00022468200040748343,
+          "worst_seconds": 0.0002791010010696482
+        },
+        "connect": {
+          "median_seconds": 0.0005681609982275404,
+          "worst_seconds": 0.0006887519994052127
+        },
+        "integrity": {
+          "median_seconds": 1.495461272999819,
+          "worst_seconds": 1.5082917809995706
+        },
+        "backup_copy": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "backup_verify": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "apply": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_file": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0,
+          "worst_seconds": 0.0
+        },
+        "other": {
+          "median_seconds": 0.0012370959993859287,
+          "worst_seconds": 0.001328554000792792
+        }
+      },
+      "dominant_step": "integrity",
+      "status_counts": {
+        "unchanged": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 1.495812561999628,
+          "steps_seconds": {
+            "lock": 0.0002791010010696482,
+            "connect": 0.0006887519994052127,
+            "integrity": 1.4936076129997673,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012370959993859287
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0002791010010696482,
+            "connect": 0.0006887519994052127,
+            "integrity": 1.4936076129997673,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0012370959993859287
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 39825408,
+          "database_bytes_after": 39825408
+        },
+        {
+          "total_seconds": 1.500875369998539,
+          "steps_seconds": {
+            "lock": 0.00022468200040748343,
+            "connect": 0.0006730029999744147,
+            "integrity": 1.4988722900016,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001105394996557152
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022468200040748343,
+            "connect": 0.0006730029999744147,
+            "integrity": 1.4988722900016,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001105394996557152
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 39825408,
+          "database_bytes_after": 39825408
+        },
+        {
+          "total_seconds": 1.4866682830033824,
+          "steps_seconds": {
+            "lock": 0.00021652700161212124,
+            "connect": 0.0005315340022207238,
+            "integrity": 1.4847721990008722,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011480229986773338
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00021652700161212124,
+            "connect": 0.0005315340022207238,
+            "integrity": 1.4847721990008722,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0011480229986773338
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 39825408,
+          "database_bytes_after": 39825408
+        },
+        {
+          "total_seconds": 1.4975499200008926,
+          "steps_seconds": {
+            "lock": 0.00022014199930708855,
+            "connect": 0.0005526429995370563,
+            "integrity": 1.495461272999819,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013158620022295509
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00022014199930708855,
+            "connect": 0.0005526429995370563,
+            "integrity": 1.495461272999819,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.0013158620022295509
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 39825408,
+          "database_bytes_after": 39825408
+        },
+        {
+          "total_seconds": 1.5104479809997429,
+          "steps_seconds": {
+            "lock": 0.00025948500115191564,
+            "connect": 0.0005681609982275404,
+            "integrity": 1.5082917809995706,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001328554000792792
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00025948500115191564,
+            "connect": 0.0005681609982275404,
+            "integrity": 1.5082917809995706,
+            "backup_copy": 0.0,
+            "backup_verify": 0.0,
+            "apply": 0.0,
+            "fsync_file": 0.0,
+            "fsync_directory": 0.0,
+            "other": 0.001328554000792792
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 1,
+            "integrity": 1,
+            "backup_copy": 0,
+            "backup_verify": 0,
+            "apply": 0,
+            "fsync_file": 0,
+            "fsync_directory": 0,
+            "other": 0
+          },
+          "status": "unchanged",
+          "error": null,
+          "from_version": 3,
+          "to_version": 3,
+          "backup_verified": false,
+          "dominant_step": "integrity",
+          "database_bytes_before": 39825408,
+          "database_bytes_after": 39825408
+        }
+      ]
+    },
+    {
+      "database": "memory",
+      "size": 10000,
+      "scenario": "upgraded",
+      "population": {
+        "approved_entries": 10000,
+        "provenance": 20000
+      },
+      "target_version": 3,
+      "median_seconds": 3.9381646719994023,
+      "worst_seconds": 3.9620743800005584,
+      "steps": {
+        "lock": {
+          "median_seconds": 0.00029802600329276174,
+          "worst_seconds": 0.00034649499866645783
+        },
+        "connect": {
+          "median_seconds": 0.002316041005542502,
+          "worst_seconds": 0.0029881030022806954
+        },
+        "integrity": {
+          "median_seconds": 1.4933328120023361,
+          "worst_seconds": 1.5182304329973704
+        },
+        "backup_copy": {
+          "median_seconds": 1.805941126000107,
+          "worst_seconds": 1.807736186998227
+        },
+        "backup_verify": {
+          "median_seconds": 0.0009014319948619232,
+          "worst_seconds": 0.0013130180013831705
+        },
+        "apply": {
+          "median_seconds": 0.6278791469994758,
+          "worst_seconds": 0.6934717160002037
+        },
+        "fsync_file": {
+          "median_seconds": 0.0018507809982111212,
+          "worst_seconds": 0.03464414200061583
+        },
+        "fsync_directory": {
+          "median_seconds": 0.0012976870020793285,
+          "worst_seconds": 0.0014239489973988384
+        },
+        "other": {
+          "median_seconds": 0.004102807986782864,
+          "worst_seconds": 0.004512606996286195
+        }
+      },
+      "dominant_step": "backup_copy",
+      "status_counts": {
+        "upgraded": 5
+      },
+      "samples": [
+        {
+          "total_seconds": 3.912580740001431,
+          "steps_seconds": {
+            "lock": 0.0003366569981153589,
+            "connect": 0.0029881030022806954,
+            "integrity": 1.4692798690011841,
+            "backup_copy": 1.713674455000728,
+            "backup_verify": 0.0013130180013831705,
+            "apply": 0.6934717160002037,
+            "fsync_file": 0.025627733000874287,
+            "fsync_directory": 0.0013765820003754925,
+            "other": 0.004512606996286195
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.0003366569981153589,
+            "connect": 0.0029881030022806954,
+            "integrity": 1.4692798690011841,
+            "backup_copy": 1.713674455000728,
+            "backup_verify": 0.14152335600010701,
+            "apply": 0.8234293120003713,
+            "fsync_file": 0.025627733000874287,
+            "fsync_directory": 0.0013765820003754925,
+            "other": 0.004512606996286195
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 31014912,
+          "database_bytes_after": 39223296
+        },
+        {
+          "total_seconds": 3.7357858159994066,
+          "steps_seconds": {
+            "lock": 0.000247844000114128,
+            "connect": 0.002455679001286626,
+            "integrity": 1.4762921159963298,
+            "backup_copy": 1.7128047450023587,
+            "backup_verify": 0.0007155409984989092,
+            "apply": 0.5033844440004032,
+            "fsync_file": 0.03464414200061583,
+            "fsync_directory": 0.0011155430001963396,
+            "other": 0.004125761999603128
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.000247844000114128,
+            "connect": 0.002455679001286626,
+            "integrity": 1.4762921159963298,
+            "backup_copy": 1.7128047450023587,
+            "backup_verify": 0.13003191499956301,
+            "apply": 0.6290280989996972,
+            "fsync_file": 0.03464414200061583,
+            "fsync_directory": 0.0011155430001963396,
+            "other": 0.004125761999603128
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 31014912,
+          "database_bytes_after": 39223296
+        },
+        {
+          "total_seconds": 3.9620743800005584,
+          "steps_seconds": {
+            "lock": 0.00024013999791350216,
+            "connect": 0.0020900389972666744,
+            "integrity": 1.5182304329973704,
+            "backup_copy": 1.805941126000107,
+            "backup_verify": 0.0008299889996123966,
+            "apply": 0.6278791469994758,
+            "fsync_file": 0.0018507809982111212,
+            "fsync_directory": 0.0014239489973988384,
+            "other": 0.0035887760132027324
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00024013999791350216,
+            "connect": 0.0020900389972666744,
+            "integrity": 1.5182304329973704,
+            "backup_copy": 1.805941126000107,
+            "backup_verify": 0.13876439599698642,
+            "apply": 0.7881109449990618,
+            "fsync_file": 0.0018507809982111212,
+            "fsync_directory": 0.0014239489973988384,
+            "other": 0.0035887760132027324
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 31014912,
+          "database_bytes_after": 39223296
+        },
+        {
+          "total_seconds": 3.9381646719994023,
+          "steps_seconds": {
+            "lock": 0.00034649499866645783,
+            "connect": 0.002316041005542502,
+            "integrity": 1.50370492899674,
+            "backup_copy": 1.807312273998832,
+            "backup_verify": 0.0010651610064087436,
+            "apply": 0.6166778060032811,
+            "fsync_file": 0.001428346997272456,
+            "fsync_directory": 0.001285615002416307,
+            "other": 0.004028003990242723
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00034649499866645783,
+            "connect": 0.002316041005542502,
+            "integrity": 1.50370492899674,
+            "backup_copy": 1.807312273998832,
+            "backup_verify": 0.13752516800377634,
+            "apply": 0.7526052680004796,
+            "fsync_file": 0.001428346997272456,
+            "fsync_directory": 0.001285615002416307,
+            "other": 0.004028003990242723
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 31014912,
+          "database_bytes_after": 39223296
+        },
+        {
+          "total_seconds": 3.9423977340011334,
+          "steps_seconds": {
+            "lock": 0.00029802600329276174,
+            "connect": 0.002280078006151598,
+            "integrity": 1.4933328120023361,
+            "backup_copy": 1.807736186998227,
+            "backup_verify": 0.0009014319948619232,
+            "apply": 0.6308046720041602,
+            "fsync_file": 0.0016440320032415912,
+            "fsync_directory": 0.0012976870020793285,
+            "other": 0.004102807986782864
+          },
+          "inclusive_steps_seconds": {
+            "lock": 0.00029802600329276174,
+            "connect": 0.002280078006151598,
+            "integrity": 1.4933328120023361,
+            "backup_copy": 1.807736186998227,
+            "backup_verify": 0.12989208599901758,
+            "apply": 0.7638669360021595,
+            "fsync_file": 0.0016440320032415912,
+            "fsync_directory": 0.0012976870020793285,
+            "other": 0.004102807986782864
+          },
+          "step_calls": {
+            "lock": 2,
+            "connect": 6,
+            "integrity": 5,
+            "backup_copy": 1,
+            "backup_verify": 2,
+            "apply": 1,
+            "fsync_file": 1,
+            "fsync_directory": 1,
+            "other": 0
+          },
+          "status": "upgraded",
+          "error": null,
+          "from_version": 2,
+          "to_version": 3,
+          "backup_verified": true,
+          "dominant_step": "backup_copy",
+          "database_bytes_before": 31014912,
+          "database_bytes_after": 39223296
+        }
+      ]
+    }
+  ],
+  "project_open": {
+    "status": "measured",
+    "first_open_calls": 3,
+    "reopen_calls": 3,
+    "statuses": [
+      "created",
+      "unchanged",
+      "unchanged",
+      "unchanged",
+      "unchanged",
+      "unchanged"
+    ],
+    "scope": "open_translate_project storage construction; no preflight, remote consent, usage or optional memory"
+  }
+}
