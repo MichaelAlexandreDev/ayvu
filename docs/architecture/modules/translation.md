@@ -387,7 +387,7 @@ saves checkpoints, emits global `_Run` sequences and reconstructs the EPUB. A ri
 document error stops the book even without fail-fast. Cancellation, factory failure
 and definitive lease loss stop admission; queued tasks are cancelled and started
 tasks are joined before resources or lease are released. With N > 1, Ctrl+C first
-requests cancellation (`interrupt`, #335): a started task stops at its next safe point,
+requests cancellation (`interrupt`, #335; the coordinator waits in 0.1 s slices so it is never missed): a started task stops at its next safe point,
 sends no LibreTranslate retry, and its unit in flight is asked again on resume. Acknowledged cancellation
 keeps `_Run._fail` precedence over concurrent failure. Complete durable artifacts
 remain resumable independently of unconsumed callbacks; partial documents receive

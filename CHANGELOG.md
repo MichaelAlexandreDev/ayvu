@@ -678,6 +678,9 @@ lancadas e secoes versionadas quando uma release for publicada.
   hora: o pedido em andamento termina dentro do seu timeout, nenhum trecho novo nem nova tentativa é enviado, e a
   tradução pode ser retomada. O trecho que estava em andamento é pedido de novo na retomada; com um LLM em lotes, é o
   lote daquele capítulo. Com um worker, nada muda.
+- Ctrl+C com dois ou mais workers não fica mais, raramente, sem efeito até o capítulo em andamento terminar. Isso
+  acontecia quando o Ctrl+C chegava no instante em que o Ayvu começava a esperar um capítulo; agora ele é percebido
+  em até 0,1 s.
 - `cache export` e `cache import` não escondem mais uma falha do disco ao criar o arquivo temporário (#333). Se o
   arquivo recém-criado não podia ser identificado, o Ayvu mostrava um erro interno, deixava o descritor aberto e um
   `.ayvu-cache-export-*` ou `.ayvu-cache-import-*` esquecido na pasta. Agora o erro é o de disco (`file_error` ou

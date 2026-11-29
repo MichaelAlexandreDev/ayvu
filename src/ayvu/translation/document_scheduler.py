@@ -5,12 +5,17 @@ stop admission immediately, including failures beyond the next ordered result.
 The executor remains alive until all started tasks have joined. Ctrl+C on the
 coordinator is announced through ``interrupt`` before that drain (#335), so a
 started task stops at its next safe point instead of finishing its document.
+The coordinator waits for a result in short slices: a SIGINT that lands just before
+a blocking lock wait is only handled once that wait returns.
 """
 from __future__ import annotations
 
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from threading import Event, Lock
+
+# How late the coordinator may notice a Ctrl+C that arrived as it began to wait.
+SIGNAL_SLICE_SECONDS = 0.1
 
 
 class DocumentWorkStopped(Exception):
@@ -90,7 +95,7 @@ class DocumentScheduler:
             while pending:
                 self.check()
                 item, future = pending[0]
-                result = future.result()
+                result = _result(future)
                 self.check()
                 yield item, result
                 pending.popleft()
@@ -110,3 +115,10 @@ class DocumentScheduler:
             for _, future in pending:
                 future.cancel()
             threads.shutdown(wait=True, cancel_futures=True)
+
+
+def _result(future):
+    """``future.result()``, waiting in slices so a pending Ctrl+C is raised within one slice."""
+    while not wait((future,), timeout=SIGNAL_SLICE_SECONDS).done:
+        pass
+    return future.result()
