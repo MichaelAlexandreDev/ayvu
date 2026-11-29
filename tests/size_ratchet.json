@@ -15,7 +15,7 @@
     "src/ayvu/projects/profiles/model.py": 460,
     "src/ayvu/projects/store.py": 629,
     "src/ayvu/providers/capabilities.py": 413,
-    "src/ayvu/providers/libretranslate/client.py": 456,
+    "src/ayvu/providers/libretranslate/client.py": 454,
     "src/ayvu/recovery/checkpoint.py": 442,
     "src/ayvu/recovery/service.py": 498,
     "src/ayvu/review/application.py": 701,

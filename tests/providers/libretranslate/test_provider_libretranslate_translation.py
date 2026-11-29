@@ -285,3 +285,22 @@ def test_refusals_follow_the_documented_order():
     assert run(features=(advisory,), cancellation=source.token) == 'deadline_expired'
     assert run(cancellation=source.token) == 'cancelled_before_request'
     assert source.acknowledgement is not None
+
+
+def test_a_cancellation_during_a_call_stops_its_retries(monkeypatch):
+    """The call in flight runs to its end; the retry that would follow it is never sent (#335)."""
+    monkeypatch.setattr('time.sleep', lambda delay: None)
+    source = CancellationSource(LIBRETRANSLATE_SAFE_POINTS)
+
+    class Requesting(FakeSession):
+        def post(self, url, *, json, timeout, allow_redirects=False):
+            source.request('user_requested', NOW)
+            return super().post(url, json=json, timeout=timeout, allow_redirects=allow_redirects)
+
+    base = translator(retries=2)
+    base.session = Requesting([requests.exceptions.Timeout('slow'), ok()])
+    result = provider(base).execute(request(cancellation=source.token))
+    assert len(base.session.posts) == 1
+    assert result.status is ProviderStatus.CANCELLED and result.failure.code == 'cancelled_before_retry'
+    assert result.failure.family is JobFailureFamily.CANCELLED and result.delivery is DeliveryState.UNKNOWN
+    assert source.acknowledgement.safe_point == 'provider_before_request'

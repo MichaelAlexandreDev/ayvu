@@ -9,6 +9,7 @@ import requests
 
 from ...network import NetworkPolicy, NetworkPolicyError, resolve_network_policy
 from ...network.http import NetworkAuthorization, create_http_session
+from .retry_gate import wait_before_retry
 from .wire import HttpSession, LibreTranslatePayload
 
 
@@ -296,7 +297,7 @@ class LibreTranslateTranslator(Translator):
                 response = self._post(payload)
                 self._reject_redirect(response)
                 if self._should_retry_response(response, attempt):
-                    self._wait_before_retry(attempt)
+                    wait_before_retry(self.retry_policy.delay_for(attempt))
                     continue
                 response.raise_for_status()
                 return self.response_parser.parse(response)
@@ -338,7 +339,7 @@ class LibreTranslateTranslator(Translator):
                 response = self._get_languages(endpoint)
                 self._reject_redirect(response)
                 if self._should_retry_response(response, attempt):
-                    self._wait_before_retry(attempt)
+                    wait_before_retry(self.retry_policy.delay_for(attempt))
                     continue
                 response.raise_for_status()
                 return LibreTranslateLanguagesParser().parse(response)
@@ -390,11 +391,8 @@ class LibreTranslateTranslator(Translator):
         if not self.retry_policy.can_retry(attempt):
             return False
 
-        self._wait_before_retry(attempt)
+        wait_before_retry(self.retry_policy.delay_for(attempt))
         return True
-
-    def _wait_before_retry(self, attempt: int) -> None:
-        time.sleep(self.retry_policy.delay_for(attempt))
 
     @staticmethod
     def _http_error(exc: requests.exceptions.HTTPError) -> TranslatorError:

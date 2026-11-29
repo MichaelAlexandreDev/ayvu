@@ -6,6 +6,11 @@ WORKER_EDGES = {
     ('ayvu.composition.builders.rich_workers', 'ayvu.composition.builders.rich_document_executor'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.formats.epub.html_structure'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.jobs.model'),
+    ('ayvu.composition.builders.rich_workers', 'ayvu.providers.libretranslate.retry_gate'),
+    ('ayvu.composition.builders.rich_workers', 'ayvu.translation.project_contracts'),
+    # A stopped worker sends no LibreTranslate retry (#335).
+    ('ayvu.providers.libretranslate.client', 'ayvu.providers.libretranslate.retry_gate'),
+    ('ayvu.providers.libretranslate.adapter', 'ayvu.providers.libretranslate.retry_gate'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.knowledge.cache.read_only'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.knowledge.glossary.rules'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.knowledge.memory.approved.model'),

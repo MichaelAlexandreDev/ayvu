@@ -672,6 +672,12 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Ctrl+C com dois ou mais workers não espera mais os capítulos já começados terminarem (#335). Antes, cada worker
+  traduzia o capítulo inteiro depois do Ctrl+C (num capítulo de 20 parágrafos, 17 pedidos a mais) e ainda repetia um
+  pedido que falhava (com timeout de 30 s e 2 novas tentativas, 91 s de espera). Agora o Ctrl+C pede o cancelamento na
+  hora: o pedido em andamento termina dentro do seu timeout, nenhum trecho novo nem nova tentativa é enviado, e a
+  tradução pode ser retomada. O trecho que estava em andamento é pedido de novo na retomada; com um LLM em lotes, é o
+  lote daquele capítulo. Com um worker, nada muda.
 - `cache export` e `cache import` não escondem mais uma falha do disco ao criar o arquivo temporário (#333). Se o
   arquivo recém-criado não podia ser identificado, o Ayvu mostrava um erro interno, deixava o descritor aberto e um
   `.ayvu-cache-export-*` ou `.ayvu-cache-import-*` esquecido na pasta. Agora o erro é o de disco (`file_error` ou

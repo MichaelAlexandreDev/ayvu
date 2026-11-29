@@ -386,7 +386,9 @@ The coordinator consumes document/unit/local-event order and alone calls observe
 saves checkpoints, emits global `_Run` sequences and reconstructs the EPUB. A rich
 document error stops the book even without fail-fast. Cancellation, factory failure
 and definitive lease loss stop admission; queued tasks are cancelled and started
-tasks are joined before resources or lease are released. Acknowledged cancellation
+tasks are joined before resources or lease are released. With N > 1, Ctrl+C first
+requests cancellation (`interrupt`, #335): a started task stops at its next safe point,
+sends no LibreTranslate retry, and its unit in flight is asked again on resume. Acknowledged cancellation
 keeps `_Run._fail` precedence over concurrent failure. Complete durable artifacts
 remain resumable independently of unconsumed callbacks; partial documents receive
 no completion credit. Cache-only creates no new raw-results and never replays them.

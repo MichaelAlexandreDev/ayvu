@@ -85,10 +85,10 @@ on a required feature, a conflicting route, an expired deadline or a cancellatio
 
 **Limits of what it can honestly claim:**
 
-- **Cancellation** is observed only at `provider_before_request`. A request cannot
-  interrupt a blocking call, and on an intermediate route both calls run with no safe
-  point between them, because the adapter wraps `RoutedTranslator`. A cancellation source
-  must declare this safe point.
+- **Cancellation** is observed at `provider_before_request` and before each retry, which a
+  stopped call never sends (`cancelled_before_retry`, delivery `unknown`; `retry_gate`, #335).
+  A blocking call is never interrupted, and an intermediate route has no safe point between
+  its two calls. A cancellation source must declare this safe point.
 - **Deadline.** An expired one fails without I/O. During the call, the existing HTTP timeout
   applies, and a timeout is never reported as cancellation.
 - **Retry count.** Retries happen inside the translator, so `requests` is `None`.

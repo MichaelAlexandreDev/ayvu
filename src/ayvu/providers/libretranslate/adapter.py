@@ -7,6 +7,7 @@ response body or a URL holding credentials.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Callable
 from ...provenance import NOT_APPLICABLE, UNKNOWN, ProducerIdentity
@@ -26,6 +27,7 @@ from .client import (
     TranslatorLanguage, resolve_translation_route,
 )
 from ...kernel import JobFailure, JobFailureFamily, normalize_failure
+from .retry_gate import RetryStopped, retries_stop_when
 
 ADAPTER_ID = "libretranslate"
 ADAPTER_VERSION = 1
@@ -168,8 +170,15 @@ class LibreTranslateProvider:
         def failed(failure: JobFailure, delivery: DeliveryState) -> TranslationProviderResult:
             return failed_result(request, failure, producer=self._producer, delivery=delivery, warnings=warnings, route=route)
 
+        cancellation = request.cancellation
+        stops = nullcontext() if cancellation is None else retries_stop_when(
+            lambda: cancellation.checkpoint("provider_before_request") is not None)
         try:
-            text = self._translator.translate(request.text, request.source_locale, request.target_locale)
+            with stops:
+                text = self._translator.translate(request.text, request.source_locale, request.target_locale)
+        except RetryStopped:
+            # The attempt before it was sent, and whether the server acted on it is not known.
+            return failed(JobFailure(JobFailureFamily.CANCELLED, "cancelled_before_retry"), DeliveryState.UNKNOWN)
         except TranslatorError as error:
             return failed(*_classify(error))
         except Exception as error:
