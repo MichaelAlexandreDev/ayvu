@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import fcntl
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -187,6 +190,24 @@ def test_the_docker_script_streams_only_files_git_would_track_and_runs_with_no_n
     assert "USER ayvu" in dockerfile
     assert re.search(r"^FROM ghcr\.io/astral-sh/uv:[\d.]+@sha256:[0-9a-f]{64}", dockerfile, re.M)
     assert all(re.search(r"@sha256:[0-9a-f]{64}\"$", line) for line in text.splitlines() if re.match(r"\s+\[\w+\]=\"\w+:", line))
+
+
+@pytest.mark.skipif(shutil.which("flock") is None, reason="needs util-linux flock")
+def test_a_second_docker_stage_refuses_to_start_while_one_runs(tmp_path):
+    # Parallel stages load the host until time budgets fail in tests that pass alone (#336).
+    # An unknown target exits before any Docker call, so the test needs no Docker.
+    env = {**os.environ, "XDG_RUNTIME_DIR": str(tmp_path)}
+
+    def stage():
+        return subprocess.run(["bash", str(DOCKER_TESTS), "nowhere:system"], env=env, capture_output=True,
+                              text=True, timeout=60)
+
+    with (tmp_path / f"ayvu-docker-tests-{os.getuid()}.lock").open("a") as running:
+        fcntl.flock(running, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        refused = stage()
+    alone = stage()
+    assert refused.returncode == 3 and "run one at a time" in refused.stderr
+    assert alone.returncode == 2 and "unknown target" in alone.stderr
 
 
 def test_the_local_check_runs_every_stage_one_step_and_the_hook_calls_it():

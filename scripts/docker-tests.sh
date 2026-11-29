@@ -10,10 +10,25 @@
 # Only files git tracks or would track are streamed into the container, so files that
 # .gitignore excludes (books, caches, glossaries, private folders) never reach it. Tests run
 # with no network, as an ordinary user, and the container is removed afterwards.
+#
+# One stage runs at a time for each user: a second one exits with status 3 (#336).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
+
+# One Docker stage at a time per user (#336): parallel stages load the host until time budgets fail
+# in tests that pass alone. A second stage refuses to start instead of waiting.
+lock="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/ayvu-docker-tests-$(id -u).lock"
+if command -v flock >/dev/null 2>&1; then
+  exec 9>>"$lock"
+  if ! flock --nonblock 9; then
+    echo "another Docker stage is already running for this user; run one at a time (#336)" >&2
+    exit 3
+  fi
+else
+  echo "warning: flock not found, so a second Docker stage cannot be refused" >&2
+fi
 
 declare -A BASES=(
   [ubuntu]="ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852"

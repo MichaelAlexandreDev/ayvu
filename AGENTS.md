@@ -139,7 +139,7 @@ Run what the change needs, in this order:
 | --- | --- | --- |
 | Fast gate | `scripts/check-fast.sh` | After every edit session; about 20 seconds |
 | Full suite, both modes | `scripts/check.sh` | Before every push; the opt-in hook is `scripts/hooks/pre-push` |
-| Docker stage | `scripts/docker-tests.sh <target>` | Before merging a behavioural PR; run targets one at a time, since parallel runs add load-only flakes |
+| Docker stage | `scripts/docker-tests.sh <target>` | Before merging a behavioural PR; run targets one at a time, since parallel runs add load-only flakes (the script refuses a second run) |
 | Real CLI comparisons | compare against `main` with real CLI runs | When `src/` changes user-visible behaviour |
 | Docs only | `git diff --check` and the documentation tests | When only Markdown changes |
 
