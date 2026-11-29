@@ -15,6 +15,7 @@ STATUSES = {"Proposed", "Accepted", "Superseded", "Deprecated", "Rejected"}
 # Transitional inventory: keep root records here until their planned moves.
 # Values freeze the original status, record date (not acceptance date) and issue.
 RECORDS = {
+    "decisions/native-performance-hotspots.md": ("Proposed", "2026-11-29", "104"),
     "decisions/adr-desktop-stack.md": ("Accepted", "2026-10-02", "124"),
     "decisions/adr-local-worker-isolation.md": ("Accepted", "2026-11-06", "167"),
     "decisions/adr-secret-store-adapters.md": ("Proposed", "2026-11-06", "160"),
