@@ -68,3 +68,41 @@ def test_unreadable_metadata_keeps_the_ordinary_preflight_error_path(tmp_path, m
     monkeypatch.setattr('ayvu.providers.libretranslate.client.requests.Session', denied)
     effective = automatic_controls(ctx, selected, controls, None)
     assert 'seria medido ao traduzir' in effective.performance_profile_name
+
+
+@pytest.mark.parametrize('loading_timeout', [False, True])
+def test_ollama_plan_names_loading_with_the_real_client(monkeypatch, loading_timeout):
+    import requests
+    from tests.support.ollama_fakes import MODEL
+    from tests.support.ollama_selection_support import OllamaTransport
+
+    clock = Clock()
+
+    class Transport(OllamaTransport):
+        def post(self, url, **kwargs):
+            if not kwargs['json']['messages']:
+                self.requests.append(('POST', url, kwargs['json']))
+                clock.advance(45)
+                if loading_timeout:
+                    raise requests.exceptions.Timeout('PRIVATE_RESPONSE')
+                return self._response({'done': True})
+            clock.advance(1)
+            return super().post(url, **kwargs)
+
+    transport = Transport()
+    monkeypatch.setattr(performance, 'monotonic', clock)
+    monkeypatch.setattr('ayvu.providers.ollama.client.requests.Session', lambda: transport)
+    flags = dict(workers=None, requests_per_second=None, retries=None, retry_backoff=None,
+                 retry_backoff_max=None, chunk_limit=None)
+    controls = _resolve_execution_controls(performance_profile_name='auto', mode=UserMode.DEVELOPER, **flags)
+    ctx = SimpleNamespace(obj={'mode': UserMode.DEVELOPER}, params={
+        **flags, 'profile_name': None, 'source': 'en', 'target': 'pt', 'epub_paths': [Path('unused.epub')],
+        'network_policy': None, 'timeout': 30.0, 'dry_run': False, 'cache_only': False})
+    selected = SimpleNamespace(translator='ollama', url='http://localhost:11434',
+                               config=AyvuConfig(translator_models={'ollama': MODEL}))
+    effective = automatic_controls(ctx, selected, controls, None)
+    if loading_timeout:
+        assert effective.performance_profile_name == 'auto → low: o modelo demorou demais para carregar'
+    else:
+        assert effective.performance_profile_name.startswith('auto → standard:')
+        assert effective.performance_profile_name.endswith('; modelo carregado antes da medição')

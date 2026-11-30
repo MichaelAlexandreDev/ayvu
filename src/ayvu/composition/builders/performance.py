@@ -15,7 +15,7 @@ from ...providers.libretranslate.adapter import LibreTranslateProvider
 from ...providers.libretranslate.client import LibreTranslateTranslator, RequestRateLimiter, RoutedTranslator, TranslationRoute
 from ...providers.llm import LlmSettings, LlmTranslationProvider
 from ...providers.ollama.chat import OllamaChatModel
-from ...providers.ollama.client import OllamaClient
+from ...providers.ollama.client import OllamaClient, OllamaError
 from ...providers.ollama.discovery import find_model, ollama_producer
 from ...providers.session import CliProviderSession
 from ...translation import PROBE_TIMEOUT, SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
@@ -23,9 +23,14 @@ from .ollama import OllamaSettings, ollama_url
 
 BENCHMARK_SECONDS = 20.0
 BENCHMARK_REQUESTS = 12
+MODEL_LOAD_SECONDS = 120.0
 
 
 class _BudgetStop(Exception):
+    pass
+
+
+class _ModelLoadTimeout(Exception):
     pass
 
 
@@ -77,6 +82,7 @@ class ProbeBudget:
 class PerformanceTuning:
     choice: PerformanceChoice
     levels: tuple = ()
+    model_loaded: bool = False
 
 
 def automatic_performance(*, translator_name, url, language_pair, model=None, timeout=30.0,
@@ -97,10 +103,12 @@ def automatic_performance(*, translator_name, url, language_pair, model=None, ti
     clock = clock or monotonic
     budget = ProbeBudget(clock, timeout, requests_per_second)
     ceiling = OllamaSettings().parallelism if translator_name == 'ollama' else PERFORMANCE_PROFILES['high'].workers
+    model_loaded = False
     try:
         authorization = NetworkAuthorization(decision)
         factory = (_ollama_factory(authorization, budget, model) if translator_name == 'ollama'
                    else _libretranslate_factory(authorization, budget, language_pair))
+        model_loaded = translator_name == 'ollama'
 
         def probe():
             provider = factory()
@@ -119,10 +127,12 @@ def automatic_performance(*, translator_name, url, language_pair, model=None, ti
                                        translation_memory=translation_memory)
         choice = choose_performance(measured.levels, ceiling, translation_memory=translation_memory,
                                     exhausted=measured.exhausted or budget.exhausted)
-        return PerformanceTuning(choice, measured.levels)
+        return PerformanceTuning(choice, measured.levels, model_loaded)
+    except _ModelLoadTimeout:
+        return PerformanceTuning(PerformanceChoice(PERFORMANCE_PROFILES['low'], 'model_load_timeout'))
     except Exception:
         choice = PerformanceChoice(PERFORMANCE_PROFILES['low'], 'budget' if budget.exhausted else 'failure')
-        return PerformanceTuning(choice)
+        return PerformanceTuning(choice, model_loaded=model_loaded)
 
 
 def _libretranslate_factory(authorization, budget, pair):
@@ -154,6 +164,7 @@ def _ollama_factory(authorization, budget, model):
     discovery = client()
     try:
         installed = find_model(discovery, model)
+        _load_ollama(discovery, budget, installed.name)
     finally:
         discovery.close()
 
@@ -162,3 +173,21 @@ def _ollama_factory(authorization, budget, model):
                                       settings=LlmSettings(rate_limit_retries=0))
 
     return factory
+
+
+def _load_ollama(client, budget, model):
+    """Load without generation; retain the wire count and restart only the measured deadline."""
+    measured_timeout = budget.timeout
+    budget.deadline = budget.clock() + MODEL_LOAD_SECONDS
+    budget.timeout = MODEL_LOAD_SECONDS
+    try:
+        client.chat({'model': model, 'messages': [], 'stream': False})
+    except OllamaError as error:
+        if error.reason == 'timeout':
+            raise _ModelLoadTimeout() from None
+        raise
+    finally:
+        budget.timeout = measured_timeout
+    if budget.clock() >= budget.deadline:
+        raise _ModelLoadTimeout()
+    budget.deadline = budget.clock() + BENCHMARK_SECONDS

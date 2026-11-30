@@ -51,7 +51,10 @@ def automatic_controls(ctx, selected, controls, memory):
     translate_options._validate_worker_options(effective.workers, memory, mode)
     reasons = {'failure': 'falha no benchmark', 'slow': 'latência sequencial alta',
                'timeout': 'tradutor lento: um pedido de teste passou do tempo do benchmark',
+               'model_load_timeout': 'o modelo demorou demais para carregar',
                'budget': 'limite do benchmark atingido', 'dry_run': 'seria medido ao traduzir; nada enviado'}
     reason = reasons.get(choice.reason, f'{choice.profile.workers} pedido(s) simultâneo(s) sem falhas, '
                                        f'vazão {choice.throughput_ratio:.1f}×')
+    if tuned.model_loaded:
+        reason += '; modelo carregado antes da medição'
     return replace(effective, performance_profile_name=f'auto → {choice.profile.name}: {reason}')

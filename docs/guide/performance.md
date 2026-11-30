@@ -61,14 +61,27 @@ It stops at the first failed level or level without a qualifying improvement. An
 invalid result, exhausted budget or sequential median latency of at least the `standard` maximum retry
 backoff (currently 8 seconds) selects `low`. The plan tells a timeout apart from a
 failure: each probe gets at most half of the remaining budget (10 seconds for the first one), so a
-local model that is still loading, or slow on this machine, is reported as a slow translator, not a
-broken one. Otherwise it starts at `standard` and accepts each next
+loaded model that is slow on this machine is reported as a slow translator. Model-loading
+timeouts have their own reason, described below. Otherwise it starts at `standard` and accepts each next
 worker level only with at least 30% more throughput and maximum latency at most three times the
 sequential maximum. Accepted parallel levels use the `high` operational settings with the measured worker count,
 including 2 when 4 is slower. The plan shows the choice, the reason and the throughput ratio.
 
-A shared admission budget covers 20 seconds and at most 12 HTTP requests, including discovery and
-pivot hops. Benchmark transport retries and Ollama's 429 retries are disabled so failures stay visible.
+With Ollama, after discovery, one `POST /api/chat` loads the resolved model before measurement.
+Its exact body is `{"model": "<resolved model name>", "messages": [], "stream": false}`:
+`model` selects the installed model, empty `messages` loads without generating text, and `stream: false`
+uses the client's ordinary JSON response. No `keep_alive` is sent; Ollama's default applies.
+Loading has its own 120-second admission budget (at most 60 seconds each for connect/read), independent
+of `--timeout`. This allows disk loading and runtime preparation for local 3B–8B models without
+charging that work to translation latency. It is a conservative allowance, not a measured loading guarantee.
+A loading timeout selects `low` with "o modelo demorou demais para carregar"; other loading failures
+use the ordinary benchmark-failure reason. After successful loading, the plan says
+"modelo carregado antes da medição", and a fresh 20-second measurement deadline starts.
+Loading time never enters the measured levels. LibreTranslate has no loading step.
+
+A shared admission budget covers at most 12 HTTP requests, including discovery, model loading and
+pivot hops. Discovery retains its initial 20-second deadline; Ollama loading has the separate limit
+above, then measurement gets 20 seconds. LibreTranslate keeps its shared 20-second deadline. Benchmark transport retries and Ollama's 429 retries are disabled so failures stay visible.
 A shared explicit rate limit still applies. Each admitted call's connect/read timeout is reduced to
 fit the remaining budget; no new call starts after exhaustion and every started worker is joined.
 As with the existing synchronous clients, a timeout bounds network waits rather than forcibly
