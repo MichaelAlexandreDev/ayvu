@@ -110,6 +110,18 @@ The opening budget is 5 s. In [the #265 slow-disk measurements](../architecture/
 a project with 2,000 jobs reopened in about 1.1 s on an emulated HDD, but exceeded 5 s on a
 seek-bound emulated disk. These measurements describe the tested fixtures, not a guarantee for every disk.
 
+## When the cache cannot be prepared
+
+A crash, `kill -9` or power cut while Ayvu was writing the translation cache can leave a
+`-journal` file next to it. The next translation rolls that interrupted write back on its own
+and goes on, reusing every translation that was already saved.
+
+If Ayvu says the cache is damaged (`cache_corrupt`) or needs manual recovery
+(`cache_recovery_required`), nothing was translated. Ayvu never deletes the cache: keep a copy of
+the cache file and every file next to it (`-journal`, `.migration`, backups) before trying
+anything. A damaged cache can be moved aside so the next run starts a new one; its translations
+are then requested again.
+
 ## Checkpoints
 
 During real translations, Ayvu also writes a local checkpoint of the run in `~/Documentos/Livros/Processando`,
