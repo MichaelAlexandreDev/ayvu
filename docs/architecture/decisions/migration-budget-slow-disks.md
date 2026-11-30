@@ -164,10 +164,24 @@ not a new device benchmark.
 Approved memory uses the same runner unchanged and gains both effects; the
 operational cache's separate checks are unchanged.
 
-The sandbox rerun requested 500/2,000 project jobs and five repetitions, but
-production ancestor ownership checks returned `unsafe_path` before fixture
-creation, both before and after the change. No new reopen latency can be reported;
-no results were added to `spikes/migration-budget/results/`. The HDD reopen and
-10,000-entry SD-card upgrade need a native/Docker rerun. Deterministic tests
-instead cover the budget table (including the 30-second cap), absence/order of
-scans and typed corruption paths. This record remains **Proposed**.
+The Docker rerun on the #432 branch (same six profiles, sizes and five cold-cache
+repetitions as #265; results in
+[`results/after-432/`](../../../spikes/migration-budget/results/after-432/hdd.json))
+measured the change:
+
+| Median seconds | #265 | #432 |
+| --- | --- | --- |
+| HDD, reopen with 2,000 project jobs | 1.076 | 0.002 |
+| Fragmented HDD, reopen with 2,000 project jobs | 5.905 | 0.002 |
+| Fragmented HDD, reopen with 10,000 memory entries | 5.205 | 0.002 |
+| SD card, reopen with 10,000 memory entries | 1.594 | 0.002 |
+| SD card, upgrade with 10,000 memory entries | 5.617 | 5.209 |
+| Fragmented HDD, upgrade with 10,000 memory entries | failed 5 of 5 | 8.392 |
+
+Every routine reopen in every profile now takes at most 4 ms (median). Upgrades
+cost about what they did, since they keep the scan. The one exception is the
+fragmented-HDD 10,000-entry upgrade: under #265 it hit the 5-second deadline
+during the scan in all five runs; with its 31,006,720-byte database it now gets
+12.39 seconds and upgraded in all five, the scan alone taking 7.35 seconds.
+Deterministic tests also cover the budget table (including the 30-second cap),
+absence/order of scans and typed corruption paths. This record remains **Proposed**.

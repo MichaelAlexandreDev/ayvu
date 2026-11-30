@@ -1,0 +1,5 @@
+sequential 32 MiB with fsync:
+33554432 bytes (34 MB, 32 MiB) copied, 0.0354111 s, 948 MB/s
+200 synchronous 4 KiB writes:
+819200 bytes (819 kB, 800 KiB) copied, 0.261792 s, 3.1 MB/s
+300 cold random 4 KiB reads: 0.02 s
