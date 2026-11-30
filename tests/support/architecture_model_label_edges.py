@@ -3,6 +3,7 @@ from .architecture_performance_edges import PERFORMANCE_EDGES
 
 MODEL_LABEL_EDGES = {
     *PERFORMANCE_EDGES,
+    ("ayvu.composition.cli", "ayvu.translation.errors"),  # Pre-job storage admission (#432).
     ("ayvu.composition.builders.providers", "ayvu.preferences.model"),
     ("ayvu.composition.builders.providers", "ayvu.translation.errors"),
     ("ayvu.composition.builders.providers", "ayvu.composition.builders.selection"),

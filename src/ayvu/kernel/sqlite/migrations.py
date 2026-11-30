@@ -17,6 +17,7 @@ import time
 from .contracts import MigrationError, MigrationPlan, MigrationResult
 from .protocol import APPLICATION_ID, MAX_DATABASE_BYTES, MAX_BACKUPS, LEDGER, SqliteMigration, sqlite_failure_code
 
+
 @dataclass
 class _Attempt:
     current: int | None = None
@@ -164,7 +165,7 @@ class SqliteMigrationRunner:
         """Open a database already at this registry's target for one short transaction.
 
         Repeats identity, version and ledger checks but not the full integrity scan,
-        which belongs to `migrate`. Raises `MigrationError` or `sqlite3.Error`.
+        which belongs to schema upgrades. Raises `MigrationError` or `sqlite3.Error`.
         """
         plan = MigrationPlan(tuple(step.version for step in self.registry), len(self.registry))
         connection = self._connect(_safe(database), time.monotonic() + self.budget_seconds, readonly=readonly)
@@ -343,12 +344,17 @@ class SqliteMigrationRunner:
         finally:
             staged.unlink(missing_ok=True)
 
+    def _upgrade_deadline(self, started: float, database_bytes: int) -> float:
+        # #265: keep the configured base and add a conservative 4 MiB/s copy allowance.
+        return started + min(30.0, self.budget_seconds + database_bytes / (4 * 1024 * 1024))
+
     def migrate(self, database: Path, backups: Path, *, target_version: int | None = None) -> MigrationResult:
         attempt = _Attempt()
         try:
             plan = MigrationPlan(tuple(step.version for step in self.registry),
                                  len(self.registry) if target_version is None else target_version)
-            deadline = time.monotonic() + self.budget_seconds
+            started = time.monotonic()
+            deadline = started + self.budget_seconds
             database, backups = _safe(database), _safe(backups)
             _private_parents(database)
             if (not backups.is_relative_to(database.parent)
@@ -362,9 +368,12 @@ class SqliteMigrationRunner:
                     return self._fresh(database, plan, deadline)
                 with closing(self._connect(database, deadline, readonly=True)) as reader:
                     reader.execute('BEGIN')
-                    attempt.current = self._state(reader, plan)
-                if not plan.pending(attempt.current):
-                    return MigrationResult('unchanged', attempt.current, attempt.current)
+                    attempt.current = self._schema_version(reader, plan)
+                    if not plan.pending(attempt.current):
+                        return MigrationResult('unchanged', attempt.current, attempt.current)
+                    deadline = self._upgrade_deadline(started, database.stat().st_size)
+                    reader.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+                    self._integrity(reader)
                 with closing(self._connect(database, deadline, readonly=False)) as writer:
                     try:
                         writer.execute('BEGIN IMMEDIATE')

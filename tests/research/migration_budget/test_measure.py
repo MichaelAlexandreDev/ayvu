@@ -88,13 +88,14 @@ def test_quick_cli_covers_scenarios_steps_and_verified_backups(tmp_path, safe_en
         assert sample['status'] == row['scenario']
         assert set(sample['steps_seconds']) == expected_steps
         assert abs(sum(sample['steps_seconds'].values()) - sample['total_seconds']) < 0.001
-        for step in ('lock', 'connect', 'integrity'):
+        for step in ('lock', 'connect'):
             assert sample['step_calls'][step] > 0
         if row['scenario'] == 'upgraded':
             assert sample['backup_verified']
             for step in ('backup_copy', 'backup_verify', 'apply', 'fsync_file', 'fsync_directory'):
                 assert sample['step_calls'][step] > 0
         elif row['scenario'] == 'unchanged':
+            assert sample['step_calls']['integrity'] == 0
             assert not sample['backup_verified']
             assert sample['step_calls']['backup_copy'] == 0
             assert sample['step_calls']['apply'] == 0

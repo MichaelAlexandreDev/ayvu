@@ -30,7 +30,8 @@ The JSON manifest schema does not change and does not become a database locator.
 
 ## Required safety properties
 
-- Validate integrity and schema compatibility before mutating an existing database.
+- Validate full integrity and schema compatibility before a schema upgrade or backup.
+- On routine opens, validate identity, application ID, version, ledger and checksums without a full scan.
 - Publish and verify a consistent pre-upgrade backup before applying schema SQL.
 - Bound lock contention and expensive verification/backup work.
 - Commit schema and version information atomically; rollback failed work.
@@ -130,9 +131,15 @@ values, not filesystem/plugin discovery or document-supplied SQL.
 ## Transaction and verified-backup protocol
 
 The runner serializes cooperating migrators with a per-database advisory file
-lock. It first inspects an existing database in read-only mode: integrity,
-version, application identity, ledger and checksums must pass before opening a
-writer or creating a backup. Rejected files remain unchanged.
+lock. It first inspects an existing database in read-only mode: version, application
+identity, ledger and checksums must pass. If it is already at the selected target,
+`migrate` returns `unchanged` without `PRAGMA integrity_check`, just as `connect`
+validates short routine transactions. No backup or database write occurs.
+
+If an upgrade is pending, the runner performs a full integrity scan in that read-only
+transaction before opening a writer, creating a backup, copying bytes or writing
+the database. Corrupt upgrade inputs are refused with `integrity_failed` and remain
+byte-for-byte unchanged; no backup is created.
 
 For an upgrade, a writer obtains `BEGIN IMMEDIATE` with a short busy timeout and
 repeats validation. This excludes other SQLite writers while allowing the
@@ -185,11 +192,26 @@ logical post-migration page count are checked before commit so an upgrade cannot
 publish a database the next invocation would reject. Resource failures roll back.
 
 Job operations reuse these checks through `SqliteMigrationRunner.connect`, which
-repeats identity, version and ledger checks but not the integrity scan.
+repeats identity, version and ledger checks but not the integrity scan. SQLite
+checks page structure when it reads a page: a routine open no longer proves the
+whole file is sound. A later operation encountering corruption raises the owning
+store's typed error (`integrity_failed`, or the existing SQLite failure code),
+rolling back its transaction without partial state. Translation encountering such
+a storage failure before creating a job ends `project_unavailable`, without
+translation or output writes. No explicit user-facing verification command is
+introduced by #432.
 
 Default contention bound is 0.5 seconds (configurable up to 2 seconds); default
-operation budget is 5 seconds (up to 30). Progress handlers bound SQLite VM work
-and backup iterations. These are cooperative limits, not guarantees against a
+routine/creation budget is 5 seconds (configurable up to 30). Only a pending
+upgrade receives `min(30, budget_seconds + database_bytes / 4194304)` seconds,
+measured from the invocation's original monotonic start, including inspection and
+lock time. The source scan, writer, backup copy/verification and application all
+share that deadline; it is never restarted per phase. Size is the existing file's
+byte count. The 4 MiB/s allowance is conservative relative to #265's 31,014,912-byte
+flash backup taking 2.708 seconds, leaving room for verification scans and fsyncs as well
+as the default 5-second fixed allowance. Approved memory shares this runner and
+receives the same behavior; the operational translation cache does not.
+Progress handlers bound SQLite VM work and backup iterations. These are cooperative limits, not guarantees against a
 kernel/filesystem call that stalls. This first protocol accepts rollback journal
 mode `delete`; WAL-mode databases return `unsupported_journal` without migration.
 Native WAL migrations require separately tested support.
