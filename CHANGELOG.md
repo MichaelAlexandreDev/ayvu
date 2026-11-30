@@ -9,6 +9,12 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Entidades HTML e `&` solto não somem mais do texto (#443). `&nbsp;`, `&mdash;`, `&copy;` (válidas em EPUB 2 com
+  XHTML 1.1) e um `&` como em `AT&T` eram descartados pelo leitor XML: `one&nbsp;two&mdash;three` virava
+  `onetwothree` no pedido ao tradutor, no cache e no livro traduzido. Agora o texto chega inteiro e o livro reconstruído
+  traz os caracteres. Capítulos sem essas referências produzem exatamente os mesmos textos; nos afetados, os trechos
+  corrigidos são traduzidos de novo ao retomar.
+
 - O perfil `auto` carrega o modelo Ollama antes de medir (#433), com limite próprio de 120 segundos
   fora dos 20 segundos de medição. A carga conta nos 12 pedidos, não envia texto e mantém o padrão
   de `keep_alive` do Ollama. O plano informa a carga e distingue seu timeout de uma sonda lenta.

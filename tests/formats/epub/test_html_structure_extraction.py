@@ -189,3 +189,15 @@ def test_identity_is_validated(arguments):
 def test_an_oversized_unit_is_reported_with_a_code():
     with pytest.raises(HtmlStructureError, match="^invalid_source_text$"):
         extract(f"<html><body><p>{'x' * (1024 * 1024 + 1)}</p></body></html>")
+
+
+ENTITIES = ('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'
+            '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>one&nbsp;two&mdash;three &copy; 2020</p>'
+            '<p>Tom & Jerry, AT&T</p></body></html>')
+
+
+def test_html_references_and_bare_ampersands_keep_their_characters():
+    # #443: the XML parser dropped them in recover mode, so the text lost visible characters.
+    expected = ["one\u00a0two\u2014three \u00a9 2020", "Tom & Jerry, AT&T"]
+    assert [unit.source_text for unit in extract(ENTITIES).units] == expected
+    assert extract_visible_text(ENTITIES) == expected

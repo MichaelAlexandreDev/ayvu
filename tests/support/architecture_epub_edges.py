@@ -11,4 +11,7 @@ EPUB_EDGES = {
     ("ayvu.formats.epub.html_structure", "ayvu.content.model"),
     ("ayvu.formats.epub.html_structure", "ayvu.formats.contracts"),
     ("ayvu.formats.epub.html_structure", "ayvu.content.protection"),
+    ("ayvu.formats.epub.adapter", "ayvu.formats.epub.xml_references"),
+    ("ayvu.formats.epub.html_structure", "ayvu.formats.epub.xml_references"),
+    ("ayvu.formats.epub.validation", "ayvu.formats.epub.xml_references"),
 }

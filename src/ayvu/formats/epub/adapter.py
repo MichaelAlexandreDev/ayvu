@@ -30,6 +30,7 @@ from .html_structure import (
     extract_html_document, extract_visible_text, plain_text_content, reconstruct_html, restore_plain_text,
 )
 from ...kernel import JobFailure, JobFailureFamily
+from .xml_references import spell_references
 
 EPUB_ADAPTER = AdapterIdentity("epub", 1, HTML_SEGMENTER_VERSION)
 PACKAGE_LOCATOR_SCHEMA = "epub_package"
@@ -84,7 +85,7 @@ def _opened(context: FormatContext) -> Iterator[EpubArchive]:
 
 def _document_title(data: bytes) -> str | None:
     """The first text a reader sees. The ``title`` in the head is not on the page, and most books repeat it."""
-    soup = BeautifulSoup(data, "lxml-xml")
+    soup = BeautifulSoup(spell_references(data), "lxml-xml")
     if soup.head is not None:
         soup.head.decompose()
     for text in extract_visible_text(soup.encode(formatter="minimal")):
@@ -148,7 +149,7 @@ def _findings(context: FormatContext, archive: EpubArchive) -> tuple[ValidationF
     for item in documents:
         context.checkpoint(BETWEEN_DOCUMENTS)
         data = archive.read_document(item.archive_path)
-        soup = BeautifulSoup(data, "lxml-xml")
+        soup = BeautifulSoup(spell_references(data), "lxml-xml")
         base = posixpath.dirname(item.archive_path)
         # Only the body counts: a chapter with a title in its head still shows the reader nothing.
         body = soup.find("body") or soup
