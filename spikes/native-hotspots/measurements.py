@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 import cProfile
 import profile as python_profile
 from pathlib import Path
@@ -51,14 +52,26 @@ def area(filename, name):
     return 'other'
 
 
+@cache
+def _label_roots():
+    import ayvu
+
+    # Only the package and this spike keep their relative paths. A substring rule such as "after /ayvu/"
+    # would keep private directories when a home or checkout is itself named ayvu.
+    return (('ayvu', Path(ayvu.__file__).resolve().parent), ('spikes/native-hotspots', Path(__file__).resolve().parent))
+
+
 def safe_function(key):
     filename, line, name = key
-    path = filename.replace('\\', '/')
-    if '/ayvu/' in path:
-        path = 'ayvu/' + path.rsplit('/ayvu/', 1)[1]
-    else:
-        # Never emit absolute paths, even for generated functions or installations.
-        path = Path(path).name if filename not in ('', '~') else 'builtins'
+    # Never emit absolute paths, even for generated functions or installations.
+    path = 'builtins' if filename in ('', '~') else Path(filename.replace('\\', '/')).name
+    if filename not in ('', '~') and Path(filename).is_absolute():
+        for prefix, root in _label_roots():
+            try:
+                path = f'{prefix}/{Path(filename).resolve().relative_to(root).as_posix()}'
+                break
+            except ValueError:
+                continue
     # Code object names can include arbitrary dynamic values. Use identifier syntax only.
     name = name if name.replace('_', '').isalnum() else 'builtin_or_dynamic'
     return f'{path}:{line}:{name}'
