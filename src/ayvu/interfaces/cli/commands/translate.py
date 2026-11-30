@@ -8,6 +8,7 @@ import typer
 from ....kernel import DEFAULT_PERFORMANCE_PROFILE, UserMode
 from ....network import NetworkPolicy
 
+from ..automatic_performance import automatic_controls
 from ..options import DEFAULT_CACHE_PATH, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
 
 # Typer ships its own click, so the parameter source is compared by name. An explicit value
@@ -66,7 +67,7 @@ def translate(
     performance_profile_name: str = typer.Option(
         DEFAULT_PERFORMANCE_PROFILE,
         "--performance-profile",
-        help="Performance profile: low, standard, high, or custom.",
+        help="Performance profile: low, standard, high, custom, or auto (synthetic local benchmark).",
     ),
     dry_run: bool = typer.Option(False, "--dry-run", help="Process without writing translated EPUB."),
     fail_fast: bool = typer.Option(False, "--fail-fast", help="Stop at the first chapter/text error."),
@@ -164,29 +165,16 @@ def translate(
     """Translate EPUB visible text while preserving EPUB structure."""
     mode = ctx.obj.get("mode", UserMode.DEVELOPER)
     epub_list = list(epub_paths)
-    translate_options._validate_translate_command_options(
-        epub_paths=epub_list,
-        output=output,
-        output_dir=output_dir,
-        review_output=review_output,
-        missing_output=missing_output,
-        mode=mode,
+    resolved_output_dir, chapter_selection = _command_inputs(
+        epub_list, output, output_dir, review_output, missing_output, mode, cache_only, require_full_cache, chapters,
     )
-    translate_options._validate_cache_only_options(
-        cache_only=cache_only,
-        require_full_cache=require_full_cache,
-        missing_output=missing_output,
-        mode=mode,
-    )
-    resolved_output_dir = translate_options._resolve_translation_output_dir(output_dir, mode=mode)
-    chapter_selection = translate_options._parse_chapter_selection(chapters, mode=mode)
     tm_options = _memory_options(translation_memory, tm_apply_threshold, tm_suggest_threshold,
                                  tm_conservative_auto_apply, tm_legacy_cache_compatibility, mode)
     execution_controls = _execution_controls(
         performance_profile_name, workers, requests_per_second, retries,
         retry_backoff, retry_backoff_max, chunk_limit, mode,
     )
-    selected = _command_translator(profile_name, mode, translator_name, model, url, dry_run, cache_only,
+    selected, execution_controls = _command_translator(profile_name, mode, translator_name, model, url, dry_run, cache_only,
                                    ctx, tm_options, execution_controls)
 
     if len(epub_list) > 1:
@@ -299,4 +287,26 @@ def _command_translator(profile_name, mode, translator_name, model, url, dry_run
         tm_options, selected.config, selected.translator, workers=controls.workers, cache_only=cache_only, mode=mode,
         explicit_apply_threshold=getattr(ctx.get_parameter_source("tm_apply_threshold"), "name", "DEFAULT") not in _DEFAULT_SOURCES,
     )
-    return selected
+    return selected, automatic_controls(ctx, selected, controls, tm_options)
+
+
+def _command_inputs(epub_list, output, output_dir, review_output, missing_output, mode,
+                    cache_only, require_full_cache, chapters):
+    """Validate input/output combinations before selecting execution resources."""
+    translate_options._validate_translate_command_options(
+        epub_paths=epub_list,
+        output=output,
+        output_dir=output_dir,
+        review_output=review_output,
+        missing_output=missing_output,
+        mode=mode,
+    )
+    translate_options._validate_cache_only_options(
+        cache_only=cache_only,
+        require_full_cache=require_full_cache,
+        missing_output=missing_output,
+        mode=mode,
+    )
+    resolved_output_dir = translate_options._resolve_translation_output_dir(output_dir, mode=mode)
+    chapter_selection = translate_options._parse_chapter_selection(chapters, mode=mode)
+    return resolved_output_dir, chapter_selection

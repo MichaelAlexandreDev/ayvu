@@ -22,6 +22,8 @@ from .errors import (
     BatchOutputError, BookRefused, PreflightError, PreflightPolicyError, PreviousRuntimeRetired, ProjectTranslationUnavailable, ResumeStateError,
     TranslationDryRunCancelled,
 )
+from .performance import BenchmarkLevel, PerformanceChoice, choose_performance, performance_levels
+from .performance_benchmark import PROBE_TIMEOUT, BenchmarkRun, SYNTHETIC_TEXT, measure_performance
 from .pipeline import LegacyTextPipelineFacade, LinguisticSource
 from .plan import resolve_plan
 from .local_cache_plan import (
@@ -48,6 +50,8 @@ from .resume_reuse import (
 )
 
 __all__ = [
+    "BenchmarkLevel", "PerformanceChoice", "choose_performance", "performance_levels",
+    "BenchmarkRun", "PROBE_TIMEOUT", "SYNTHETIC_TEXT", "measure_performance",
     "ALT_TEXT_KIND", "AcceptedOutputPlan", "ArtifactIntegrity", "BatchCancellationCommand",
     "BatchCancellationNotice", "BatchCommand", "BatchItem", "BatchOutputError", "BatchValidationError",
     "ArbitratedExactCache", "CacheOnlyDocumentExecutor", "BookRefused", "ContinuationTicket", "DocumentTranslator", "DocumentWork", "DocumentWorkResult", "EngineObserver", "EngineRequest",

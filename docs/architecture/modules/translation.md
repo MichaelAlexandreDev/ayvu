@@ -1,6 +1,7 @@
 # Translation pipeline
 
-The accepted scope and limits are recorded in the [decision](../decisions/translation-pipeline.md).
+The [pipeline decision](../decisions/translation-pipeline.md) records accepted scope and limits;
+[automatic tuning](translation-performance.md) has its own synthetic benchmark contract (#102).
 
 The contract preserves the implementation stages recorded in #142, #153, #252,
 #162 and #242. Historical restrictions describe their respective integration

@@ -263,3 +263,11 @@ OWNERS = {
     **{f"ayvu.interfaces.cli.{name}": Owner("interface", "CLI") for name in (
         "commands.translation_style", "guided.translation_style", "translation_style_view")},
 }
+
+# Automatic performance tuning (#102).
+OWNERS.update({
+    'ayvu.translation.performance': Owner('domain', 'Translation'),
+    'ayvu.translation.performance_benchmark': Owner('application', 'Translation'),
+    'ayvu.composition.builders.performance': Owner('composition', 'Translation'),
+    'ayvu.interfaces.cli.automatic_performance': Owner('interface', 'CLI'),
+})

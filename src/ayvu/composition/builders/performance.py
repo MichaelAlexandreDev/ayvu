@@ -1,0 +1,164 @@
+"""Local-only synthetic tuning through the translation clients and provider contracts."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from threading import Lock
+from time import monotonic
+from uuid import uuid4
+
+from ...content import protected_content_is_intact
+from ...kernel import PERFORMANCE_PROFILES
+from ...network import resolve_network_policy
+from ...network.http import NetworkAuthorization
+from ...providers import DiscoveryOutcome, ProviderStatus, TranslationProviderRequest, execute
+from ...providers.libretranslate.adapter import LibreTranslateProvider
+from ...providers.libretranslate.client import LibreTranslateTranslator, RequestRateLimiter, RoutedTranslator, TranslationRoute
+from ...providers.llm import LlmSettings, LlmTranslationProvider
+from ...providers.ollama.chat import OllamaChatModel
+from ...providers.ollama.client import OllamaClient
+from ...providers.ollama.discovery import find_model, ollama_producer
+from ...providers.session import CliProviderSession
+from ...translation import PROBE_TIMEOUT, SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
+from .ollama import OllamaSettings, ollama_url
+
+BENCHMARK_SECONDS = 20.0
+BENCHMARK_REQUESTS = 12
+
+
+class _BudgetStop(Exception):
+    pass
+
+
+class ProbeBudget:
+    """One budget for every wire call, including discovery and any core fallback.
+
+    Each client's limiter sets its timeout immediately before HTTP, with half the
+    remaining time for each of requests' connect/read phases. A rate wait that
+    could consume the budget is refused before sleeping. No worker is abandoned.
+    """
+
+    def __init__(self, clock, timeout, rate):
+        self.clock, self.deadline, self.timeout = clock, clock() + BENCHMARK_SECONDS, timeout
+        self.rate = rate
+        self.limiter = RequestRateLimiter(rate)
+        self.lock = Lock()
+        self.requests = 0
+        self.exhausted = False
+
+    def admit(self, client):
+        with self.lock:
+            remaining = self.deadline - self.clock()
+            if (self.requests >= BENCHMARK_REQUESTS or remaining <= 0
+                    or (self.rate is not None and 1 / self.rate >= remaining)):
+                self.exhausted = True
+                raise _BudgetStop()
+            self.limiter.wait()
+            remaining = self.deadline - self.clock()
+            if remaining <= 0:
+                self.exhausted = True
+                raise _BudgetStop()
+            client.timeout = min(self.timeout, remaining / 2)
+            self.requests += 1
+
+    def bind(self, client):
+        budget = self
+
+        class Gate:
+            requests_per_second = budget.rate
+
+            def wait(self):
+                budget.admit(client)
+
+        client.rate_limiter = Gate()
+        return client
+
+
+@dataclass(frozen=True)
+class PerformanceTuning:
+    choice: PerformanceChoice
+    levels: tuple = ()
+
+
+def automatic_performance(*, translator_name, url, language_pair, model=None, timeout=30.0,
+                          requests_per_second=None, translation_memory=False, network_policy=None,
+                          dry_run=False, cache_only=False, clock=None):
+    """No book, cache, glossary or project reference can be supplied to this workflow."""
+    from ...translation import PreflightError
+
+    endpoint = ollama_url(url) if translator_name == 'ollama' else url
+    decision = resolve_network_policy(network_policy, endpoint)
+    if (cache_only or translator_name not in ('libretranslate', 'ollama')
+            or not decision.allowed or decision.remote):
+        raise PreflightError('O perfil auto exige um tradutor local e acesso HTTP loopback.',
+                             'Use --performance-profile standard com provedores remotos, --network-policy none ou --cache-only.',
+                             detail='automatic_tuning_incompatible')
+    if dry_run:
+        return PerformanceTuning(PerformanceChoice(PERFORMANCE_PROFILES['standard'], 'dry_run'))
+    clock = clock or monotonic
+    budget = ProbeBudget(clock, timeout, requests_per_second)
+    ceiling = OllamaSettings().parallelism if translator_name == 'ollama' else PERFORMANCE_PROFILES['high'].workers
+    try:
+        authorization = NetworkAuthorization(decision)
+        factory = (_ollama_factory(authorization, budget, model) if translator_name == 'ollama'
+                   else _libretranslate_factory(authorization, budget, language_pair))
+
+        def probe():
+            provider = factory()
+            try:
+                request = TranslationProviderRequest(str(uuid4()), SYNTHETIC_TEXT,
+                                                     language_pair.source, language_pair.target)
+                result = execute(provider, request)
+                if result.failure is not None and result.failure.code == 'provider_timeout':
+                    return PROBE_TIMEOUT
+                return (result.status is ProviderStatus.SUCCEEDED
+                        and protected_content_is_intact(SYNTHETIC_TEXT, result.text))
+            finally:
+                provider.close()
+
+        measured = measure_performance(probe, ceiling, clock=clock, deadline=budget.deadline,
+                                       translation_memory=translation_memory)
+        choice = choose_performance(measured.levels, ceiling, translation_memory=translation_memory,
+                                    exhausted=measured.exhausted or budget.exhausted)
+        return PerformanceTuning(choice, measured.levels)
+    except Exception:
+        choice = PerformanceChoice(PERFORMANCE_PROFILES['low'], 'budget' if budget.exhausted else 'failure')
+        return PerformanceTuning(choice)
+
+
+def _libretranslate_factory(authorization, budget, pair):
+    def client():
+        return budget.bind(LibreTranslateTranslator(network_authorization=authorization, timeout=budget.timeout, retries=0))
+
+    discovery = client()
+    try:
+        result = CliProviderSession(discovery).preflight(pair.source, pair.target)
+        if result.outcome is not DiscoveryOutcome.OK:
+            raise _BudgetStop()
+        route = result.route
+    finally:
+        discovery.close()
+
+    def factory():
+        base = client()
+        translator = (base if route.intermediate is None else
+                      RoutedTranslator(base, TranslationRoute(route.source, route.target, route.intermediate)))
+        return LibreTranslateProvider(translator, cleanup=base.close)
+
+    return factory
+
+
+def _ollama_factory(authorization, budget, model):
+    def client():
+        return budget.bind(OllamaClient(authorization, timeout=budget.timeout))
+
+    discovery = client()
+    try:
+        installed = find_model(discovery, model)
+    finally:
+        discovery.close()
+
+    def factory():
+        return LlmTranslationProvider(OllamaChatModel(client(), installed.name), ollama_producer(installed),
+                                      settings=LlmSettings(rate_limit_retries=0))
+
+    return factory
