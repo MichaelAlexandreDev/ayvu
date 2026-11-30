@@ -52,6 +52,11 @@ one, and the checks below refuse what it cannot run. An unknown translator keeps
 The result carries the glossary, the bound `LlmBinding` and an empty translator factory: each worker's
 model, with its own client and HTTP session, comes from the binding, and the rate limiter is shared.
 
+Opt-in automatic tuning uses `composition.builders.performance` before ordinary translation preflight.
+After `find_model`, it uses the same client's `/api/chat` with empty messages to load without generation,
+with a separate loading deadline and shared request cap. See the [tuning contract](translation-performance.md).
+No `keep_alive` or book-derived data is sent by loading.
+
 ## Transport
 
 | Ollama answer | Core failure |

@@ -7,6 +7,12 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ## Nao publicado
 
+### Corrigido
+
+- O perfil `auto` carrega o modelo Ollama antes de medir (#433), com limite próprio de 120 segundos
+  fora dos 20 segundos de medição. A carga conta nos 12 pedidos, não envia texto e mantém o padrão
+  de `keep_alive` do Ollama. O plano informa a carga e distingue seu timeout de uma sonda lenta.
+
 ### Adicionado
 
 - Perfil opt-in `--performance-profile auto` (#102): mede frases sintéticas em um tradutor local e escolhe

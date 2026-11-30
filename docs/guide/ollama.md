@@ -50,6 +50,12 @@ uv run ayvu translate book.epub --translator ollama --model qwen2.5:7b --target 
 - **Timeouts:** a local model can be slow. Raise `--timeout` (seconds per request) for long chapters on a
   CPU. A timed-out request is not retried, because the server may still be working on it; `--retries`
   covers connection failures and server errors only.
+- **Automatic performance:** `--performance-profile auto` first loads the resolved model with
+  `POST /api/chat` and `{"model": "<resolved model name>", "messages": [], "stream": false}`.
+  Loading has a separate 120-second budget before the 20-second synthetic measurement; it counts
+  toward the 12-request cap. No book text is sent during tuning and no `keep_alive` is set.
+  The plan names successful loading or its timeout. `--dry-run` sends nothing.
+  See [automatic tuning](performance.md#automatic-tuning) for timeout details.
 - **Workers:** Ollama runs with one worker. `--workers 2` or more is refused before anything starts, since
   Ollama's own `OLLAMA_NUM_PARALLEL` limits how many requests the server answers at once.
 

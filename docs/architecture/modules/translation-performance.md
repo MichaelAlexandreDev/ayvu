@@ -9,7 +9,11 @@ Both modules are exported through `ayvu.translation`. No persisted identity or s
 `composition.builders.performance` authorizes loopback-only probes and builds the existing
 LibreTranslate or Ollama clients, rich providers and strict result validation. `ProbeBudget`
 shares the wire-request/deadline/rate limits across clients, discovery and pivot hops. No
-remote provider or secret is acquired. `composition.cli.automatic_performance` is the named
+remote provider or secret is acquired. Ollama loads the resolved model through the same client's
+`chat` operation with empty messages, sharing the request counter but using a separate 120-second
+loading budget. Successful loading restarts the 20-second measurement deadline; its latency is
+excluded from levels. `PerformanceTuning.model_loaded` informs the plan, while `model_load_timeout`
+is distinct from a measured probe timeout. Neither field changes persisted identity. `composition.cli.automatic_performance` is the named
 CLI boundary; `interfaces.cli.automatic_performance.automatic_controls` reapplies explicit
 flags, keeps the `standard` chunk limit unless one is given (it is part of the cache identity),
 and presents the choice in the ordinary plan. `kernel.values.PERFORMANCE_PROFILES`

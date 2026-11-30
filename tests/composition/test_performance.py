@@ -96,31 +96,82 @@ def test_sampler_never_exceeds_provider_or_memory_ceiling(ceiling, memory, expec
     assert [level.workers for level in measured.levels] == expected
 
 
-def test_ollama_only_measures_one_worker(monkeypatch):
+def ollama_tuned(monkeypatch, *, load_delay=45, load_failure=None, **kwargs):
+    import json as codec
     from tests.support.ollama_fakes import MODEL, DIGEST_A
-    import json
 
-    clock, bodies = Clock(), []
+    clock, calls = Clock(), []
 
     class Ollama(Session):
-        def get(self, *args, **kwargs):
+        def get(self, url, **kwargs):
+            calls.append(('GET', url, None, kwargs['timeout']))
             return self._response({'models': [{'name': MODEL, 'digest': DIGEST_A}]})
 
-        def post(self, url, *, json: dict, **kwargs):
-            import json as codec
-            clock.advance()
-            bodies.append(json)
+        def post(self, url, *, json, **kwargs):
+            calls.append(('POST', url, json, kwargs['timeout']))
+            if not json['messages']:
+                clock.advance(load_delay)
+                if load_failure == 'timeout':
+                    raise requests.exceptions.Timeout('PRIVATE_RESPONSE')
+                if load_failure:
+                    return self._response({'error': 'PRIVATE_RESPONSE'}, load_failure)
+                return self._response({'done': True})
+            clock.advance(1)
             units = codec.loads(json['messages'][1]['content'])
             translations = [{'id': item['id'], 'text': 'PT:' + item['text']} for item in units['segments']]
             return self._response({'done': True, 'message': {'content': codec.dumps({'translations': translations})}})
 
     monkeypatch.setattr('ayvu.providers.ollama.client.requests.Session', Ollama)
     result = automatic_performance(translator_name='ollama', url='http://localhost:11434', model=MODEL,
-                                   language_pair=LanguagePair('en', 'pt'), clock=clock)
+                                   language_pair=LanguagePair('en', 'pt'), clock=clock, **kwargs)
+    return result, calls
+
+
+def test_ollama_loads_before_measuring_one_worker(monkeypatch):
+    import json
+    from tests.support.ollama_fakes import MODEL
+
+    result, calls = ollama_tuned(monkeypatch)
     assert result.choice.profile.name == 'standard'
-    assert result.choice.profile.workers == 1 and len(bodies) == 3
-    assert [level.workers for level in result.levels] == [1]
-    assert all(SYNTHETIC_TEXT in json.loads(body['messages'][1]['content'])['segments'][0]['text'] for body in bodies)
+    assert result.model_loaded is True
+    assert result.choice.profile.workers == 1
+    assert [(s.workers, s.median_seconds, s.maximum_seconds, s.requests_per_second)
+            for s in result.levels] == [(1, 1, 1, 1)]
+    assert [(method, url.rsplit('/', 1)[1]) for method, url, _, _ in calls] == [
+        ('GET', 'tags'), *[('POST', 'chat')] * 4]
+    assert calls[1][2] == {'model': MODEL, 'messages': [], 'stream': False}
+    assert calls[1][3] == 60  # Half of the separate 120-second connect/read budget.
+    assert [call[3] for call in calls[2:]] == [10, 9.5, 9]
+    for _, _, body, _ in calls[2:]:
+        segments = json.loads(body['messages'][1]['content'])['segments']
+        assert [item['text'] for item in segments] == [SYNTHETIC_TEXT]
+    assert 'Hello reader.' not in repr(calls)
+
+
+@pytest.mark.parametrize('failure,delay,reason', [('timeout', 60, 'model_load_timeout'),
+                                                (None, 121, 'model_load_timeout'),
+                                                (500, 1, 'failure')])
+def test_ollama_load_failure_stops_before_probes(monkeypatch, failure, delay, reason):
+    result, calls = ollama_tuned(monkeypatch, load_delay=delay, load_failure=failure)
+    assert (result.choice.profile.name, result.choice.reason) == ('low', reason)
+    assert result.levels == () and not result.model_loaded
+    assert len(calls) == 2
+    assert 'PRIVATE_RESPONSE' not in repr(result)
+
+
+def test_ollama_load_counts_toward_wire_budget(monkeypatch):
+    monkeypatch.setattr('ayvu.composition.builders.performance.BENCHMARK_REQUESTS', 3)
+    result, calls = ollama_tuned(monkeypatch)
+    assert (result.choice.profile.name, result.choice.reason) == ('low', 'budget')
+    assert len(calls) == 3  # Discovery, load and only one measured request.
+    assert calls[1][2]['messages'] == []
+
+
+def test_ollama_dry_run_never_acquires_transport(monkeypatch):
+    result, calls = ollama_tuned(monkeypatch, dry_run=True)
+    assert result.choice.reason == 'dry_run'
+    assert calls == []
+    assert not result.model_loaded
 
 
 def test_throughput_gains_select_four_workers(monkeypatch):
