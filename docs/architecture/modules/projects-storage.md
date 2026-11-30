@@ -72,7 +72,8 @@ the project schema or migrate the operational cache.
 
 This contract implements [#135](https://github.com/MichaelAlexandreDev/ayvu/issues/135)
 under the [accepted, scoped DEC-012](../decisions/local-project-storage.md). The runner itself
-owns no domain tables. Schema version 2 adds the job tables of the
+owns no domain tables. `kernel/sqlite/protocol.py` owns the frozen SQLite identity,
+registry values and content-free SQLite failure mapping; `migrations.py` owns execution. Schema version 2 adds the job tables of the
 [job lifecycle](../decisions/job-lifecycle.md) and version 3 the [job artifact](../decisions/job-artifacts.md)
 metadata, version 4 the [provenance](../decisions/provenance.md) tables, version 5 the remote egress
 consents, version 6 the provider usage rows and version 7 their `operation`. This project
