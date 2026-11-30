@@ -74,8 +74,8 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
 
 ## Dry-run estimate (Q4)
 
-- A dry run with Ollama or a remote provider is an estimate made on this machine: zero requests, no consent,
-  no network decision. Selection lets it through; previews and cache-only runs stay refused for both, and the
+- A dry run with Ollama or a remote provider is an estimate made on this machine: no consent and no
+  translation request, and zero requests unless a counter is wired (below). Selection lets it through; previews and cache-only runs stay refused for both, and the
   preflights still refuse a dry run as a defence.
 - It reads no cache, because the plan needs the model's identity: it estimates as if no text were cached,
   counting each distinct text once, as a run's own cache would.
@@ -84,7 +84,10 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
   `OUTPUT_TOKEN_FACTOR` (6/5), a declared factor; both are labelled approximate. The worst case is the full
   `max_output_tokens` of every request, which is what the cap reserves.
 - `TokenCounter` is the port for a provider's own count. It may send text, so it is wired only where egress
-  is consented; no implementation ships here (AI-07). With a counter the input is not labelled approximate.
+  is consented: the Anthropic and OpenAI adapters ship one, built by `composition.builders.remote_count` only with
+  a recorded consent, the key and `--network-policy remote`. With a counter the input is not labelled approximate.
+  Each counter reports `requests_sent`, and the dry-run note names the provider's host and that number instead
+  of "Nothing was sent" (#446); the text itself is never shown.
 - On a fake model with a subword tokenizer the estimate is within the stated ±25% of the real run
   (`tests/providers/llm/test_estimate.py`).
 - A LibreTranslate dry run is unchanged: it costs nothing and shows no estimate.

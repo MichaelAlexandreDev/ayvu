@@ -92,11 +92,12 @@ Every request is counted and priced from the table; the report shows tokens and 
 inside the output tokens. `--max-cost <USD>` (a root option, see [usage, cost and the cost
 cap](usage-and-cost.md)) stops before a call whose worst case would pass the cap.
 
-`--dry-run` sends nothing and estimates tokens and cost, labelled approximate. Counting exactly needs the
+`--dry-run` estimates tokens and cost, labelled approximate, and normally sends nothing. Counting exactly needs the
 provider, and that sends text, so Ayvu does it only when the book's project already has your recorded consent
 for OpenAI, the key is set and `--network-policy remote` is given; then it asks
 `/v1/responses/input_tokens` and labels the estimate as counted. A dry run never asks for consent and never
-makes the model check. A failed count falls back to the approximation.
+makes the model check. A failed count falls back to the approximation. When text was sent to count, the
+report says so, with the host and the number of requests.
 
 ## Privacy and retention
 

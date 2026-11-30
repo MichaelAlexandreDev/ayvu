@@ -119,6 +119,7 @@ class AnthropicTokenCounter:
 
     def __init__(self, client: RemoteHttpClient, credential: RemoteCredential, model: str) -> None:
         self._api, self._name, self._failed = AnthropicClient(client, credential), model, False
+        self.requests_sent = 0  # each one carried a request's text (#446)
 
     def __repr__(self) -> str:
         return "AnthropicTokenCounter()"
@@ -126,6 +127,7 @@ class AnthropicTokenCounter:
     def count_input_tokens(self, request: ModelRequest) -> int | None:
         if self._failed:
             return None
+        self.requests_sent += 1
         try:
             return parse_count(_checked(self._api.post(COUNT_PATH, count_body(self._name, request))))
         except (ModelCallError, JobOperationError):

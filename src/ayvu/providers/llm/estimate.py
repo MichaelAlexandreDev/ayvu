@@ -30,6 +30,9 @@ class TokenCounter(Protocol):
 
     def count_input_tokens(self, request: ModelRequest) -> int: ...
 
+    # How many requests it sent, each carrying a request's text (#446).
+    requests_sent: int
+
 
 class CostMeter(Protocol):
     """A run's shared cost cap. ``reserve`` returns ``None`` when the call does not fit; it is then not sent.
@@ -88,6 +91,11 @@ class LlmUsageEstimator:
 
     def __repr__(self) -> str:
         return f"LlmUsageEstimator(calls={self.calls})"
+
+    @property
+    def count_requests(self) -> int:
+        """How many requests sent their text to the provider to be counted (#446); 0 without a counter."""
+        return getattr(self._counter, "requests_sent", 0)
 
     def add(self, text: str) -> None:
         if self._batched:

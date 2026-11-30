@@ -46,8 +46,11 @@ price is zero and the cap never stops a run.
 
 ## Estimating before a run
 
-`--dry-run` with Ollama or a remote provider estimates the run without sending anything: no request, no
-consent, nothing leaves the computer.
+`--dry-run` with Ollama or a remote provider estimates the run on this computer. It never asks for consent,
+never translates and normally sends nothing. The one exception: when the book's project already has your
+recorded consent for Anthropic or OpenAI, the key is set and `--network-policy remote` is given, the text is
+sent to that provider only to count its tokens exactly. The report then says so, with the host and the number
+of requests, instead of "Nothing was sent".
 
 ```bash
 uv run ayvu translate book.epub --translator ollama --dry-run

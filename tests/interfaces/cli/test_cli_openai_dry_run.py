@@ -33,6 +33,8 @@ def test_with_a_recorded_consent_the_input_is_counted_by_the_provider_and_nothin
                and set(item["body"]) == {"model", "instructions", "input", "text", "reasoning"}
                and item["body"]["reasoning"] == {"effort": "low"} for item in openai_wire.requests)
     output = flat(result)
+    assert "Nothing was sent" not in output and (  # #446
+        f"The text was sent to api.openai.com only to count its tokens ({len(openai_wire.requests)} requests)") in output
     assert "Tokens in / out (approximate)" not in output and "Tokens in / out (estimated)" in output
     assert KEY not in text(result) and not openai_wire.paths(f"/v1/models/{MODEL}") and not openai_wire.calls
 
