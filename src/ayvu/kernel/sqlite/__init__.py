@@ -5,10 +5,11 @@ from __future__ import annotations
 from .contracts import (
     ERROR_CODES, MigrationError, MigrationPlan, MigrationResult,
 )
-from .migrations import (
+from .protocol import (
     APPLICATION_ID, MAX_DATABASE_BYTES, MAX_BACKUPS, LEDGER, SqliteMigration, sqlite_failure_code,
-    SqliteMigrationRunner,
 )
+
+from .migrations import SqliteMigrationRunner
 
 __all__ = [
     "APPLICATION_ID",

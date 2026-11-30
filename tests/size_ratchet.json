@@ -8,7 +8,6 @@
     "src/ayvu/formats/epub/html_structure.py": 626,
     "src/ayvu/formats/service.py": 482,
     "src/ayvu/formats/use_cases.py": 586,
-    "src/ayvu/kernel/sqlite/migrations.py": 439,
     "src/ayvu/knowledge/cache/admin.py": 605,
     "src/ayvu/knowledge/cache/schema.py": 598,
     "src/ayvu/knowledge/memory/approved/store.py": 466,

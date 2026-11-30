@@ -39,7 +39,7 @@ OWNERS = {
     "ayvu.content": Owner("domain", "Content"),
     **{f"ayvu.kernel{part}": Owner("domain", "Kernel") for part in (
         "", ".errors", ".ids", ".clock", ".failures", ".cancellation", ".values", ".sqlite.contracts")},
-    **{f"ayvu.kernel{part}": Owner("infrastructure", "Kernel") for part in (".sqlite", ".sqlite.migrations")},
+    **{f"ayvu.kernel{part}": Owner("infrastructure", "Kernel") for part in (".sqlite", ".sqlite.migrations", ".sqlite.protocol")},
     "ayvu.projects.model": Owner("domain", "Projects"),
     "ayvu.projects.service": Owner("application", "Projects"),
     "ayvu.projects.store": Owner("infrastructure", "Projects"),

@@ -1,6 +1,9 @@
 """Reviewed document scheduling and task resource dependencies, including the run's database turns (REF-18 G8)
 and the provider binding each task uses."""
 WORKER_EDGES = {
+    # Shared SQLite protocol used by project database turns.
+    ("ayvu.kernel.sqlite.protocol", "ayvu.kernel.sqlite.contracts"),
+    ("ayvu.kernel.sqlite.migrations", "ayvu.kernel.sqlite.protocol"),
     ('ayvu.composition.builders.rich_workers', 'ayvu.artifacts.service'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.artifacts.store'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.composition.builders.rich_document_executor'),

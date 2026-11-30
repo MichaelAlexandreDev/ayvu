@@ -22,7 +22,7 @@ from ..translation.preflight import check_book_resources
 from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage, work_profile_generation
 from .builders import style_samples, translation_preparation
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
-from ..translation import EngineObserver, TranslationReport
+from ..translation import EngineObserver, TranslationReport, ProjectTranslationUnavailable
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
 
 
@@ -259,11 +259,13 @@ def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome
         ),
         **({"cancellation": book.cancellation} if book.cancellation is not None else {}),
     )
+    result = run.result
+    if result.job_id is None and result.failure is not None and result.failure.code in {"integrity_failed", "sql_failure"}:
+        raise ProjectTranslationUnavailable(result.failure.code)
     if book.on_project_result is not None:
         book.on_project_result(run.result)
     if run.preflight_error is not None:
         raise run.preflight_error
-    result = run.result
     notices = tuple(dict.fromkeys(event.payload.code for event in result.events
         if isinstance(event.payload, JobWarning) and event.payload.code not in ("validation_warnings", "validation_unavailable")))
     reason = None if result.outcome is None else result.outcome.summary.reason_code
