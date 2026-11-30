@@ -57,7 +57,7 @@ RAW_CACHE_STAGE_IDS = tuple(stage.stage_id for stage in LINGUISTIC_STAGES
 PIPELINE_SEMANTIC_REVISION = OpaqueSemanticRevision("ayvu", "pipeline", 2, "translation-pipeline-v2")
 SEGMENTATION_REVISION = OpaqueSemanticRevision("ayvu", "segmentation", 1, "translation-unit-v1")
 CHUNKING_REVISION = OpaqueSemanticRevision("ayvu", "chunking", 1, "provider-chunks-v1")
-PROTECTION_REVISION = OpaqueSemanticRevision("ayvu", "protection", 1, "protected-input-v1")
+PROTECTION_REVISION = OpaqueSemanticRevision("ayvu", "protection", 2, "protected-input-v2")  # #444: prose is no longer protected
 NORMALIZATION_REVISION = OpaqueSemanticRevision("ayvu", "normalization", 1, "outer-whitespace-v1")
 
 

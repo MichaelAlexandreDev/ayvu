@@ -23,6 +23,9 @@ MIN_PROTECTED_TERM_SCAN_STEPS = 256
 TAG_TOKEN_PATTERN = re.compile(r"__AYVU_TAG_(\d+)__")
 
 
+_COMMAND = r"(?:ayvu|uv|git|docker|pip|python3?|pytest|curl|wget|npm|node|cargo|poetry)"
+# A command argument: a dot only inside it, so a sentence end stops the command (#444).
+_ARGUMENT = r"(?:\.{1,2}/|~/)?[^\s`<>(),;!?.]+(?:\.[^\s`<>(),;!?.]+)*"
 SPECIAL_TERM_PATTERNS = (
     PROTECTED_TOKEN_PATTERN,
     TAG_TOKEN_PATTERN,
@@ -30,12 +33,13 @@ SPECIAL_TERM_PATTERNS = (
     re.compile(r"\{\{[^{}\n]+\}\}"),
     re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*\}"),
     re.compile(r"%(?:\([A-Za-z_][A-Za-z0-9_]*\))?[sd]"),
-    re.compile(r"(?m)(?<!\S)(?:[$#>]\s*)[^\n]+"),
-    re.compile(
-        r"(?<![\w-])"
-        r"(?:ayvu|uv|git|docker|pip|python3?|pytest|curl|wget|npm|node|cargo|poetry)"
-        r"(?:\s+(?:[^\s`<>(),;!?]+))+",
-    ),
+    # #444: a prompt only at the start of a line, followed by command-shaped text, so `$5` or `#1` are prose.
+    re.compile(r"(?m)^[ \t]*[$#>][ \t]+(?=[a-z./~])[^\n]+"),
+    # A command at the start of a line, or anywhere when its first argument, or the one after a subcommand word,
+    # is an option, a path or a file (`git clone https://...`, `pip install -r requirements.txt`).
+    re.compile(rf"(?m)^[ \t]*{_COMMAND}(?:[ \t]+{_ARGUMENT})+"),
+    re.compile(rf"(?<![\w-]){_COMMAND}(?=[ \t]+(?:[a-z][a-z-]*[ \t]+)?"
+               rf"(?:--?[A-Za-z]|\.{{0,2}}/|~/|[^\s`<>(),;!?.]+[./=@][^\s`<>(),;!?.]))(?:[ \t]+{_ARGUMENT})+"),
     re.compile(r"https?://[^\s`<>()\"']+"),
     re.compile(r"(?<![\w./-])(?:~|\.{1,2})?/[^\s`<>()\"']+"),
     re.compile(r"(?<![\w./-])(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+"),
@@ -46,8 +50,9 @@ SPECIAL_TERM_PATTERNS = (
     re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\b"),
     re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\(\)"),
     re.compile(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]*\b"),
-    re.compile(r"\b[A-Za-z]+[A-Z][A-Za-z0-9]*\b"),
-    re.compile(r"\b[A-Z][A-Z0-9_]{2,}\b"),
+    re.compile(r"\b[A-Za-z]*[a-z][A-Z][A-Za-z0-9]*\b"),  # camelCase; an all-capitals word is the next rule's
+    # An acronym, not a word of an all-capitals run such as a heading (`CHAPTER ONE`, `THE END`).
+    re.compile(r"(?<![A-Z] )\b[A-Z][A-Z0-9_]{2,}\b(?! [A-Z]\b| [A-Z]{2})"),
 )
 
 
