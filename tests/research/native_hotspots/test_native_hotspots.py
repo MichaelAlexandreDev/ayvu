@@ -81,7 +81,9 @@ def test_json_contains_no_home_username_or_absolute_profile_path(spike, quick):
     import getpass
     home, username = str(Path.home()), getpass.getuser()
     payload = json.dumps(quick)
-    assert home not in payload and username not in payload
+    # Labels and field names always contain the package name. The Docker image's user is also named
+    # `ayvu`, so a substring check of that one name proves nothing; its home path is still checked.
+    assert home not in payload and (username == 'ayvu' or username not in payload)
     # Exercise export of a profile filename carrying hostile directory components.
     key = (f'/home/{username}/private-canary/dynamic.py', 1, 'generated')
     stats = type('Stats', (), {'stats': {key: (1, 1, 0.1, 0.2, {})}})()
@@ -89,6 +91,12 @@ def test_json_contains_no_home_username_or_absolute_profile_path(spike, quick):
     assert home not in sanitized and username not in sanitized
     assert 'private-canary' not in sanitized
     assert '/home/' not in sanitized
+
+
+@pytest.mark.parametrize('directory', ['/home/ayvu/private-canary', '/srv/ayvu/private-canary/ayvu'])
+def test_paths_outside_the_package_keep_only_the_file_name(spike, directory):
+    key = (f'{directory}/dynamic.py', 7, 'generated')
+    assert spike.m.safe_function(key) == 'dynamic.py:7:generated'
 
 
 def test_all_product_writes_and_defaults_stay_in_temporary_root(spike, tmp_path, monkeypatch):
