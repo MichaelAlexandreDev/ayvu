@@ -241,7 +241,7 @@ imports the values downwards; no layer exception and no group cycle are added.
 
 ```text
 src/ayvu/
-  kernel/          ids, clock, cancellation, failures, values; sqlite/ (migrations, contracts)
+  kernel/          ids, clock, cancellation, failures, values; sqlite/ (migrations, contracts, protocol)
   network/         policy, http
   preferences/     model, defaults, prices, settings, service, store, config_facade
   library/         service, adapters

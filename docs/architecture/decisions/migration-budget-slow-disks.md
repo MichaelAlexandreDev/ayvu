@@ -116,8 +116,8 @@ not a defect, but it caps the database before the budget does on every profile e
    the scan budget changes, an upgrade budget proportional to the database size (within the runner's existing
    30 s cap) keeps `sd-card` upgrades from failing as databases grow.
 
-None of this is implemented here. The budget, busy timeout and backup policy stay unchanged until the maintainer
-decides.
+These were the research recommendations, not an acceptance of this Proposed record.
+The scoped follow-up authorized by the maintainer is recorded below.
 
 ## What the user sees on `deadline`
 
@@ -140,3 +140,48 @@ lock (`busy`), and repeating may fail again the same way. The proposed change, a
   harness runs natively with `--temp-parent` on the device to test.
 
 This record stays Proposed until the maintainer accepts it.
+
+
+## Follow-up implementation (#432)
+
+The maintainer selected option B: current-version `migrate` opens validate the
+identity, application ID, version, ledger and checksums without a full integrity
+scan. Upgrades retain the full scan before opening a writer or creating/copying a
+backup, and repeat validation under the write lock. Routine opening no longer
+proves the entire file sound; SQLite detects damaged pages when they are read.
+Stores retain typed failures and rollback; a pre-job translation storage failure
+ends `project_unavailable` without translation or output writes.
+
+Routine opens/creation retain 5 seconds and contention retains 0.5 seconds. An
+upgrade gets `min(30, budget_seconds + database_bytes / 4194304)` seconds from the
+original invocation start. With the default base, 4, 16, 40 and 64 MiB get 6, 9,
+15 and 21 seconds respectively; the cap is 30. The conservative 4 MiB/s allowance
+uses the dominant flash backup in `sd-card.json`: 31,014,912 bytes before the
+10,000-entry memory upgrade, copied in a median 2.708 s (about 10.9 MiB/s).
+Its new budget would be 12.395 s, against the observed 5.617 s total. The allowance
+leaves room for scans, verification and fsyncs. This is an engineering margin,
+not a new device benchmark.
+Approved memory uses the same runner unchanged and gains both effects; the
+operational cache's separate checks are unchanged.
+
+The Docker rerun on the #432 branch (same six profiles, sizes and five cold-cache
+repetitions as #265; results in
+[`results/after-432/`](../../../spikes/migration-budget/results/after-432/hdd.json))
+measured the change:
+
+| Median seconds | #265 | #432 |
+| --- | --- | --- |
+| HDD, reopen with 2,000 project jobs | 1.076 | 0.002 |
+| Fragmented HDD, reopen with 2,000 project jobs | 5.905 | 0.002 |
+| Fragmented HDD, reopen with 10,000 memory entries | 5.205 | 0.002 |
+| SD card, reopen with 10,000 memory entries | 1.594 | 0.002 |
+| SD card, upgrade with 10,000 memory entries | 5.617 | 5.209 |
+| Fragmented HDD, upgrade with 10,000 memory entries | failed 5 of 5 | 8.392 |
+
+Every routine reopen in every profile now takes at most 4 ms (median). Upgrades
+cost about what they did, since they keep the scan. The one exception is the
+fragmented-HDD 10,000-entry upgrade: under #265 it hit the 5-second deadline
+during the scan in all five runs; with its 31,006,720-byte database it now gets
+12.39 seconds and upgraded in all five, the scan alone taking 7.35 seconds.
+Deterministic tests also cover the budget table (including the 30-second cap),
+absence/order of scans and typed corruption paths. This record remains **Proposed**.

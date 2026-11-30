@@ -343,3 +343,18 @@ def test_existing_cache_inspection_uses_only_selected_readonly_sqlite(tmp_path, 
     assert 'No cache entries found.' in result.output
     assert opened and forbidden == []
     assert path.read_bytes() == before and set(tmp_path.iterdir()) == files
+
+
+@pytest.mark.parametrize('code', ['integrity_failed', 'sql_failure'])
+@pytest.mark.parametrize('job_id', [None, 'job'])
+def test_storage_corruption_before_a_job_uses_project_unavailable(tmp_path, monkeypatch, code, job_id):
+    from ayvu.translation import ProjectTranslationUnavailable
+    result = TranslateProjectResult('project', job_id=job_id,
+        failure=JobFailure(JobFailureFamily.RESOURCE, code))
+    monkeypatch.setattr(root.translate_project, 'translate_in_project',
+        lambda *_args, **_kwargs: ProjectTranslationRun(result, None, None))
+    if job_id is None:
+        with pytest.raises(ProjectTranslationUnavailable, match='^' + code + '$'):
+            root._translate_in_project(request(tmp_path), hooks())
+    else:
+        assert root._translate_in_project(request(tmp_path), hooks()).failure == code

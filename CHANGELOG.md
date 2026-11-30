@@ -685,6 +685,13 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- A abertura de projetos já atualizados deixa de varrer o banco inteiro a cada repositório (#432).
+  Identidade, versão e histórico de migrações continuam conferidos; uma abertura comum já não comprova
+  a integridade de todas as páginas. Corrupção encontrada no uso gera erro de armazenamento tipado, e
+  antes de criar um job a tradução termina como projeto indisponível. Atualizações mantêm a varredura
+  antes de qualquer backup ou escrita e recebem prazo proporcional ao tamanho, limitado a 30 segundos.
+  A memória aprovada compartilha essa melhoria; o cache de traduções mantém suas verificações próprias.
+
 - A abertura do projeto agora distingue outro comando usando o banco (`busy`) de um disco que excedeu
   o prazo (`deadline`), com orientação para esperar ou repetir, sem sugerir corrigir permissões (#431).
 

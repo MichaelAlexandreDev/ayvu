@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
-import hashlib
 import os
 from pathlib import Path
 import sqlite3
@@ -16,33 +15,7 @@ import tempfile
 import time
 
 from .contracts import MigrationError, MigrationPlan, MigrationResult
-
-APPLICATION_ID = 0x41595655
-MAX_DATABASE_BYTES = 64 * 1024 * 1024
-MAX_BACKUPS = 1024
-LEDGER = 'ayvu_schema_migrations'
-
-
-@dataclass(frozen=True, repr=False)
-class SqliteMigration:
-    version: int
-    statements: tuple[str, ...] = ()
-
-    def __post_init__(self) -> None:
-        if (type(self.version) is not int or not 1 <= self.version <= 64
-                or type(self.statements) is not tuple or len(self.statements) > 128
-                or any(not isinstance(sql, str) or not sql.strip() or len(sql) > 65536
-                       or '\x00' in sql for sql in self.statements)):
-            raise MigrationError('invalid_registry')
-        try:
-            for sql in self.statements:
-                sql.encode('utf-8')
-        except UnicodeError:
-            raise MigrationError('invalid_registry') from None
-
-    @property
-    def checksum(self) -> str:
-        return hashlib.sha256(b'\x00'.join(sql.encode('utf-8') for sql in self.statements)).hexdigest()
+from .protocol import APPLICATION_ID, MAX_DATABASE_BYTES, MAX_BACKUPS, LEDGER, SqliteMigration, sqlite_failure_code
 
 
 @dataclass
@@ -156,27 +129,6 @@ def _migration_lock(path: Path, timeout: float):
             os.close(fd)
 
 
-def sqlite_failure_code(error: sqlite3.Error) -> str:
-    code = getattr(error, 'sqlite_errorcode', 0)
-    if code in {getattr(sqlite3, 'SQLITE_READONLY_ROLLBACK', 776),
-                getattr(sqlite3, 'SQLITE_READONLY_RECOVERY', 264)}:
-        return 'recovery_required'
-    primary = code & 255
-    if primary in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
-        return 'busy'
-    if primary == sqlite3.SQLITE_INTERRUPT:
-        return 'deadline'
-    if primary in {sqlite3.SQLITE_TOOBIG, sqlite3.SQLITE_NOMEM}:
-        return 'resource_limit'
-    if primary in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
-        return 'integrity_failed'
-    if primary in {sqlite3.SQLITE_READONLY, sqlite3.SQLITE_PERM}:
-        return 'permission'
-    if primary in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL, sqlite3.SQLITE_CANTOPEN}:
-        return 'io'
-    return 'sql_failure'
-
-
 class SqliteMigrationRunner:
     def __init__(self, registry: tuple[SqliteMigration, ...] | None = None, *,
                  busy_timeout: float = 0.5, budget_seconds: float = 5.0) -> None:
@@ -213,7 +165,7 @@ class SqliteMigrationRunner:
         """Open a database already at this registry's target for one short transaction.
 
         Repeats identity, version and ledger checks but not the full integrity scan,
-        which belongs to `migrate`. Raises `MigrationError` or `sqlite3.Error`.
+        which belongs to schema upgrades. Raises `MigrationError` or `sqlite3.Error`.
         """
         plan = MigrationPlan(tuple(step.version for step in self.registry), len(self.registry))
         connection = self._connect(_safe(database), time.monotonic() + self.budget_seconds, readonly=readonly)
@@ -392,12 +344,17 @@ class SqliteMigrationRunner:
         finally:
             staged.unlink(missing_ok=True)
 
+    def _upgrade_deadline(self, started: float, database_bytes: int) -> float:
+        # #265: keep the configured base and add a conservative 4 MiB/s copy allowance.
+        return started + min(30.0, self.budget_seconds + database_bytes / (4 * 1024 * 1024))
+
     def migrate(self, database: Path, backups: Path, *, target_version: int | None = None) -> MigrationResult:
         attempt = _Attempt()
         try:
             plan = MigrationPlan(tuple(step.version for step in self.registry),
                                  len(self.registry) if target_version is None else target_version)
-            deadline = time.monotonic() + self.budget_seconds
+            started = time.monotonic()
+            deadline = started + self.budget_seconds
             database, backups = _safe(database), _safe(backups)
             _private_parents(database)
             if (not backups.is_relative_to(database.parent)
@@ -411,9 +368,12 @@ class SqliteMigrationRunner:
                     return self._fresh(database, plan, deadline)
                 with closing(self._connect(database, deadline, readonly=True)) as reader:
                     reader.execute('BEGIN')
-                    attempt.current = self._state(reader, plan)
-                if not plan.pending(attempt.current):
-                    return MigrationResult('unchanged', attempt.current, attempt.current)
+                    attempt.current = self._schema_version(reader, plan)
+                    if not plan.pending(attempt.current):
+                        return MigrationResult('unchanged', attempt.current, attempt.current)
+                    deadline = self._upgrade_deadline(started, database.stat().st_size)
+                    reader.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+                    self._integrity(reader)
                 with closing(self._connect(database, deadline, readonly=False)) as writer:
                     try:
                         writer.execute('BEGIN IMMEDIATE')
