@@ -98,6 +98,18 @@ In this flow, the translator URL must not contain a username, password, query pa
 Authentication through credential references is future work; manifest fingerprints remain private
 metadata.
 
+## When the project cannot be opened
+
+If another Ayvu command holds the project database beyond the 0.5 s busy timeout (`busy`),
+Ayvu says that the project is in use. Wait for that command to finish and repeat.
+If the disk takes too long to open the project (`deadline`), repeat the command. If it keeps
+happening, the processing folder may be on slow storage. Neither case calls for changing permissions.
+Nothing has been translated or written by the translation run.
+
+The opening budget is 5 s. In [the #265 slow-disk measurements](../architecture/decisions/migration-budget-slow-disks.md),
+a project with 2,000 jobs reopened in about 1.1 s on an emulated HDD, but exceeded 5 s on a
+seek-bound emulated disk. These measurements describe the tested fixtures, not a guarantee for every disk.
+
 ## Checkpoints
 
 During real translations, Ayvu also writes a local checkpoint of the run in `~/Documentos/Livros/Processando`,

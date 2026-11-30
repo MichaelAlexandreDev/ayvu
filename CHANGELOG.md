@@ -679,6 +679,9 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- A abertura do projeto agora distingue outro comando usando o banco (`busy`) de um disco que excedeu
+  o prazo (`deadline`), com orientação para esperar ou repetir, sem sugerir corrigir permissões (#431).
+
 - Ctrl+C com dois ou mais workers não espera mais os capítulos já começados terminarem (#335). Antes, cada worker
   traduzia o capítulo inteiro depois do Ctrl+C (num capítulo de 20 parágrafos, 17 pedidos a mais) e ainda repetia um
   pedido que falhava (com timeout de 30 s e 2 novas tentativas, 91 s de espera). Agora o Ctrl+C pede o cancelamento na
