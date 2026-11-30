@@ -1,6 +1,6 @@
 # ADR: Recommended translator per use case
 
-Status: Proposed
+Status: Accepted
 Decision-Date: `2026-11-23`
 Owners: Project maintainer (acceptance); Providers
 Issue: [#378 — Evaluate LLM providers against LibreTranslate](https://github.com/MichaelAlexandreDev/ayvu/issues/378)
@@ -8,6 +8,12 @@ Issue: [#378 — Evaluate LLM providers against LibreTranslate](https://github.c
 Decision: part of the AI providers series ([#100](https://github.com/MichaelAlexandreDev/ayvu/issues/100)). It
 builds on the [LLM prompt and batching contract](llm-prompt-batching.md) and on the
 [provider capabilities](provider-capabilities.md).
+
+## Acceptance record
+
+Accepted on 2026-11-30 by the repository owner, through explicit approval in the development session
+(translated quotation: "yes", answering the recommendation to accept this record). A real run on 2026-11-30 agreed with the
+3B rule: `llama3.2:3b` dropped protected markers in the automatic-tuning probe.
 
 ## Context
 
