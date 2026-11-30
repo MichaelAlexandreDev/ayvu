@@ -28,9 +28,9 @@ Every record opens with `Status`, `Decision-Date`, `Owners` and `Issue`. A compa
 | [ADR: Job checkpoints and derived artifacts](decisions/job-artifacts.md) | Accepted |
 | [ADR: Durable translation job lifecycle](decisions/job-lifecycle.md) | Accepted |
 | [ADR: LLM prompt, batching and structured-output contract](decisions/llm-prompt-batching.md) | Proposed |
-| [ADR: Recommended translator per use case](decisions/llm-provider-defaults.md) | Proposed |
+| [ADR: Recommended translator per use case](decisions/llm-provider-defaults.md) | Accepted |
 | [ADR: Local project SQLite storage and migration locations](decisions/local-project-storage.md) | Accepted |
-| [Research: SQLite migration budget on slow disks](decisions/migration-budget-slow-disks.md) | Proposed |
+| [Research: SQLite migration budget on slow disks](decisions/migration-budget-slow-disks.md) | Accepted |
 | [Modular-monolith boundary decision](decisions/modular-monolith-boundaries.md) | Accepted |
 | [Research: Native performance hotspots](decisions/native-performance-hotspots.md) | Proposed |
 | [Package structure and dependency rules](decisions/package-structure.md) | Accepted |

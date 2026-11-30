@@ -1,9 +1,15 @@
 # Research: SQLite migration budget on slow disks
 
-Status: Proposed
+Status: Accepted
 Decision-Date: `2026-11-29`
 Owners: Project maintainer (acceptance); Research (measurement ownership)
 Issue: [#265 — Measure the SQLite migration budget on slow disks](https://github.com/MichaelAlexandreDev/ayvu/issues/265)
+
+## Acceptance record
+
+Accepted on 2026-11-30 by the repository owner, through explicit approval in the development session
+(translated quotation: "yes", answering the recommendation to accept this record). The acceptance covers the research,
+its recommendations and the #432 implementation recorded below.
 
 ## Question
 
@@ -116,7 +122,7 @@ not a defect, but it caps the database before the budget does on every profile e
    the scan budget changes, an upgrade budget proportional to the database size (within the runner's existing
    30 s cap) keeps `sd-card` upgrades from failing as databases grow.
 
-These were the research recommendations, not an acceptance of this Proposed record.
+These were the research recommendations.
 The scoped follow-up authorized by the maintainer is recorded below.
 
 ## What the user sees on `deadline`
@@ -139,7 +145,6 @@ lock (`busy`), and repeating may fail again the same way. The proposed change, a
 - Repeat the matrix on a real hard disk and a real SD card or USB drive before claiming support for them; the
   harness runs natively with `--temp-parent` on the device to test.
 
-This record stays Proposed until the maintainer accepts it.
 
 
 ## Follow-up implementation (#432)
@@ -184,4 +189,4 @@ fragmented-HDD 10,000-entry upgrade: under #265 it hit the 5-second deadline
 during the scan in all five runs; with its 31,006,720-byte database it now gets
 12.39 seconds and upgraded in all five, the scan alone taking 7.35 seconds.
 Deterministic tests also cover the budget table (including the 30-second cap),
-absence/order of scans and typed corruption paths. This record remains **Proposed**.
+absence/order of scans and typed corruption paths.
