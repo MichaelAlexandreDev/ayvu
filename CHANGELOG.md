@@ -9,6 +9,11 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
+  fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
+  gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o
+  próximo passo certo, e não mais como arquivo estranho com conselho de verificar permissões.
+
 - O perfil `auto` carrega o modelo Ollama antes de medir (#433), com limite próprio de 120 segundos
   fora dos 20 segundos de medição. A carga conta nos 12 pedidos, não envia texto e mantém o padrão
   de `keep_alive` do Ollama. O plano informa a carga e distingue seu timeout de uma sonda lenta.

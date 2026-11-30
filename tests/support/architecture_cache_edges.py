@@ -1,6 +1,8 @@
 """Explicit dependencies owned by cache adapters and compatibility storage."""
 
 CACHE_EDGES = {
+    ("ayvu.composition.builders.cache_preflight", "ayvu.translation.errors"),  # #445
+    ("ayvu.composition.builders.translate_project", "ayvu.composition.builders.cache_preflight"),
     ("ayvu.knowledge.cache.repository", "ayvu.knowledge.memory.approved.model"),
     ("ayvu.knowledge.cache.admin", "ayvu.knowledge.cache.legacy_format"),
     ("ayvu.knowledge.cache.legacy_admin_store", "ayvu.knowledge.cache.legacy_schema"),
