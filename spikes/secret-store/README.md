@@ -154,6 +154,26 @@ embarcadas; é o fechamento obrigatório instalado, sem opcionais. Licenças
 declaradas pelo gerenciador não substituem auditoria dos textos/notices e
 arquivos efetivamente redistribuídos.
 
+## Container states (2026-11-29)
+
+The locked, cancelled-prompt and missing-collection states, and the service identity, are
+observed in a disposable, unprivileged container instead of the personal keyring:
+
+```bash
+bash spikes/secret-store/container/states.sh > /tmp/container-states.jsonl
+```
+
+It builds `ayvu-research:keyring` from the stage-2 Arch base (network only for packages and
+the locked research set), then runs [`inside.sh`](container/inside.sh) with `--network none`,
+`--cap-drop ALL` and `no-new-privileges`. Each state has its own HOME, runtime folder and
+private session bus. [`session.sh`](container/session.sh) starts GNOME Keyring unlocked (a
+disposable login keyring) or started without keyring files, then runs the probe or an
+[operator step](container/operator.py): `lock`, `unlock-attempt` (headless, so the prompt is
+dismissed; it gives up after 20 s) or `identity` (bus owner to process, executable and
+package). Operator steps print closed codes only; the probe is unchanged. The recorded output
+is [`results/container-states-2026-11-29.jsonl`](results/container-states-2026-11-29.jsonl).
+A container is evidence about the service, not a supported target.
+
 ## Verificação das ferramentas
 
 ```bash

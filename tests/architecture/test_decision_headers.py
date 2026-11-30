@@ -15,6 +15,7 @@ STATUSES = {"Proposed", "Accepted", "Superseded", "Deprecated", "Rejected"}
 # Transitional inventory: keep root records here until their planned moves.
 # Values freeze the original status, record date (not acceptance date) and issue.
 RECORDS = {
+    "decisions/native-performance-hotspots.md": ("Proposed", "2026-11-29", "104"),
     "decisions/adr-desktop-stack.md": ("Accepted", "2026-10-02", "124"),
     "decisions/adr-local-worker-isolation.md": ("Accepted", "2026-11-06", "167"),
     "decisions/adr-secret-store-adapters.md": ("Proposed", "2026-11-06", "160"),
@@ -31,6 +32,7 @@ RECORDS = {
     "decisions/llm-prompt-batching.md": ("Proposed", "2026-11-17", "375"),
     "decisions/llm-provider-defaults.md": ("Proposed", "2026-11-23", "378"),
     "decisions/local-project-storage.md": ("Accepted", "2026-11-03", "135"),
+    "decisions/migration-budget-slow-disks.md": ("Proposed", "2026-11-29", "265"),
     "decisions/modular-monolith-boundaries.md": ("Accepted", "2026-09-03", "125"),
     "decisions/product-threat-model.md": ("Accepted", "2026-09-29", "129"),
     "decisions/project-lifecycle.md": ("Accepted", "2026-11-03", "134"),
@@ -98,7 +100,7 @@ def test_transitional_inventory_includes_every_decision():
     discovered = {path for path in discovered if path.relative_to(ARCHITECTURE).as_posix() not in COMPANIONS}
     assert {path.relative_to(ARCHITECTURE).as_posix() for path in discovered} == set(RECORDS)
     actual = Counter(parse_header(path.read_text(encoding="utf-8"))["status"] for path in discovered)
-    assert actual == {"Accepted": 19, "Proposed": 4}
+    assert actual == {"Accepted": 19, "Proposed": 6}
 
 
 @pytest.mark.parametrize("relative", RECORDS)

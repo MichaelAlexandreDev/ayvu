@@ -30,7 +30,9 @@ Every record opens with `Status`, `Decision-Date`, `Owners` and `Issue`. A compa
 | [ADR: LLM prompt, batching and structured-output contract](decisions/llm-prompt-batching.md) | Proposed |
 | [ADR: Recommended translator per use case](decisions/llm-provider-defaults.md) | Proposed |
 | [ADR: Local project SQLite storage and migration locations](decisions/local-project-storage.md) | Accepted |
+| [Research: SQLite migration budget on slow disks](decisions/migration-budget-slow-disks.md) | Proposed |
 | [Modular-monolith boundary decision](decisions/modular-monolith-boundaries.md) | Accepted |
+| [Research: Native performance hotspots](decisions/native-performance-hotspots.md) | Proposed |
 | [Package structure and dependency rules](decisions/package-structure.md) | Accepted |
 | [Product threat assessment decision](decisions/product-threat-model.md) | Accepted |
 | [ADR: Durable project identity and standalone CLI resolution](decisions/project-lifecycle.md) | Accepted |
