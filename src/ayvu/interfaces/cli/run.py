@@ -242,12 +242,7 @@ def _run_translation(
         run_messages._print_translation_failure(_BookOutcome(failure=exc.code), output_path, mode, epub_path)
         item_exit("input_failed")
     except ProjectTranslationUnavailable as exc:
-        _print_expected_error(
-            "Não foi possível abrir o estado do projeto local.",
-            "Verifique as permissões da pasta de processamento e repita. Nada foi traduzido nem escrito.",
-            mode,
-            detail=str(exc),
-        )
+        run_messages._print_project_open_failure(str(exc), mode)
         item_exit("project_unavailable")
     except TranslationDryRunCancelled:
         raise run_support._BatchItemExit(ItemOutcome(ItemStatus.CANCELLED)) from None

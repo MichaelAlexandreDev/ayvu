@@ -50,6 +50,27 @@ def _print_project_failure(code: str, mode: UserMode) -> None:
     _print_expected_error("Não foi possível resolver o projeto local.", next_step, mode, detail=code)
 
 
+_PROJECT_OPEN_FAILURES = {
+    "busy": (
+        "Outro comando do Ayvu está usando este projeto.",
+        "Espere o outro comando terminar e repita. Nada foi traduzido nem escrito.",
+    ),
+    "deadline": (
+        "O disco demorou demais para abrir o projeto local.",
+        "Repita o comando. Se continuar, a pasta de processamento pode estar em um armazenamento lento. "
+        "Nada foi traduzido nem escrito.",
+    ),
+}
+
+
+def _print_project_open_failure(code: str, mode: UserMode) -> None:
+    summary, next_step = _PROJECT_OPEN_FAILURES.get(code, (
+        "Não foi possível abrir o estado do projeto local.",
+        "Verifique as permissões da pasta de processamento e repita. Nada foi traduzido nem escrito.",
+    ))
+    _print_expected_error(summary, next_step, mode, detail=code)
+
+
 def _print_translation_failure(outcome: _BookOutcome, output_path: Path, mode: UserMode,
                                source: Path | None = None) -> None:
     code = outcome.failure or outcome.warning or "unexpected_error"
