@@ -101,7 +101,8 @@ an attribute or a URL.
 `partial` is for previews, and units with no result keep their source text.
 
 **What is preserved is the parser's reading of the document, not its bytes.** The parser is `lxml-xml` through
-Beautiful Soup. It repairs malformed markup, reduces whitespace-only text to one character, reads CDATA as escaped
+Beautiful Soup. It repairs malformed markup, reduces whitespace-only text to one character (except inside `pre`
+and `textarea`, whose whitespace is kept as written so code keeps its indentation, #447), reads CDATA as escaped
 text and normalizes syntax, and this happens to any document it reads. Unchanged text reconstructs to exactly what
 parsing and serializing give.
 

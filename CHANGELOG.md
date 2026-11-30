@@ -9,6 +9,10 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Blocos de código (`<pre>`) mantêm o recuo no livro traduzido (#447). Em código com realce de sintaxe, o recuo fica em
+  trechos só de espaços entre os `<span>`, e o leitor XML os reduzia a um caractere: o código saía sem recuo (e um
+  Python, por exemplo, deixava de ser válido). Os textos traduzidos não mudam.
+
 - O `--dry-run` não diz mais "Nothing was sent" quando enviou texto (#446). Com o consentimento já registrado para
   o livro, a chave e `--network-policy remote`, ele envia o texto à Anthropic ou à OpenAI só para contar os tokens;
   agora o relatório diz isso, com o endereço e o número de pedidos. Os guias, que afirmavam que um `--dry-run`
