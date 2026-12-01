@@ -56,7 +56,7 @@ RAW_CACHE_STAGE_IDS = tuple(stage.stage_id for stage in LINGUISTIC_STAGES
                             if stage.stage_id not in _POST_PROCESSING_STAGES)
 PIPELINE_SEMANTIC_REVISION = OpaqueSemanticRevision("ayvu", "pipeline", 2, "translation-pipeline-v2")
 SEGMENTATION_REVISION = OpaqueSemanticRevision("ayvu", "segmentation", 1, "translation-unit-v1")
-CHUNKING_REVISION = OpaqueSemanticRevision("ayvu", "chunking", 1, "provider-chunks-v1")
+CHUNKING_REVISION = OpaqueSemanticRevision("ayvu", "chunking", 2, "provider-chunks-v2")  # #450: chunk whitespace kept
 PROTECTION_REVISION = OpaqueSemanticRevision("ayvu", "protection", 3, "protected-input-v3")  # #444, #464: prose is no longer protected
 NORMALIZATION_REVISION = OpaqueSemanticRevision("ayvu", "normalization", 1, "outer-whitespace-v1")
 

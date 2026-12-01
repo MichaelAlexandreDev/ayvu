@@ -78,4 +78,4 @@ def test_chunks_are_sent_in_order_with_cancellation_points_between_them(env):
     provider = Provider()
     result = env.translate(document(cue('a', text, 1)), provider, subject_plan=plan(chunk_limit=25), glossary=Glossed)
     assert ''.join(request.text for request in provider.requests) == text and len(provider.requests) > 1
-    assert result.units[0].text == ''.join(f'[{request.text}]' for request in provider.requests)
+    assert result.units[0].text == '[First sentence here.] [ Second sentence here.] [ Third sentence here.]'  # #450

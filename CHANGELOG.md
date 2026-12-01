@@ -27,6 +27,13 @@ lancadas e secoes versionadas quando uma release for publicada.
   espaços são recusadas antes de qualquer pedido, com orientação sobre a variável de ambiente e sem
   expor a chave; erros inesperados do transporte passam a ter um código seguro, sem traceback da chave.
 
+- Palavras não saem mais coladas quando um trecho longo é dividido (#450). Um texto maior que o limite de pedaço
+  (3000 caracteres, 1500 no perfil `low`) e sem `.`, `!` ou `?` — versos com quebra de linha, listas, falas que
+  terminam em `.”` — era dividido por palavras, e o espaço entre os pedaços sumia (`line387line388`); o espaço no
+  início de uma frase longa também. Agora juntar os pedaços devolve o texto, e cada resposta mantém o espaço externo
+  do seu pedaço mesmo quando o tradutor o remove. Como os pedidos mudam, a revisão de chunking sobe para 2:
+  **traduções já guardadas no cache não são reaproveitadas** (com provedores pagos, isso tem custo).
+
 - Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
   fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o
