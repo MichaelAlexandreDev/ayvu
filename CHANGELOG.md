@@ -9,6 +9,12 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Palavras comuns da prosa não ficam mais sem tradução (#444). `poetry`, `cargo`, `curl`, `node`, `$5` ou `#1`
+  eram tomados por comandos e protegidos junto com o resto do parágrafo, que voltava em inglês; títulos em maiúsculas
+  (`CHAPTER ONE`) também ficavam sem tradução. Agora um comando só é protegido no início da linha ou com argumento
+  técnico, e termina no fim da frase. Como o que vai ao tradutor muda, a revisão da proteção sobe para 2: **traduções
+  já guardadas no cache não são reaproveitadas** e são pedidas de novo (com provedores pagos, isso tem custo).
+
 - Entidades HTML e `&` solto não somem mais do texto (#443). `&nbsp;`, `&mdash;`, `&copy;` (válidas em EPUB 2 com
   XHTML 1.1) e um `&` como em `AT&T` eram descartados pelo leitor XML: `one&nbsp;two&mdash;three` virava
   `onetwothree` no pedido ao tradutor, no cache e no livro traduzido. Agora o texto chega inteiro e o livro reconstruído

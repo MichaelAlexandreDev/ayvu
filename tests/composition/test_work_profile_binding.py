@@ -36,12 +36,13 @@ MAIN_FINGERPRINTS = {
     ("anthropic", None): "sha256:d27985419b0b851635f64dcda4982ed40a6c8d01d0229a9a25320308fb819161",
     ("anthropic", "chapter"): "sha256:3385e73053ec13b24c24e3179937fb21bffed59d7ec7028ecf5ac1951da96822",
 }
-# The same runs since #419, with the balanced style of a reader who never chose: prompt v3 and translation_style.
+# The same runs since #419, with the balanced style of a reader who never chose: prompt v3 and translation_style,
+# and since #444 the protection revision 2, which deliberately changed every fingerprint once more.
 STYLE_FINGERPRINTS = {
-    ("default", None): "sha256:897446bb1c7437acf687b0bcfc95c42cbc4d8e4c3f477fdf779d8369860dc2ce",
-    ("default", "chapter"): "sha256:1f4d6e77e84df9566107eef904845c1a539b7335185e1f0789a73fb590bfd7ef",
-    ("anthropic", None): "sha256:a76172fc9a487fb27e40587d69db8882636a003d48727045b0c2f3634e2b9214",
-    ("anthropic", "chapter"): "sha256:71df727bc0ab99c51d190c4ae52612cf90f9b8360bf4c090a872307f8dccc229",
+    ("default", None): "sha256:cd3699bd4e5977013d0357e22c78fc2a50f0b127f71ee653ec00e8bf83068c65",
+    ("default", "chapter"): "sha256:f653e5ab9075ea47f0971642168d96417db9c9683569c6876dc1009aec0e0577",
+    ("anthropic", None): "sha256:fb6f7b21ac5da3a29e6a4ccac5c99bf9010f5dba69159ec792145ee821846540",
+    ("anthropic", "chapter"): "sha256:9a77abfc9e4fe7c3449ed613e497be555ff297ea5a0a84da8bc31c019d0fae80",
 }
 BOOK = "c" * 64
 
