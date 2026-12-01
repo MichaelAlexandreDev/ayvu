@@ -173,3 +173,11 @@ def test_nothing_is_applied_before_every_unit_is_built(monkeypatch):
         reconstruct_html(NESTED, document, [UnitTranslation(document.units[0].unit_id, html_unit_template(document.units[0])),
                                             UnitTranslation(document.units[1].unit_id, "bad")])
     assert applied == []
+
+
+def test_html_references_are_written_back_as_characters_and_escaped_ampersands():
+    html = ('<html xmlns="http://www.w3.org/1999/xhtml"><body><p>one&nbsp;two&mdash;three</p>'
+            '<p>Tom & Jerry, AT&T</p></body></html>')
+    document = extract(html)
+    output = reconstruct_html(html, document, tokens_of(document)).decode()
+    assert "<p>one\u00a0two\u2014three</p>" in output and "<p>Tom &amp; Jerry, AT&amp;T</p>" in output

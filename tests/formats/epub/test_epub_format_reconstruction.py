@@ -11,7 +11,7 @@ from ayvu.formats.epub.adapter import EPUB_REGISTRATION, epub_format_adapter
 from ayvu.formats.contracts import ContentScope, ExtractionRequest, PreviewRequest, UnitTranslation
 from ayvu.formats.service import FormatRegistry, FormatService
 from ayvu.formats.epub.html_structure import html_unit_template
-from tests.support.epub_fakes import OPF, TWO, epub_bytes, members, opf_with
+from tests.support.epub_fakes import OPF, TWO, XHTML, epub_bytes, members, opf_with
 from tests.support.format_contract_env import PROJECT, FormatEnv
 from ayvu.kernel import LanguagePair, TranslationOptions, JobFailureFamily
 
@@ -245,3 +245,18 @@ def test_the_adapter_rewrites_only_the_title_of_the_package(service, tmp_path):
 
     expected = openable.replace(b'<?xml version="1.0" encoding="utf-8"?>', b"<?xml version='1.0' encoding='utf-8'?>", 1)
     assert members_of(env.read(publication))["OEBPS/content.opf"] == expected.replace(b">The Title<", b">PT:The Title<", 1)
+
+
+def test_html_references_survive_extraction_and_the_rebuilt_book(service, tmp_path):
+    # #443: an EPUB 2 chapter with XHTML 1.1 references and a bare ampersand loses no visible character.
+    name = "OEBPS/text/two words.xhtml"
+    doctype = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">\n'
+    head, rest = XHTML.format("<p>one&nbsp;two&mdash;three &copy; AT&T</p>").split("\n", 1)
+    _, source = source_of(tmp_path, epub_bytes(replace={name: f"{head}\n{doctype}{rest}".encode()}))
+    documents = service.extract("epub", source, ExtractionRequest(PROJECT)).documents
+    units = [unit.source_text for document in documents if document.logical_key == name for unit in document.units]
+    assert units == ["Doc", "one\u00a0two\u2014three \u00a9 AT&T"]  # the head title, then the paragraph
+    env = FormatEnv(tmp_path / "env")
+    result, publication = rebuild(service, env, source, documents, done(documents, lambda text: text.replace("one", "um")))
+    assert result.failure is None
+    assert "<p>um\u00a0two\u2014three \u00a9 AT&amp;T</p>" in members_of(env.read(publication))[name].decode()

@@ -134,6 +134,7 @@ OWNERS = {
     "ayvu.formats.epub.drm": Owner("format", "EPUB"),
     "ayvu.formats.epub.html_structure": Owner("format", "EPUB"),
     "ayvu.formats.epub.validation": Owner("format", "EPUB/Quality"),
+    "ayvu.formats.epub.xml_references": Owner("format", "EPUB"),
     "ayvu.providers.libretranslate.client": Owner("provider", "Providers"),
     "ayvu.providers.libretranslate.wire": Owner("provider", "Providers"),
     "ayvu.providers.libretranslate.retry_gate": Owner("provider", "Providers"),
