@@ -11,6 +11,7 @@ from ebooklib import epub
 
 from .archive import resolve_internal_path as _resolve_internal_path
 from .html_structure import extract_visible_text
+from .xml_references import spell_references
 
 ProgressCallback = Callable[[int, int, str], None]
 
@@ -57,7 +58,7 @@ def validate_output_epub(path: str | Path, on_progress: ProgressCallback | None 
 
 
 def _empty_chapter_warnings(name: str, content: bytes) -> list[str]:
-    soup = BeautifulSoup(content, "lxml-xml")
+    soup = BeautifulSoup(spell_references(content), "lxml-xml")
     body = soup.find("body")
     scope = body if body is not None else soup
     if scope.find(["img", "image", "svg"]) is not None:
@@ -68,7 +69,7 @@ def _empty_chapter_warnings(name: str, content: bytes) -> list[str]:
 
 
 def _broken_internal_link_warnings(name: str, content: bytes, item_names: set[str]) -> list[str]:
-    soup = BeautifulSoup(content, "lxml-xml")
+    soup = BeautifulSoup(spell_references(content), "lxml-xml")
     base_dir = posixpath.dirname(name)
     warnings: list[str] = []
     for anchor in soup.find_all("a"):
@@ -80,7 +81,7 @@ def _broken_internal_link_warnings(name: str, content: bytes, item_names: set[st
 
 
 def _missing_image_warnings(name: str, content: bytes, item_names: set[str]) -> list[str]:
-    soup = BeautifulSoup(content, "lxml-xml")
+    soup = BeautifulSoup(spell_references(content), "lxml-xml")
     base_dir = posixpath.dirname(name)
     warnings: list[str] = []
     for img in soup.find_all("img"):
