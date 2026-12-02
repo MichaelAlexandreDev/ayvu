@@ -11,7 +11,7 @@ from tests.support.remote_fakes import SECRET, FakeRemoteAdapter
 
 
 def test_the_credential_never_shows_its_value():
-    credential = credential_from_environment("FAKE_REMOTE_API_KEY", {"FAKE_REMOTE_API_KEY": f"  {SECRET}\n"})
+    credential = credential_from_environment("FAKE_REMOTE_API_KEY", {"FAKE_REMOTE_API_KEY": SECRET})
     assert credential.reveal() == SECRET and credential.source == "FAKE_REMOTE_API_KEY"
     shown = f"{credential} {credential!r} {[credential]} {vars(type(credential))!r}"
     assert SECRET not in shown and "FAKE_REMOTE_API_KEY" in shown
@@ -34,6 +34,21 @@ def test_a_malformed_credential_is_refused_without_echoing_it(secret, source):
     with pytest.raises(ProviderSetupError, match="^invalid_credential$") as caught:
         RemoteCredential(secret, source)
     assert secret not in str(caught.value)
+
+
+@pytest.mark.parametrize("character", ["\u200b", "\u2019", "\u00e9", "\u00a0", "\x7f", "\x00", " ", "\n"])
+@pytest.mark.parametrize("resolve", [False, True])
+def test_credentials_must_be_visible_ascii_without_silent_repairs(character, resolve):
+    secret = SECRET + character
+    with pytest.raises(ProviderSetupError, match="^invalid_credential$") as caught:
+        if resolve:
+            credential_from_environment("FAKE_REMOTE_API_KEY", {"FAKE_REMOTE_API_KEY": secret})
+        else:
+            RemoteCredential(secret, "FAKE_REMOTE_API_KEY")
+    error = caught.value
+    assert error.args == ("invalid_credential",)
+    assert SECRET not in str(error) and SECRET not in repr(error)
+    assert error.__cause__ is None and error.__context__ is None
 
 
 def test_an_adapter_must_declare_hosts_retention_and_its_variable():

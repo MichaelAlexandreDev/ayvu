@@ -6,6 +6,9 @@ The session ignores environment proxies, ``.netrc`` and CA overrides (``trust_en
 TLS, and never follows a redirect by itself. Only a method-preserving redirect (307 or 308) to a
 declared host is followed, and credential headers go only to the host the run was authorized for.
 Failures are typed by ``RemoteTransportError.reason``; their messages are codes, never a URL or a body.
+POST retries require proof that connecting failed before the request was written: connect timeout,
+DNS failure or a refused connection. A dropped connection, read timeout or 5xx may follow billable work,
+so none is retried. GET retains connection-failure and 5xx retries; the core handles 429 separately.
 """
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ from urllib.parse import urljoin
 
 import requests
 from requests.adapters import BaseAdapter, HTTPAdapter
+from urllib3.exceptions import MaxRetryError, NewConnectionError
 
 from .policy import NetworkDecision, NetworkPolicy, NetworkPolicyError, resolve_network_policy
 
@@ -29,7 +33,11 @@ class RateLimiter(Protocol):
 
 
 class RemoteTransportError(Exception):
-    """``reason``: policy, connection, timeout, request, redirect or malformed. ``code`` is a bounded code."""
+    """``reason``: policy, connection, connection_unknown, timeout, request, redirect or malformed.
+
+    ``connection`` proves a POST was not written; ``connection_unknown`` may have been sent.
+    ``code`` is a bounded code.
+    """
 
     def __init__(self, reason: str, code: str | None = None) -> None:
         super().__init__(reason)
@@ -93,11 +101,24 @@ def create_remote_session(decision: NetworkDecision) -> requests.Session:
     return session
 
 
+def _failed_before_send(error: requests.exceptions.ConnectionError) -> bool:
+    """Recognize urllib3's typed connect failures, never wording from a potentially private message.
+
+    ``NameResolutionError`` is a ``NewConnectionError`` too. A generic connection error (including
+    ``ProtocolError`` / ``RemoteDisconnected``) supplies no proof that the body was not sent.
+    """
+    reason = error.args[0] if error.args else None
+    if isinstance(reason, MaxRetryError):
+        reason = reason.reason
+    return isinstance(reason, NewConnectionError)
+
+
 class RemoteHttpClient:
     """One HTTPS session for one remote adapter instance. Each worker gets its own client; a limiter may be shared.
 
-    A connection failure or a 5xx is retried within ``retry_delays``; a timeout is not, because the provider
-    may still be working (and charging), and a 429 is not, because the LLM core waits it out.
+    A POST retries only proven pre-send connect failures within ``retry_delays``. Unknown delivery,
+    read timeouts and 5xx are never retried: the provider may have charged. GET keeps connection and
+    5xx retries. A 429 is returned to the LLM core, which owns its bounded wait.
     """
 
     def __init__(self, decision: NetworkDecision, *, timeout: float, rate_limiter: RateLimiter | None = None,
@@ -123,7 +144,7 @@ class RemoteHttpClient:
 
     def get_json(self, path: str, *, headers: dict[str, str] | None = None,
                  credential_headers: dict[str, str] | None = None) -> RemoteResponse:
-        """GET ``path`` under the decision's base URL, with the same policy, redirect and retry rules as a POST."""
+        """GET ``path`` under the same policy and redirect rules, with connection and 5xx retries."""
         return self._request(path, None, headers, credential_headers)
 
     def _request(self, path: str, body: dict | None, headers: dict[str, str] | None,
@@ -135,7 +156,7 @@ class RemoteHttpClient:
                 if failure.reason != "connection" or attempt == len(self._retry_delays):
                     raise
             else:
-                if response.status_code < 500 or attempt == len(self._retry_delays):
+                if body is not None or response.status_code < 500 or attempt == len(self._retry_delays):
                     return response
             self._sleep(self._retry_delays[attempt])
         raise AssertionError("unreachable")
@@ -166,19 +187,26 @@ class RemoteHttpClient:
         raise RemoteTransportError("redirect", "too_many_redirects")
 
     def _send(self, url: str, body: dict | None, headers: dict[str, str]) -> requests.Response:
-        if self._session is None:
-            self._session = create_remote_session(self.network_decision)
-        if self.rate_limiter is not None:
-            self.rate_limiter.wait()
         try:
+            if self._session is None:
+                self._session = create_remote_session(self.network_decision)
+            if self.rate_limiter is not None:
+                self.rate_limiter.wait()
             if body is None:
                 return self._session.get(url, headers=headers, timeout=self.timeout, allow_redirects=False)
             return self._session.post(url, json=body, headers=headers, timeout=self.timeout, allow_redirects=False)
         except NetworkPolicyError as error:
-            raise RemoteTransportError("policy", error.code) from None
+            failure = RemoteTransportError("policy", error.code)
+        except requests.exceptions.ConnectTimeout:
+            failure = RemoteTransportError("connection" if body is not None else "timeout")
         except requests.exceptions.Timeout:
-            raise RemoteTransportError("timeout") from None
-        except requests.exceptions.ConnectionError:
-            raise RemoteTransportError("connection") from None
+            failure = RemoteTransportError("timeout")
+        except requests.exceptions.ConnectionError as error:
+            reason = "connection" if body is None or _failed_before_send(error) else "connection_unknown"
+            failure = RemoteTransportError(reason)
         except requests.exceptions.RequestException:
-            raise RemoteTransportError("request") from None
+            failure = RemoteTransportError("request")
+        except Exception:
+            failure = RemoteTransportError("request")
+        # Outside the handler: even __context__ must not retain an exception holding a header or body.
+        raise failure from None

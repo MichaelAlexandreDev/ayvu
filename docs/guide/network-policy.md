@@ -34,6 +34,13 @@ check; the API key is sent only to the host the run started with. Anthropic (`ap
 [Translating with Claude](claude.md)) and OpenAI (`api.openai.com`, see
 [Translating with OpenAI](openai.md)) are the remote providers.
 
+Remote API keys must contain visible ASCII characters only, with no spaces or invisible characters.
+Ayvu refuses an invalid key before sending a request and names the environment variable to correct;
+it never prints, trims or repairs the key. If a paid POST loses its connection after sending, Ayvu stops
+without resending it and keeps the full worst-case reservation against `--max-cost`. Only proven
+pre-send connection failures are retried. POST server errors (5xx) also stop without a retry because
+work might already have been billed; GET model checks keep their existing retries.
+
 What leaves the computer: **the book's visible text and your glossary terms**, sent to that provider; an
 [AI review](ai-review.md) also sends the machine translation, under the same policy and consent.
 File names, folders and settings are not sent. Before the first remote translation of a project, Ayvu

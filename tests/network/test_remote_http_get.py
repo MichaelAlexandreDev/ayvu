@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+import requests
 
 from ayvu.network import resolve_network_policy
 from ayvu.network.remote_http import RemoteHttpClient, RemoteTransportError
@@ -38,3 +39,19 @@ def test_no_get_without_a_remote_decision(wire, url, policy):
     with pytest.raises(RemoteTransportError):
         client(url, policy).get_json("/v1/models/m", credential_headers=KEY)
     assert wire.requests == []
+
+
+def test_get_retries_connection_failures_and_server_errors_as_before(monkeypatch, wire):
+    retrying = RemoteHttpClient(client().network_decision, timeout=5, retry_delays=(0,), sleep=lambda _: None)
+    wire.script = [lambda body: (503, {}, {}), lambda body: (200, {}, {})]
+    assert retrying.get_json("/models/m").status_code == 200 and len(wire.requests) == 2
+    calls = []
+
+    def dropped(adapter, request, **kwargs):
+        calls.append(request.method)
+        raise requests.exceptions.ConnectionError("aborted")
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", dropped)
+    with pytest.raises(RemoteTransportError, match="^connection$"):
+        retrying.get_json("/models/m")
+    assert calls == ["GET", "GET"]

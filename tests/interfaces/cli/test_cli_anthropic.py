@@ -53,6 +53,15 @@ def flat(result):
     return " ".join(text(result).replace("│", " ").split())
 
 
+@pytest.mark.parametrize("character", ["\u200b", "\u2019"])
+def test_an_unusable_header_credential_fails_before_any_request(tmp_path, anthropic_wire, monkeypatch, character):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KEY + character)
+    result = run(tmp_path)
+    assert result.exit_code == 1 and anthropic_wire.requests == []
+    assert "credential" in flat(result) and "ANTHROPIC_API_KEY" in flat(result)
+    assert KEY not in text(result) and "Traceback" not in text(result)
+
+
 def test_a_run_translates_through_the_messages_api_and_records_usage_and_cost(tmp_path, anthropic_wire):
     result = run(tmp_path, "--no-batch")  # one unit per request, so one record per message (#410)
     assert result.exit_code == 0, text(result)
