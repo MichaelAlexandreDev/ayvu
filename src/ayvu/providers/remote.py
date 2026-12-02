@@ -19,6 +19,7 @@ from .errors import ProviderSetupError
 MAX_CREDENTIAL_CHARS = 4096
 MAX_RETENTION_CLAIM_CHARS = 200
 _ENVIRONMENT_NAME = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
+_ASCII_SPACE = " \t\r\n"
 _ADAPTER_ID = re.compile(r"[a-z][a-z0-9_]{1,31}")
 
 
@@ -48,11 +49,15 @@ class RemoteCredential:
 
 
 def credential_from_environment(name: str, environ: Mapping[str, str]) -> RemoteCredential:
-    """The value of the provider's standard variable, read now. A missing or empty one is ``credential_missing``."""
+    """The value of the provider's standard variable, read now. A missing or empty one is ``credential_missing``.
+
+    Surrounding ASCII spaces, tabs and line breaks (as a ``.env`` file or a paste leaves them) are removed, as before;
+    any other invisible or non-ASCII character is refused by ``RemoteCredential``, never repaired.
+    """
     value = environ.get(name, "")
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not value.strip(_ASCII_SPACE):
         raise ProviderSetupError("credential_missing")
-    return RemoteCredential(value, name)
+    return RemoteCredential(value.strip(_ASCII_SPACE), name)
 
 
 @dataclass(frozen=True)
