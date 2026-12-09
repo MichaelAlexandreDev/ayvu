@@ -96,6 +96,11 @@ class ResolvedTranslationPlan:
     format_constraints: tuple[tuple[str, CanonicalValue], ...] = ()
     route_hops: tuple[SemanticRouteHop, ...] | None = None
 
+    @property
+    def names_visible(self) -> bool:
+        """A prompted model sees names and translates whole texts; other translators get names masked (#465)."""
+        return self.prompt_strategy != "none"
+
     def __post_init__(self) -> None:
         if type(self.schema_version) is not int or self.schema_version != PLAN_SCHEMA_VERSION:
             raise TranslationPlanError("unsupported_plan_schema")

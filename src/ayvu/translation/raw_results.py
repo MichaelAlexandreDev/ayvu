@@ -165,7 +165,7 @@ def _decode_raw(self, payload: bytes, document: ContentDocument, scope: Authoriz
                 if raw is not None or core:
                     raise invalid
             elif (source not in (UnitSource.EXACT_CACHE, UnitSource.PROVIDER) or not isinstance(raw, str)
-                    or not protected_content_is_intact(core, raw)):
+                    or not protected_content_is_intact(core, raw, names=not self._plan.names_visible)):
                 raise invalid
             decision = None
             if "decision" in entry:

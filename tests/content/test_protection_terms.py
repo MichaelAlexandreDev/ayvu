@@ -98,3 +98,12 @@ def test_losing_a_term_that_also_sits_inside_a_longer_one_is_refused():
     assert not protected_content_is_intact(original, "Veja e http://oreilly.com.")
     assert not protected_content_is_intact(original, "Veja oreilly.com e o site.")
 
+
+def test_a_suffix_glued_to_a_protected_marker_is_not_an_option():
+    request = "The web is full of __AYVU_PROTECTED_1__-optimized text."
+    assert protected(request) == ["__AYVU_PROTECTED_1__"]
+    assert protected_content_is_intact(request, "A web está cheia de textos __AYVU_PROTECTED_1__-otimizados.")
+
+
+def test_an_option_after_a_marker_and_a_space_stays_protected():
+    assert protected("Run __AYVU_PROTECTED_0__ --verbose now.") == ["__AYVU_PROTECTED_0__", "--verbose"]

@@ -110,6 +110,10 @@ in the consent question, the plan and the report; it is not a guarantee Ayvu enf
   no text of it.
 - A cut-off answer (`max_output_tokens`) is retried in smaller pieces; a single piece that still does not fit
   fails.
+- An answer for one text that cannot be used (a protected marker lost or reordered, an empty or broken
+  answer) is asked again, whole, up to three times; only if none can be used does the job stop. A text is never
+  translated in pieces without its sentence, and the model sees names and acronyms as written (see
+  [protected terms](glossary.md#protected-terms)).
 - A 429 with `Retry-After`, a `slow_down` and a 500 or 503 are waited out or retried by the core; 400 and 404
   are permanent. A rejected key (401, 403) and a 429 for no credit or a reached spend or usage limit stop the
   job without a retry, and no message quotes the key.

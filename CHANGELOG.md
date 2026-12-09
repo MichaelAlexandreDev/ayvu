@@ -9,6 +9,20 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Uma tradução por IA (Claude, OpenAI, Ollama) não para mais o livro por causa de nomes e siglas (#465). Antes, o
+  Ayvu escondia `NVIDIA`, `OpenAI`, `GPT` ou `SEO` atrás de marcadores; a IA não via o nome, errava a frase e não podia
+  pôr o nome onde o português pede (`NVIDIA’s tools` é `as ferramentas da NVIDIA`), e a tradução certa era recusada.
+  Agora a IA vê os nomes como estão e pode traduzir uma palavra de título em maiúsculas (`DATA` vira `DADOS`), que
+  antes era tomada por sigla e tinha de voltar igual. Com IA, o Ayvu confere só o que nunca pode mudar: links,
+  código, caminhos, comandos e a marcação do livro. Uma resposta que não dá para usar (marcador perdido,
+  resposta vazia ou quebrada) faz o texto inteiro ser pedido de novo até 3 vezes; com IA, um texto nunca é mais
+  traduzido aos pedaços, sem o resto da frase. Só se nenhuma resposta servir o livro para. Um sufixo colado a um
+  termo ou à marcação (`SEO-optimized`, `<em>SEO</em>-optimized`) também não é mais tomado por opção de linha de
+  comando, e duas marcações encostadas (comum em fórmulas vindas de PDF) não são mais contadas como um marcador a
+  mais quando a tradução tira o espaço entre elas. Abreviações de letras soltas (`i.e.`, `e.g.`, `U.S.`) são texto
+  comum, não identificadores de código. Com IA, uma resposta recusada na checagem final (um termo grudado na palavra
+  seguinte) também faz o texto inteiro ser pedido de novo. O LibreTranslate continua como antes.
+
 - Palavras ligadas por barra na prosa não são mais tratadas como caminho de arquivo (#464). `and/or`,
   `input/output`, `pros/cons` ou `true/false` eram protegidos e tinham de voltar iguais; com um tradutor de IA, a
   tradução correta (`e/ou`) era recusada e a tradução do livro inteiro parava. Agora duas ou três palavras só de letras
