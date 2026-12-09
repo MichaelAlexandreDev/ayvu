@@ -341,7 +341,7 @@ class _DocumentRun:
             apply_glossary,
             memory=legacy_memory,
             approved=None if translator._approved_memory is None else lambda text, pair: self._approved(unit, pair),
-            on_stage=on_stage), legacy_memory
+            on_stage=on_stage, names_visible=plan.names_visible), legacy_memory
 
     def _approved(self, unit: TranslationUnit, pair: LanguagePair) -> tuple[MemoryMatch, ...]:
         return _approved(self, unit, pair)

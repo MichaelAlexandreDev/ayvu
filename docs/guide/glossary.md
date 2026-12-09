@@ -108,3 +108,9 @@ the start of a line followed by a command, so `$5` and `#1` are prose. An all-ca
 (`NASA`), but not inside an all-capitals phrase such as a heading (`CHAPTER ONE`). Words joined by a slash
 (`and/or`, `input/output`, `pre-training/fine-tuning`) are prose too: only a path with a file name, a digit, an
 underscore, a leading `/`, `./` or `~/`, or four or more parts is kept.
+
+Names (`NVIDIA`, `OpenAI`, `ChatGPT`) and acronyms are masked only for a translator without a language model, such
+as LibreTranslate. An AI translator (Claude, OpenAI, Ollama) sees them as written, so it can put them where the
+target language wants them (`NVIDIA’s tools` becomes `as ferramentas da NVIDIA`), and knows a heading word in
+capitals (`DATA`, `NOTE`) from an acronym. For an AI translator, Ayvu checks only what may never change: links,
+code, paths, commands and the book's markup.

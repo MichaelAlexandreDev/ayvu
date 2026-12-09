@@ -30,7 +30,8 @@ _ARGUMENT = r"(?:\.{1,2}/|~/)?[^\s`<>(),;!?.]+(?:\.[^\s`<>(),;!?.]+)*"
 # would make it a path (another part, a digit, an underscore, a file extension); a sentence end is allowed.
 _PLAIN_WORD = r"[A-Za-z]+(?:-[A-Za-z]+)*"
 _SLASHED_WORDS = rf"(?:{_PLAIN_WORD}/){{1,2}}{_PLAIN_WORD}(?![\w/-]|\.[\w/])"
-SPECIAL_TERM_PATTERNS = (
+OPTION_PATTERN = re.compile(r"(?<!\w)--?[A-Za-z][A-Za-z0-9-]*(?:=[^\s`<>()]+)?")
+STRUCTURAL_TERM_PATTERNS = (
     PROTECTED_TOKEN_PATTERN,
     TAG_TOKEN_PATTERN,
     re.compile(r"`[^`\n]+`"),
@@ -50,15 +51,22 @@ SPECIAL_TERM_PATTERNS = (
     re.compile(rf"(?<![\w./-])(?!{_SLASHED_WORDS})(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+"),
     re.compile(r"(?<![\w./-])[A-Za-z]:\\[^\s`<>()\"']+"),
     re.compile(r"(?<![\w.-])v?\d+\.\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?\b"),
-    re.compile(r"(?<!\w)--?[A-Za-z][A-Za-z0-9-]*(?:=[^\s`<>()]+)?"),
+    OPTION_PATTERN,
     re.compile(r"(?<!\w)\$[A-Z_][A-Z0-9_]*\b"),
-    re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\b"),
+    # A dotted identifier (`os.path`), but not an abbreviation of single letters (`i.e.`, `e.g.`, `U.S.`, #465).
+    re.compile(r"\b(?!(?:[A-Za-z]\.)+[A-Za-z]\b)[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\b"),
     re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\(\)"),
     re.compile(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]*\b"),
+)
+# Names: they must survive a translation, but a model may see them. Hidden behind a marker, a name cannot move
+# where the target language puts it (`NVIDIA’s tools` is `as ferramentas da NVIDIA`), and the model loses the
+# meaning of the sentence (#465). Only a translator with no language model gets them masked.
+NAME_TERM_PATTERNS = (
     re.compile(r"\b[A-Za-z]*[a-z][A-Z][A-Za-z0-9]*\b"),  # camelCase; an all-capitals word is the next rule's
     # An acronym, not a word of an all-capitals run such as a heading (`CHAPTER ONE`, `THE END`).
     re.compile(r"(?<![A-Z] )\b[A-Z][A-Z0-9_]{2,}\b(?! [A-Z]\b| [A-Z]{2})"),
 )
+SPECIAL_TERM_PATTERNS = (*STRUCTURAL_TERM_PATTERNS, *NAME_TERM_PATTERNS)
 
 
 @dataclass(frozen=True)
@@ -95,21 +103,31 @@ class TextParts:
         return self.leading + core + self.trailing
 
 
-def protected_content_is_intact(original: str, translated: str) -> bool:
-    extra_markers = Counter(INTERNAL_MARKER_PATTERN.findall(translated)) - Counter(
-        INTERNAL_MARKER_PATTERN.findall(original)
-    )
+def protected_content_is_intact(original: str, translated: str, *, names: bool = True) -> bool:
+    """Markers, structural terms and, unless ``names=False``, names of ``original`` survive in ``translated``.
+
+    A prompted model sees names and may translate an all-capitals word that is not one (`DATA` is `DADOS`, #465):
+    its translations are checked with ``names=False``.
+    """
+    extra_markers = _markers(translated) - _markers(original)
     if extra_markers:
         return False
     if ORDERED_PLACEHOLDER_PATTERN.findall(original) != ORDERED_PLACEHOLDER_PATTERN.findall(
         translated
     ):
         return False
-    terms = _lexical(Counter(original[span.start:span.end] for span in special_term_spans(original)))
+    terms = _lexical(Counter(original[span.start:span.end] for span in special_term_spans(original, names=names)))
     # A term can also sit inside a longer one (`oreilly.com` in `http://oreilly.com`, #464): the translation keeps
     # every occurrence the scan finds in the original, nested ones included, so the original passes its own check.
     expected = _scanned_terms(original, terms) if terms else Counter()
     return expected is not None and protected_terms_are_intact(translated, expected)
+
+
+def _markers(text: str) -> Counter[str]:
+    """Internal markers by what they are, not how they are spelled: the underscores a match ends with run into the
+    next marker when two touch (`__AYVU_TAG_1____AYVU_TAG_2__`), so `AYVU_TAG_1__` and `AYVU_TAG_1____` are one (#465).
+    """
+    return Counter(re.sub(r"[\W_]+", "_", marker).strip("_").upper() for marker in INTERNAL_MARKER_PATTERN.findall(text))
 
 
 def protected_terms_are_intact(text: str, terms: Counter[str]) -> bool:
@@ -208,8 +226,9 @@ def _is_word_character(character: str) -> bool:
     return character == "_" or character.isalnum()
 
 
-def protect_special_terms(text: str) -> ProtectedText:
-    spans = special_term_spans(text)
+def protect_special_terms(text: str, *, names: bool = True) -> ProtectedText:
+    """Masks every special term; with ``names=False`` names stay visible and are only checked afterwards."""
+    spans = special_term_spans(text, names=names)
     if not spans:
         return ProtectedText(text=text)
 
@@ -227,20 +246,30 @@ def protect_special_terms(text: str) -> ProtectedText:
     return ProtectedText(text="".join(protected_parts), terms=tuple(terms))
 
 
-def special_term_spans(text: str) -> list[ProtectedSpan]:
+def special_term_spans(text: str, *, names: bool = True) -> list[ProtectedSpan]:
     spans: list[ProtectedSpan] = []
     # Token underscores must not hide word boundaries next to inline markup.
     # Keep offsets identical so detected terms still refer to the original text.
     plain = TAG_TOKEN_PATTERN.sub(lambda match: " " * len(match.group(0)), text)
-    plain = PROTECTED_TOKEN_PATTERN.sub(lambda match: " " * len(match.group(0)), plain)
-    for pattern in SPECIAL_TERM_PATTERNS:
+    # A protected token stands for a term, so what is glued to it belongs to that word: `__…__-optimized` is the
+    # suffix of `SEO-optimized`, not an option (#465).
+    plain = PROTECTED_TOKEN_PATTERN.sub(lambda match: "x" * len(match.group(0)), plain)
+    for pattern in SPECIAL_TERM_PATTERNS if names else STRUCTURAL_TERM_PATTERNS:
         searchable = text if pattern in (TAG_TOKEN_PATTERN, PROTECTED_TOKEN_PATTERN) else plain
         for match in pattern.finditer(searchable):
             span = _clean_match_span(text, match.start(), match.end())
-            if span is None or _overlaps_any(span, spans):
+            if span is None or _overlaps_any(span, spans) or _suffix_after_marker(pattern, text, span):
                 continue
             spans.append(span)
     return sorted(spans, key=lambda span: span.start)
+
+
+def _suffix_after_marker(pattern: re.Pattern[str], text: str, span: ProtectedSpan) -> bool:
+    """`<em>SEO</em>-optimized`: a single-dash word glued to a marker is the end of that word, not an option."""
+    if pattern is not OPTION_PATTERN or text.startswith("--", span.start):
+        return False
+    window = max(0, span.start - len("__AYVU_PROTECTED_000000__"))
+    return any(match.end() == span.start for match in ORDERED_PLACEHOLDER_PATTERN.finditer(text, window, span.start))
 
 
 def _clean_match_span(text: str, start: int, end: int) -> ProtectedSpan | None:

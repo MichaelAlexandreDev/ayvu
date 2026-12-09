@@ -66,7 +66,8 @@ def test_a_dry_run_prints_the_estimate_and_sends_nothing(isolated, no_network):
     assert "nothing was sent" in text and "Cost cap: US$ 0.500000 per model run and per judge." in text
     for model in MODELS:
         assert f"| `{model}` | 36 |" in text
-    assert "| `ollama:qwen3:8b` | 36 | 8220 |" in text and "| 0.000000 | 0.000000 | 2026-11-21 |" in text
+    # 8192 since #465: `e.g.` and `i.e.` are prose, no longer sent as longer protected markers.
+    assert "| `ollama:qwen3:8b` | 36 | 8192 |" in text and "| 0.000000 | 0.000000 | 2026-11-21 |" in text
     assert "Total estimated cost: US$ 0." in text
 
 
