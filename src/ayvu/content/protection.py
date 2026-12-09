@@ -26,6 +26,10 @@ TAG_TOKEN_PATTERN = re.compile(r"__AYVU_TAG_(\d+)__")
 _COMMAND = r"(?:ayvu|uv|git|docker|pip|python3?|pytest|curl|wget|npm|node|cargo|poetry)"
 # A command argument: a dot only inside it, so a sentence end stops the command (#444).
 _ARGUMENT = r"(?:\.{1,2}/|~/)?[^\s`<>(),;!?.]+(?:\.[^\s`<>(),;!?.]+)*"
+# Prose: two or three words of letters (an inner hyphen allowed) joined by slashes, ending before anything that
+# would make it a path (another part, a digit, an underscore, a file extension); a sentence end is allowed.
+_PLAIN_WORD = r"[A-Za-z]+(?:-[A-Za-z]+)*"
+_SLASHED_WORDS = rf"(?:{_PLAIN_WORD}/){{1,2}}{_PLAIN_WORD}(?![\w/-]|\.[\w/])"
 SPECIAL_TERM_PATTERNS = (
     PROTECTED_TOKEN_PATTERN,
     TAG_TOKEN_PATTERN,
@@ -42,7 +46,8 @@ SPECIAL_TERM_PATTERNS = (
                rf"(?:--?[A-Za-z]|\.{{0,2}}/|~/|[^\s`<>(),;!?.]+[./=@][^\s`<>(),;!?.]))(?:[ \t]+{_ARGUMENT})+"),
     re.compile(r"https?://[^\s`<>()\"']+"),
     re.compile(r"(?<![\w./-])(?:~|\.{1,2})?/[^\s`<>()\"']+"),
-    re.compile(r"(?<![\w./-])(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+"),
+    # A relative path, but not two or three plain words joined by slashes (`and/or`, `input/output`, #464).
+    re.compile(rf"(?<![\w./-])(?!{_SLASHED_WORDS})(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+"),
     re.compile(r"(?<![\w./-])[A-Za-z]:\\[^\s`<>()\"']+"),
     re.compile(r"(?<![\w.-])v?\d+\.\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?\b"),
     re.compile(r"(?<!\w)--?[A-Za-z][A-Za-z0-9-]*(?:=[^\s`<>()]+)?"),
@@ -100,32 +105,76 @@ def protected_content_is_intact(original: str, translated: str) -> bool:
         translated
     ):
         return False
-    terms = Counter(original[span.start:span.end] for span in special_term_spans(original))
-    return protected_terms_are_intact(translated, terms)
+    terms = _lexical(Counter(original[span.start:span.end] for span in special_term_spans(original)))
+    # A term can also sit inside a longer one (`oreilly.com` in `http://oreilly.com`, #464): the translation keeps
+    # every occurrence the scan finds in the original, nested ones included, so the original passes its own check.
+    expected = _scanned_terms(original, terms) if terms else Counter()
+    return expected is not None and protected_terms_are_intact(translated, expected)
 
 
 def protected_terms_are_intact(text: str, terms: Counter[str]) -> bool:
-    lexical_terms = {
+    lexical_terms = _lexical(terms)
+    if not lexical_terms:
+        return True
+    return _scanned_terms(text, lexical_terms, limits=lexical_terms) == lexical_terms
+
+
+def _lexical(terms: Counter[str]) -> dict[str, int]:
+    return {
         term: count
         for term, count in terms.items()
         if not TAG_TOKEN_PATTERN.fullmatch(term)
         and not PROTECTED_TOKEN_PATTERN.fullmatch(term)
     }
-    if not lexical_terms:
-        return True
 
+
+def _scanned_terms(text: str, terms: dict[str, int], *, limits: dict[str, int] | None = None) -> Counter[str] | None:
+    """Occurrences of ``terms`` in ``text`` between non-word characters, or None past the scan budget or a limit."""
     # Tag placeholders are boundaries around visible text, even though their
     # underscores would otherwise make an adjacent identifier look concatenated.
     searchable = TAG_TOKEN_PATTERN.sub(lambda match: " " * len(match.group(0)), text)
     searchable = PROTECTED_TOKEN_PATTERN.sub(
         lambda match: " " * len(match.group(0)), searchable
     )
+    transitions, outputs, failures, output_links = _term_automaton(terms)
+    found: Counter[str] = Counter()
+    scan_budget = max(
+        MIN_PROTECTED_TERM_SCAN_STEPS,
+        len(searchable) * PROTECTED_TERM_SCAN_STEP_MULTIPLIER,
+    )
+    scan_steps = 0
+    state = 0
+    for end, character in enumerate(searchable):
+        while state and character not in transitions[state]:
+            state = failures[state]
+        state = transitions[state].get(character, 0)
+        after = searchable[end + 1] if end + 1 < len(searchable) else ""
+        if _is_word_character(after):
+            continue
+        output_state = state if outputs[state] else output_links[state]
+        while output_state is not None:
+            for term in outputs[output_state]:
+                scan_steps += 1
+                if scan_steps > scan_budget:
+                    return None
+                start = end - len(term) + 1
+                before = searchable[start - 1] if start else ""
+                if _is_word_character(before):
+                    continue
+                found[term] += 1
+                if limits is not None and found[term] > limits[term]:
+                    return None
+            output_state = output_links[output_state]
+    return found
 
+
+def _term_automaton(terms: dict[str, int]):
+    """An Aho-Corasick automaton over ``terms``: transitions, outputs, failure links and output links."""
     transitions: list[dict[str, int]] = [{}]
     outputs: list[list[str]] = [[]]
     failures = [0]
     output_links: list[int | None] = [None]
-    for term in lexical_terms:
+    for term in terms:
         state = 0
         for character in term:
             next_state = transitions[state].get(character)
@@ -152,36 +201,7 @@ def protected_terms_are_intact(text: str, terms: Counter[str]) -> bool:
                 failure_state if outputs[failure_state] else output_links[failure_state]
             )
             pending.append(next_state)
-
-    actual_terms: Counter[str] = Counter()
-    scan_budget = max(
-        MIN_PROTECTED_TERM_SCAN_STEPS,
-        len(searchable) * PROTECTED_TERM_SCAN_STEP_MULTIPLIER,
-    )
-    scan_steps = 0
-    state = 0
-    for end, character in enumerate(searchable):
-        while state and character not in transitions[state]:
-            state = failures[state]
-        state = transitions[state].get(character, 0)
-        after = searchable[end + 1] if end + 1 < len(searchable) else ""
-        if _is_word_character(after):
-            continue
-        output_state = state if outputs[state] else output_links[state]
-        while output_state is not None:
-            for term in outputs[output_state]:
-                scan_steps += 1
-                if scan_steps > scan_budget:
-                    return False
-                start = end - len(term) + 1
-                before = searchable[start - 1] if start else ""
-                if _is_word_character(before):
-                    continue
-                actual_terms[term] += 1
-                if actual_terms[term] > lexical_terms[term]:
-                    return False
-            output_state = output_links[output_state]
-    return actual_terms == lexical_terms
+    return transitions, outputs, failures, output_links
 
 
 def _is_word_character(character: str) -> bool:

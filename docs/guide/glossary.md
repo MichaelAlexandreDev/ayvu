@@ -105,4 +105,6 @@ Ordinary prose is never protected. A terminal command counts only at the start o
 argument looks technical (an option, a path or a file name), and it stops at the end of the sentence: "she loved
 poetry and music" is translated, `poetry install --no-root` is kept. A prompt sign (`$`, `#`, `>`) counts only at
 the start of a line followed by a command, so `$5` and `#1` are prose. An all-capitals word is kept as an acronym
-(`NASA`), but not inside an all-capitals phrase such as a heading (`CHAPTER ONE`).
+(`NASA`), but not inside an all-capitals phrase such as a heading (`CHAPTER ONE`). Words joined by a slash
+(`and/or`, `input/output`, `pre-training/fine-tuning`) are prose too: only a path with a file name, a digit, an
+underscore, a leading `/`, `./` or `~/`, or four or more parts is kept.

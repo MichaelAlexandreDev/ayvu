@@ -117,7 +117,7 @@ def test_identity_versions_are_unchanged(name, value):
     ("PIPELINE_SEMANTIC_REVISION", ("ayvu", "pipeline", 2, "translation-pipeline-v2")),
     ("SEGMENTATION_REVISION", ("ayvu", "segmentation", 1, "translation-unit-v1")),
     ("CHUNKING_REVISION", ("ayvu", "chunking", 1, "provider-chunks-v1")),
-    ("PROTECTION_REVISION", ("ayvu", "protection", 2, "protected-input-v2")),  # #444, on purpose: prose was protected
+    ("PROTECTION_REVISION", ("ayvu", "protection", 3, "protected-input-v3")),  # #444, #464, on purpose: prose was protected
     ("NORMALIZATION_REVISION", ("ayvu", "normalization", 1, "outer-whitespace-v1")),
 ])
 def test_pipeline_revisions_are_unchanged(name, expected):
@@ -167,7 +167,7 @@ GOLDEN = {
         "sha256:8d4642afb4cbbf6a2f242cab16bd32bc8c9a6a90954b17146c3fcb8ab92e9ec7"),
     "cache v2 semantic fingerprint": (
         lambda: semantic_operation().fingerprint,
-        "sha256:f6629b4c4f7b53d4c7325fa41a128e1c628b7f8dea82ce72b24bc6a4b45da39e"),
+        "sha256:7fb7ff5c5d1e2a6428fae21e0092165a10a2c11f1d272744c7a6a59e15a24eb8"),
     "profile revision": (
         lambda: project_profiles.ProjectTranslationProfile(target_language="pt").revision.value,
         "4fb63521a5f0984e110867d2946a61627cc5dd8f6539c14a6c5bba5c34cbb0db"),

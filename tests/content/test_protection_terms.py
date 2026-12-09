@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from ayvu.content.protection import special_term_spans
+from ayvu.content.protection import protected_content_is_intact, special_term_spans
 
 
 def protected(text: str) -> list[str]:
@@ -45,3 +45,56 @@ def test_ordinary_prose_is_not_protected(text):
         "acronym", "path", "function"])
 def test_commands_and_identifiers_stay_protected(text, terms):
     assert protected(text) == terms
+
+
+@pytest.mark.parametrize("text", [
+    "Use it and/or share it.",
+    "The input/output pairs matter.",
+    "Weigh the pros/cons first.",
+    "Answer yes/no only.",
+    "A true/false question.",
+    "Run the train/test split.",
+    "The model is good/bad at math.",
+    "Mix red/green/blue light.",
+    "Contact our corporate/institu",
+    "Both pre-training/fine-tuning steps cost money.",
+    "It ends with and/or.",
+], ids=["and-or", "input-output", "pros-cons", "yes-no", "true-false", "train-test", "good-bad", "three-words",
+        "broken-word", "hyphenated", "sentence-end"])
+def test_a_slash_between_plain_words_is_prose(text):
+    assert protected(text) == []
+
+
+@pytest.mark.parametrize("text,terms", [
+    ("Open src/ayvu/cli.py first.", ["src/ayvu/cli.py"]),
+    ("See docs/v2 for it.", ["docs/v2"]),
+    ("Read example.com/docs today.", ["example.com/docs"]),
+    ("Run ./run.sh now.", ["./run.sh"]),
+    ("Look in /usr/bin today.", ["/usr/bin"]),
+    ("Go to a/b/c/d now.", ["a/b/c/d"]),
+    ("Edit my_dir/notes now.", ["my_dir/notes"]),
+    ("Use and/or.txt here.", ["and/or.txt"]),
+], ids=["file", "digit", "domain", "relative-dot", "absolute", "four-parts", "underscore", "extension"])
+def test_real_paths_with_slashes_stay_protected(text, terms):
+    assert protected(text) == terms
+
+
+def test_a_translated_slash_pair_passes_the_result_check():
+    assert protected_content_is_intact("Use the licenses and/or rights.", "Use as licenças e/ou direitos.")
+    assert not protected_content_is_intact("Open src/ayvu/cli.py first.", "Abra src/ayvu/cli_pt.py primeiro.")
+
+
+@pytest.mark.parametrize("text", [
+    "See oreilly.com and http://oreilly.com.",
+    "Visit http://oreilly.com or write to corporate@oreilly.com.",
+    "Open https://example.org/a and https://example.org/a/b today.",
+], ids=["bare-and-url", "url-and-email", "url-inside-url"])
+def test_a_term_inside_a_longer_one_passes_its_own_check(text):
+    assert protected_content_is_intact(text, text)
+
+
+def test_losing_a_term_that_also_sits_inside_a_longer_one_is_refused():
+    original = "See oreilly.com and http://oreilly.com."
+    assert not protected_content_is_intact(original, "Veja e http://oreilly.com.")
+    assert not protected_content_is_intact(original, "Veja oreilly.com e o site.")
+
