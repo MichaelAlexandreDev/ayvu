@@ -5,6 +5,7 @@ on your own machine: any LibreTranslate-compatible HTTP endpoint, or a language 
 [Ollama](docs/guide/ollama.md). It translates only the text a reader
 sees, and keeps everything else as it was: HTML structure, CSS, images, links, table of contents and
 internal file names. The original EPUB is never modified; the translation is written to a new file.
+EPUB 3 books may list remote resources such as audio or fonts; Ayvu does not fetch those resources.
 
 ## Highlights
 

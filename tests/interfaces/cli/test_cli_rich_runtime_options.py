@@ -106,3 +106,17 @@ def test_each_batch_book_uses_rich_and_keeps_markdown_reports(tmp_path, monkeypa
     assert len(list((tmp_path / "output").glob("*.epub"))) == 2
     reports = list((tmp_path / "books" / "Relatorios").glob("*.md"))
     assert len(reports) == 2 and all("Translation report" in path.read_text() for path in reports)
+
+
+def test_dry_run_remote_resource_gets_past_preflight(tmp_path, monkeypatch):
+    from tests.support.epub_fakes import epub_bytes
+    from tests.support.transient_translation_support import effect_guard
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.chdir(tmp_path)
+    config(tmp_path)
+    source = tmp_path / "remote.epub"
+    source.write_bytes(epub_bytes())
+    with effect_guard(monkeypatch, tmp_path):
+        result = runner.invoke(cli.app, _args(tmp_path, source, "--dry-run"))
+    assert result.exit_code == 0, text(result)

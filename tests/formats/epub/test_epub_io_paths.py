@@ -53,3 +53,30 @@ def test_extract_markdown_reads_visible_text_from_minimal_generated_epub(
     assert "chapter two" in extracted
     assert "Chapter Two" in extracted
     assert "Goodbye reader." in extracted
+
+
+def test_remote_manifest_resource_preserves_inspection_language_and_chapters(tmp_path):
+    from ayvu.formats.epub.io import detect_epub_language, preview_documents
+    from tests.support.epub_fakes import epub_bytes
+
+    path = tmp_path / "remote.epub"
+    original = epub_bytes()
+    path.write_bytes(original)
+    info = inspect_epub(path)
+    assert (info.title, info.authors, info.language) == ("The Title", ["An Author", "Another"], "en")
+    assert detect_epub_language(path) == "en"
+    chapters = preview_documents(path)
+    assert [(c.index, c.name) for c in chapters] == [(1, "text/one.xhtml"), (2, "text/two words.xhtml")]
+    assert path.read_bytes() == original
+
+
+def test_remote_resource_keeps_navigation_and_selection_order(tmp_path):
+    from ayvu.formats.epub.io import preview_documents
+    from tests.support.epub_fakes import epub_bytes
+
+    path = tmp_path / "remote.epub"
+    path.write_bytes(epub_bytes())
+    chapters = preview_documents(path, translate_metadata=True)
+    assert [(c.index, c.name) for c in chapters] == [
+        (1, "nav.xhtml"), (2, "text/one.xhtml"), (3, "text/two words.xhtml")]
+    assert [c.name for c in preview_documents(path, max_documents=1)] == ["text/one.xhtml"]
