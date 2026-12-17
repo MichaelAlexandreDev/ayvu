@@ -181,3 +181,16 @@ def test_html_references_are_written_back_as_characters_and_escaped_ampersands()
     document = extract(html)
     output = reconstruct_html(html, document, tokens_of(document)).decode()
     assert "<p>one\u00a0two\u2014three</p>" in output and "<p>Tom &amp; Jerry, AT&amp;T</p>" in output
+
+
+PRE = ('<pre><code><span class="k">if</span> x:\n    <span class="k">return</span> 1\n'
+       '<span class="c"># end</span>\n        <span class="k">pass</span></code></pre>')
+
+
+def test_indentation_inside_pre_is_kept_as_written():
+    # #447: syntax-highlighted code keeps its indentation in whitespace-only text between spans.
+    html = f'<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Code:</p>{PRE}</body></html>'
+    document = extract(html)
+    assert [unit.source_text for unit in document.units] == ["Code:"]  # pre gives no unit
+    output = reconstruct_html(html, document, tokens_of(document)).decode()
+    assert PRE in output

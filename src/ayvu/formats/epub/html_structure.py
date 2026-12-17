@@ -270,7 +270,7 @@ class _Segment:
 def _parse(html: str | bytes) -> BeautifulSoup:
     if not isinstance(html, (str, bytes)):
         raise HtmlStructureError("invalid_html")
-    return BeautifulSoup(spell_references(html), _PARSER)  # #443: no reference is lost
+    return BeautifulSoup(spell_references(html), _PARSER, preserve_whitespace_tags={"pre", "textarea"})  # #443, #447
 
 
 def _token(index: int) -> str:

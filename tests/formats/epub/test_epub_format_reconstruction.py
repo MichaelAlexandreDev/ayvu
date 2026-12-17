@@ -260,3 +260,17 @@ def test_html_references_survive_extraction_and_the_rebuilt_book(service, tmp_pa
     result, publication = rebuild(service, env, source, documents, done(documents, lambda text: text.replace("one", "um")))
     assert result.failure is None
     assert "<p>um\u00a0two\u2014three \u00a9 AT&amp;T</p>" in members_of(env.read(publication))[name].decode()
+
+
+def test_a_code_block_keeps_its_indentation_in_the_rebuilt_book(service, tmp_path):
+    # #447: a translated chapter keeps the indentation of its syntax-highlighted code.
+    name = "OEBPS/text/two words.xhtml"
+    code = ('<pre><code><span class="k">def</span> f():\n    <span class="k">return</span> 1\n'
+            '<span class="c"># end</span>\n        <span class="k">pass</span></code></pre>')  # whitespace-only node
+    _, source = source_of(tmp_path, epub_bytes(replace={name: XHTML.format(f"<p>Code:</p>{code}").encode()}))
+    documents = service.extract("epub", source, ExtractionRequest(PROJECT)).documents
+    env = FormatEnv(tmp_path / "env")
+    result, publication = rebuild(service, env, source, documents, done(documents, lambda text: text.replace("Code", "Codigo")))
+    assert result.failure is None
+    output = members_of(env.read(publication))[name].decode()
+    assert "<p>Codigo:</p>" in output and code in output
