@@ -171,3 +171,13 @@ def test_preflight_reports_epub_failure(monkeypatch, tmp_path):
     assert error.value.summary == "Não foi possível ler o EPUB informado."
     assert "bad epub" in error.value.detail
     assert "EPUB válido e legível" in error.value.next_step
+
+
+def test_check_book_resources_accepts_remote_manifest_item(tmp_path):
+    from ayvu.translation.preflight import check_book_resources
+    from tests.support.epub_fakes import epub_bytes
+
+    path = tmp_path / "remote.epub"
+    path.write_bytes(epub_bytes())
+    check_book_resources(epub_path=path, cache_path=tmp_path / "cache.sqlite", glossary_path=None,
+                         language_pair=LanguagePair(source="en", target="pt"), cache_check=accept_cache)

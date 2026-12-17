@@ -7,6 +7,9 @@ DRM, does not download books, and must not be used to distribute copyrighted con
 
 By default, `.epub` files, the local cache and private glossaries stay out of Git.
 
+EPUB 3 books can list remote resources such as audio or fonts. Ayvu accepts these manifest entries
+without fetching them; translation still uses the text stored in the book.
+
 ## Requirements
 
 - Python 3.11 or newer. Whether the desktop's native dependencies are available depends on the Python

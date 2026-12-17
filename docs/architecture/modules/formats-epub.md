@@ -137,6 +137,9 @@ navigation inclusion controlled by metadata, `max_documents` sliced with `max(0,
 before chapter selection, and `None` for all. It does not assume spine or ZIP order.
 Package metadata is extracted separately and consumes no document slot.
 `resolve_chapter_selection` delegates to this same boundary.
+If ebooklib cannot find a manifest member, the archive adapter validates the package and identifies
+remote items; the reader retries without those items. Local document order and numbering remain the
+same, and remote resources are never fetched. The legacy Markdown reader uses the same retry.
 
 `PreviewRequest`, `FormatContext` and the operation/error values are public Formats
 contracts. The transient local publication adapter uses the EPUB previewer directly

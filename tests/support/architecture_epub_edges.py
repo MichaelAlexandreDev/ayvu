@@ -2,6 +2,7 @@
 EPUB_EDGES = {
     ("ayvu.formats.epub.drm", "ayvu.formats.epub.archive"),
     ("ayvu.formats.epub.reader", "ayvu.formats.epub.archive"),
+    ("ayvu.formats.epub.io", "ayvu.formats.epub.archive"),
     ("ayvu.formats.epub.validation", "ayvu.formats.epub.archive"),
     ("ayvu.formats.epub.adapter", "ayvu.content.model"),
     ("ayvu.formats.epub.adapter", "ayvu.formats.epub.archive"),

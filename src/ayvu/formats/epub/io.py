@@ -15,6 +15,7 @@ from ebooklib import ITEM_DOCUMENT
 from ebooklib import epub
 
 from .html_structure import extract_visible_text
+from .archive import EpubArchive
 from ...kernel import ChapterSelection, ChapterSelectionError
 
 
@@ -43,9 +44,37 @@ class SelectedChapter:
     title: str | None = None
 
 
+class _RemoteTolerantReader(epub.EpubReader):
+    def __init__(self, path: str, remote_ids: set[str]) -> None:
+        super().__init__(path)
+        self._remote_ids = remote_ids
+
+    def _load_manifest(self) -> None:
+        manifest = self.container.find(f"{{{epub.NAMESPACES['OPF']}}}manifest")
+        if manifest is not None:
+            for item in list(manifest):
+                if item.get("id") in self._remote_ids:
+                    manifest.remove(item)
+        super()._load_manifest()
+
+
+def _read_book(path: Path) -> epub.EpubBook:
+    try:
+        return epub.read_epub(str(path))
+    except KeyError:
+        with path.open("rb") as stream, EpubArchive(stream) as archive:
+            remote_ids = {item.item_id for item in archive.package.items if item.archive_path is None}
+        if not remote_ids:
+            raise
+        reader = _RemoteTolerantReader(str(path), remote_ids)
+        book = reader.load()
+        reader.process()
+        return book
+
+
 def inspect_epub(path: str | Path) -> EpubInfo:
     epub_path = Path(path)
-    book = epub.read_epub(str(epub_path))
+    book = _read_book(epub_path)
     title = _first_metadata(book, "DC", "title")
     language = _first_metadata(book, "DC", "language")
     authors = [entry[0] for entry in book.get_metadata("DC", "creator")]
@@ -93,7 +122,7 @@ def preview_documents(input_path: str | Path, *, translate_metadata: bool = Fals
                       selection: ChapterSelection | None = None) -> list[SelectedChapter]:
     """Use the v1 document order, limiting before selection; metadata is separate."""
     source_path = Path(input_path)
-    book = epub.read_epub(str(source_path))
+    book = _read_book(source_path)
     opf_archive_path = _get_opf_archive_path(source_path)
     opf_base_path = _opf_base_path(opf_archive_path)
 
@@ -120,7 +149,7 @@ def extract_markdown(input_path: str | Path, output_dir: str | Path) -> list[Pat
     source_path = Path(input_path)
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
-    book = epub.read_epub(str(source_path))
+    book = _read_book(source_path)
     written: list[Path] = []
 
     for index, item in enumerate(book.get_items_of_type(ITEM_DOCUMENT), start=1):
