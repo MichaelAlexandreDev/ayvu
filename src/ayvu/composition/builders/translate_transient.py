@@ -108,8 +108,7 @@ def translate(book, hooks, label, *, formats, cache_path, estimate=lambda glossa
                                  "Only existing matching project evidence can supply exact cache hits; no network or cache warming.")
         if estimator is not None:
             report.usage_estimate = estimator.summary()
-            report.execution_note = (f"{book.options.workers} workers configured; sequential local analysis. "
-                                     "Nothing was sent; the estimate assumes no text is cached.")
+            report.execution_note = f"{book.options.workers} workers configured; sequential local analysis. " + estimator.egress_note()
         return report
     except CacheSchemaError as error:
         if error.code == "cache_busy":

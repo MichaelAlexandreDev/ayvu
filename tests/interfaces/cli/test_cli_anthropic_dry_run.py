@@ -34,6 +34,11 @@ def test_with_a_recorded_consent_the_input_is_counted_by_the_provider_and_nothin
     output = flat(result)
     assert "Tokens in / out (approximate)" not in output and "Tokens in / out (estimated)" in output
     assert KEY not in text(result) and not anthropic_wire.paths(f"/v1/models/{MODEL}")
+    # #446: the report says where the text went and how many requests, never "Nothing was sent".
+    sent = len(anthropic_wire.requests)
+    assert "Nothing was sent" not in output
+    assert (f"The text was sent to api.anthropic.com only to count its tokens ({sent} requests), under the consent "
+            "recorded for this book; nothing was translated.") in output
 
 
 def test_a_recorded_consent_without_the_remote_policy_or_the_key_still_sends_nothing(tmp_path, anthropic_wire, monkeypatch):
@@ -50,3 +55,4 @@ def test_a_failing_count_falls_back_to_the_estimate_after_one_request(tmp_path, 
     anthropic_wire.count_status = 500
     result = dry(tmp_path)
     assert result.exit_code == 0 and len(anthropic_wire.requests) == 1 and "approximate" in flat(result)
+    assert "only to count its tokens (1 requests)" in flat(result)  # the failed request still carried the text

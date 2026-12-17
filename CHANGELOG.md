@@ -9,6 +9,11 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- O `--dry-run` não diz mais "Nothing was sent" quando enviou texto (#446). Com o consentimento já registrado para
+  o livro, a chave e `--network-policy remote`, ele envia o texto à Anthropic ou à OpenAI só para contar os tokens;
+  agora o relatório diz isso, com o endereço e o número de pedidos. Os guias, que afirmavam que um `--dry-run`
+  nunca envia nada, foram corrigidos.
+
 - EPUB 3 com áudio, vídeo ou fonte remota no manifesto passa pela verificação inicial; esses recursos
   não são baixados. Antes, o livro era recusado como ilegível (#451).
 

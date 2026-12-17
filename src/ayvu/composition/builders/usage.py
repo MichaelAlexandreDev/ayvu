@@ -14,7 +14,7 @@ from ...providers.llm import LlmSettings, LlmUsageEstimator, StyleChoice, TokenC
 from ...translation import PreflightError, RunMeter, count_words
 from .llm import chapter_batching, glossary_hints
 from .ollama import OLLAMA, OllamaSettings
-from .remote import remote_adapter, run_settings
+from .remote import egress_notice, remote_adapter, run_settings
 from .remote_count import token_counter
 from .rich_provider import LibreTranslateBinding, names_model
 from .translation_style import dry_run_style
@@ -70,7 +70,7 @@ class DryRunEstimate:
                  source: str, target: str, counter: TokenCounter | None = None, translator_settings: dict | None = None,
                  *, batched: bool = False, work_profile: WorkProfile | None = None,
                  style: StyleChoice | None = None) -> None:
-        self._price = price
+        self._price, self._translator_name = price, translator_name
         settings = llm_settings(translator_name, translator_settings).with_work_profile(work_profile)
         settings = settings if style is None else settings.with_style(style)
         self._estimator = LlmUsageEstimator(settings, source, target, glossary_hints(glossary), counter=counter,
@@ -87,6 +87,14 @@ class DryRunEstimate:
     def end_document(self) -> None:
         """A chapter ended: with batches (#410), its requests are estimated in the groups the run would send."""
         self._estimator.end_document()
+
+    def egress_note(self) -> str:
+        """What a dry run sent (#446): nothing, or the text to the provider's token counter, never the text itself."""
+        sent, notice = self._estimator.count_requests, egress_notice(self._translator_name)
+        if not sent or notice is None:
+            return "Nothing was sent; the estimate assumes no text is cached."
+        return (f"The text was sent to {', '.join(notice.hosts)} only to count its tokens ({sent} requests), under the "
+                "consent recorded for this book; nothing was translated. The estimate assumes no text is cached.")
 
     def summary(self) -> UsageEstimate:
         self._estimator.end_document()
