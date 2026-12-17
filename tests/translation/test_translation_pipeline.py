@@ -189,3 +189,15 @@ def test_protection_keeps_its_exact_placeholder_format():
 def test_the_text_result_lives_in_the_report_module():
     from ayvu.translation import TextTranslationResult
     assert TextTranslationResult.__module__ == 'ayvu.translation.report'
+
+
+@pytest.mark.parametrize('text', [
+    'It cost $5 and he paid it gladly. Then he went home to sleep.',
+    'She loved poetry and music. He did not care for either of them.',
+    'The lymph node was swollen. The doctor frowned.',
+])
+def test_ordinary_prose_reaches_the_provider_whole(text):
+    # #444: a prose word that is also a command name protected the rest of the paragraph from translation.
+    provider = Provider()
+    facade(provider)[0].run(text, PAIR)
+    assert [call[0] for call in provider.calls] == [text]

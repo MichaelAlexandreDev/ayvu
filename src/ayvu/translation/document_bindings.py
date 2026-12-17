@@ -22,6 +22,12 @@ from .plan import ResolvedTranslationPlan
 from ..kernel import LanguagePair, JobFailure, JobFailureFamily
 from .document_contracts import ExactCachePort, MemoryPort, _ProviderStopped
 
+# A model answer for one text that cannot be used (markers lost or reordered, empty, broken JSON) is often chance,
+# so it is asked again, whole, up to ``ANSWER_RETRIES`` times. A cut-off answer is not: the same text cuts off again.
+# Credentials, budget, network and refusals are not retried either.
+ANSWER_FAILURES = frozenset({"placeholder_mismatch", "empty_result", "provider_output_invalid"})
+ANSWER_RETRIES = 3
+
 
 def provider_request(translator: Any, document: Any, unit: TranslationUnit, plan: ResolvedTranslationPlan, text: str,
                      source: str, target: str, features: tuple = ()) -> TranslationProviderRequest:
@@ -75,8 +81,14 @@ class _ContractProvider:
         batches = self._run.batches
         result = None if batches is None else batches.take(request)
         if result is None:
-            result = execute(self._translator._provider, request)
-            record_usage(self._translator, self._run, self._unit.unit_id, request, result)
+            result = self._execute(request)
+        # An answer for this one text that cannot be used is often chance: the whole text is asked again (#465).
+        retries = 0
+        while (result.status is not ProviderStatus.SUCCEEDED and result.failure is not None
+               and result.failure.code in ANSWER_FAILURES and retries < ANSWER_RETRIES):
+            retries += 1
+            self._run.checkpoint("pipeline_between_chunks")
+            result = self._execute(request)
         for warning in result.warnings:
             self._run.emit(warning)
         if result.status is not ProviderStatus.SUCCEEDED:
@@ -85,6 +97,11 @@ class _ContractProvider:
             # What really ran differs from what was resolved, so a new plan is needed.
             raise _ProviderStopped(JobFailure(JobFailureFamily.PROVIDER_PERMANENT, "plan_invalidated"))
         return result.text
+
+    def _execute(self, request: TranslationProviderRequest):
+        result = execute(self._translator._provider, request)
+        record_usage(self._translator, self._run, self._unit.unit_id, request, result)
+        return result
 
 
 class _PlanBoundCache:

@@ -19,10 +19,10 @@ from bs4 import BeautifulSoup, Comment, Declaration, Doctype, NavigableString, P
 
 from ...content import (
     UNKNOWN_LOCALE, AdapterIdentity, ContentDocument, ContentError, Locator, ProtectedPart, SemanticKind, SourceLocale,
-    TranslationUnit, UnitContent, build_document,
+    TranslationUnit, UnitContent, build_document, INTERNAL_MARKER_PATTERN, TAG_TOKEN_PATTERN,
 )
 from ..contracts import UnitTranslation
-from ...content import INTERNAL_MARKER_PATTERN, TAG_TOKEN_PATTERN
+from .xml_references import spell_references
 
 IGNORED_TAGS = {"script", "style", "code", "pre", "kbd", "samp", "svg", "math"}
 # Ignored tags that may appear inline inside a block. Their whole markup is kept
@@ -58,13 +58,13 @@ class HtmlStructureError(ValueError):
 
 
 def extract_visible_text(html: str | bytes) -> list[str]:
-    soup = BeautifulSoup(html, "lxml-xml")
+    soup = _parse(html)
     return [str(text_node) for text_node in visible_text_nodes(soup) if str(text_node).strip()]
 
 
 def extract_body_visible_text(html: str | bytes) -> list[str]:
     """Returns reader-visible body text, matching EPUB document projections that omit the head."""
-    soup = BeautifulSoup(html, "lxml-xml")
+    soup = _parse(html)
     body = soup.find("body")
     if body is None:
         return []
@@ -270,7 +270,7 @@ class _Segment:
 def _parse(html: str | bytes) -> BeautifulSoup:
     if not isinstance(html, (str, bytes)):
         raise HtmlStructureError("invalid_html")
-    return BeautifulSoup(html, _PARSER)
+    return BeautifulSoup(spell_references(html), _PARSER)  # #443: no reference is lost
 
 
 def _token(index: int) -> str:
@@ -392,7 +392,7 @@ class TransientHtmlDocument:
     """
 
     def __init__(self, html: str | bytes) -> None:
-        self._soup = BeautifulSoup(html, _PARSER)
+        self._soup = _parse(html)
         self.runs: list[TransientHtmlRun] = []
         for run in collect_translation_runs(self._soup):
             builder = _TemplateBuilder()

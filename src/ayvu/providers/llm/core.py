@@ -203,7 +203,9 @@ class LlmTranslationProvider:
         # A model drops the outer whitespace the pipeline relies on to join chunks; it comes back from the source.
         lead, trail = _outer(request.text)
         translated = lead + core + trail
-        if not protected_content_is_intact(request.text, translated):
+        # A model sees names and may rightly translate an all-capitals word (`DATA`), so only markers and
+        # structural terms are checked here (#465).
+        if not protected_content_is_intact(request.text, translated, names=False):
             return self._failed(unit, PLACEHOLDER_MISMATCH, DeliveryState.COMPLETED)
         warnings = unit.warnings
         if (_language(request.source_locale) != _language(request.target_locale) and core == request.text.strip()

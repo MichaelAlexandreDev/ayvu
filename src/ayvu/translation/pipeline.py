@@ -156,15 +156,19 @@ def _tokens_fit(chunks: list[str], expected_tokens: list[str]) -> bool:
     return [token for chunk in chunks for token in PROTECTED_TOKEN_PATTERN.findall(chunk)] == expected_tokens
 
 
-def provider_chunks(core: str, chunk_limit: int) -> tuple[str, ...]:
+def provider_chunks(core: str, chunk_limit: int, *, names_visible: bool = False) -> tuple[str, ...]:
     """The texts the stages first send to a provider for ``core``, in order (#410).
 
     Empty when protection cannot keep its tokens whole: the stages then send only the plain fragments of
     their bounded recovery, which depend on the provider's answers and cannot be known beforehand.
     """
-    protected = protect_special_terms(core)
+    protected = protect_special_terms(core, names=not names_visible)
     chunks = split_text(protected.text, limit=chunk_limit)
     return tuple(chunks) if _tokens_fit(chunks, [token for token, _ in protected.terms]) else ()
+
+
+# How many more times a model is asked for a whole text whose restored answer was refused (#465).
+MODEL_TEXT_RETRIES = 2
 
 
 class LinguisticStages:
@@ -173,8 +177,12 @@ class LinguisticStages:
     def __init__(self, provider: TextProvider, cache: LegacyExactCache, apply_glossary: Callable[[str], GlossaryOutcome],
                  *, memory: LegacyMemory | None = None, max_recovery_calls: int = DEFAULT_MAX_RECOVERY_CALLS,
                  on_stage: Callable[[str], None] | None = None,
-                 approved: Callable[[str, LanguagePair], tuple[MemoryMatch, ...]] | None = None) -> None:
+                 approved: Callable[[str, LanguagePair], tuple[MemoryMatch, ...]] | None = None,
+                 names_visible: bool = False) -> None:
         self._approved = approved
+        # A prompted model sees names and is asked for whole texts only: its answer is never patched together
+        # from pieces translated without their sentence (#465).
+        self._names_visible = names_visible
         self._suggestions: tuple[MemoryMatch, ...] = ()
         self._provider = provider
         self._cache = cache
@@ -209,7 +217,7 @@ class LinguisticStages:
             cache_state = None
             cache_reason = None
             cached = read
-        if cached is not None and protected_content_is_intact(parts.core, cached):
+        if cached is not None and protected_content_is_intact(parts.core, cached, names=not self._names_visible):
             return self._finish(parts, cached, LinguisticSource.EXACT_CACHE, cache_lookup_state=cache_state)
 
         if isinstance(cache_only, CacheOnlyRequest):
@@ -248,24 +256,30 @@ class LinguisticStages:
     def _translate(self, core: str, language_pair: LanguagePair, chunk_limit: int) -> str:
         source, target = language_pair.source, language_pair.target
         self._enter("protection")
-        protected = protect_special_terms(core)
+        protected = protect_special_terms(core, names=not self._names_visible)
         chunks = split_text(protected.text, limit=chunk_limit)
         expected_tokens = [token for token, _ in protected.terms]
         tokens_fit = _tokens_fit(chunks, expected_tokens)
         translated = None
         self._enter("provider_chunks")
-        if tokens_fit:
+        # A model answer the restored check refuses (a term glued to the next word) is often chance: a model is
+        # asked for the whole text again rather than having it patched from pieces (#465).
+        attempts = 1 + MODEL_TEXT_RETRIES if self._names_visible else 1
+        while tokens_fit and translated is None and attempts:
+            attempts -= 1
             response = "".join(self._provider.translate(chunk, source, target) for chunk in chunks)
             if response.strip() and PROTECTED_TOKEN_PATTERN.findall(response) == expected_tokens:
                 restored = protected.restore(response)
-                if protected_content_is_intact(core, restored):
+                if protected_content_is_intact(core, restored, names=not self._names_visible):
                     translated = restored
+        if translated is None and self._names_visible:
+            raise ProtectedContentError("O tradutor devolveu marcadores internos ou perdeu termos protegidos.")
         if translated is None:
             translated = _translate_around_protected_terms(
                 core, self._provider, source, target, chunk_limit, self._max_recovery_calls
             )
         self._enter("placeholder_restoration")
-        if not protected_content_is_intact(core, translated):
+        if not protected_content_is_intact(core, translated, names=not self._names_visible):
             raise ProtectedContentError("O tradutor devolveu marcadores internos ou perdeu termos protegidos.")
         return translated
 

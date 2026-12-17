@@ -23,10 +23,11 @@ from tests.support.cli_translate_project_support import _book
 from tests.support.llm_fakes import LLM_PRODUCER, FakeModel, fake_snapshot, segments_of
 
 # The fingerprints of one unit per request: batching adds nothing to them. They were main's (a820320) until #419
-# gave every LLM run a style (the balanced one by default), which deliberately changed them once.
+# gave every LLM run a style (the balanced one by default), which deliberately changed them once; #444 and #464
+# (protection revisions 2 and 3) changed them again.
 PER_UNIT_FINGERPRINTS = {
-    "default": "sha256:897446bb1c7437acf687b0bcfc95c42cbc4d8e4c3f477fdf779d8369860dc2ce",
-    "anthropic": "sha256:a76172fc9a487fb27e40587d69db8882636a003d48727045b0c2f3634e2b9214",
+    "default": "sha256:430cc6fbb0ecdf9641a8a31bced35180ce8b923c4ed0ce67cb58529fbe5f40c7",
+    "anthropic": "sha256:02dbecdbf97d4f04338c19d384865f4e8854fa1b1a1adac20b1bea7060463a56",
 }
 
 

@@ -12,6 +12,7 @@ from decimal import Decimal
 import pytest
 
 from ayvu.interfaces.cli import app as cli
+from ayvu.translation.document_bindings import ANSWER_RETRIES
 from ayvu.jobs.model import JobState
 from ayvu.projects.schema import open_provider_usage
 from ayvu.projects.store import ProjectJsonRepository
@@ -149,14 +150,15 @@ def test_a_refusal_with_empty_content_or_a_category_is_not_retried_and_shows_no_
 
 def test_a_truncated_or_invalid_answer_for_a_single_unit_fails_the_job_without_publishing(tmp_path, anthropic_wire):
     # Each request here holds one unit, so the core has no smaller piece to retry with (its own tests cover that).
-    for step in (lambda body: (200, message(body, stop="max_tokens", text="{"), {}),
+    for index, step in enumerate((lambda body: (200, message(body, stop="max_tokens", text="{"), {}),
                  lambda body: (200, message(body, text="not json"), {}),
-                 lambda body: (200, message(body, text='{"translations": []}'), {})):
+                 lambda body: (200, message(body, text='{"translations": []}'), {}))):
         anthropic_wire.requests.clear()
         anthropic_wire.script = [step] * 80
         result = run(tmp_path, "--no-batch", settings={"anthropic": {"effort": "max"}}, more=("--overwrite",))
         assert result.exit_code != 0 and not (tmp_path / "out.epub").exists() and KEY not in text(result)
-        assert len(anthropic_wire.messages) == 1  # a permanent failure is never retried for a single unit
+        # A cut-off answer is never retried for a single unit; a broken one is asked again, whole (#465).
+        assert len(anthropic_wire.messages) == (1 if index == 0 else 1 + ANSWER_RETRIES)
 
 
 def test_an_answer_from_another_model_is_rejected(tmp_path, anthropic_wire):

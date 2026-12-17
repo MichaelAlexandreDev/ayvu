@@ -105,6 +105,13 @@ Beautiful Soup. It repairs malformed markup, reduces whitespace-only text to one
 text and normalizes syntax, and this happens to any document it reads. Unchanged text reconstructs to exactly what
 parsing and serializing give.
 
+**No visible character is lost to a reference (#443).** In recover mode the parser drops a reference XML does not
+define and a bare `&`. Before parsing, `formats.epub.xml_references` spells a known HTML named reference (`&nbsp;`,
+`&mdash;`, valid in EPUB 2 XHTML through its DTD) as numeric references to the same characters, and a bare `&`
+(`AT&T`) or an unknown name as `&amp;`, so it stays visible as written. Comments, CDATA, processing instructions
+and the document type declaration are untouched, and a document without such references is read exactly as before.
+Reconstruction writes the characters themselves and `&amp;`.
+
 ## Privacy
 
 `HtmlStructureError` holds a bounded code. A locator holds only numbers. The source text is in the unit, so a

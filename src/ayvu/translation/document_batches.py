@@ -110,7 +110,8 @@ def plan_chapter(run: Any, provider: BatchingProvider) -> ChapterBatches | None:
             break
         if outcome.source is not LinguisticSource.DRY_RUN:
             continue
-        for chunk in provider_chunks(TextParts.from_text(template).core, plan.chunk_limit):
+        for chunk in provider_chunks(TextParts.from_text(template).core, plan.chunk_limit,
+                                     names_visible=plan.names_visible):
             request = provider_request(translator, run.document, unit, plan, chunk, pair.source, pair.target)
             # A repeated text is asked once: its unit's cache write then serves the others, as before.
             if request_key(request) not in seen:

@@ -13,6 +13,7 @@ import pytest
 
 from ayvu.composition.builders import remote
 from ayvu.interfaces.cli import app as cli
+from ayvu.translation.document_bindings import ANSWER_RETRIES
 from ayvu.jobs.model import JobState
 from ayvu.projects.schema import open_provider_usage
 from ayvu.projects.store import ProjectJsonRepository
@@ -171,15 +172,16 @@ def test_a_refusal_part_or_a_content_filter_is_not_retried_and_shows_no_text(tmp
 
 def test_a_truncated_or_invalid_answer_for_a_single_unit_fails_the_job_without_publishing(tmp_path, openai_wire):
     # Each request here holds one unit, so the core has no smaller piece to retry with (its own tests cover that).
-    for step in (lambda body: (200, response(body, status="incomplete", incomplete={"reason": "max_output_tokens"},
+    for index, step in enumerate((lambda body: (200, response(body, status="incomplete", incomplete={"reason": "max_output_tokens"},
                                              output=[]), {}),
                  lambda body: (200, response(body, text="not json"), {}),
-                 lambda body: (200, response(body, text='{"translations": []}'), {})):
+                 lambda body: (200, response(body, text='{"translations": []}'), {}))):
         openai_wire.requests.clear()
         openai_wire.script = [step] * 80
         result = run(tmp_path, "--no-batch", settings={"openai": {"effort": "max"}})
         assert result.exit_code != 0 and not (tmp_path / "out.epub").exists() and KEY not in text(result)
-        assert len(openai_wire.calls) == 1  # a permanent failure is never retried for a single unit
+        # A cut-off answer is never retried for a single unit; a broken one is asked again, whole (#465).
+        assert len(openai_wire.calls) == (1 if index == 0 else 1 + ANSWER_RETRIES)
 
 
 def test_an_answer_from_another_model_is_rejected_and_its_tokens_are_not_trusted(tmp_path, openai_wire):

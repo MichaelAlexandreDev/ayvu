@@ -15,9 +15,10 @@ from .architecture_acceptance_edges import ACCEPTANCE_EDGES
 from .architecture_batch_edges import BATCH_EDGES
 from .architecture_work_profile_edges import WORK_PROFILE_EDGES
 from .architecture_style_edges import STYLE_EDGES
+from .architecture_epub_edges import EPUB_EDGES
 ALLOWED_INTERNAL_EDGES = {
     *MODEL_LABEL_EDGES, *CHECKPOINT_EDGES, *TRANSIENT_EDGES, *CACHE_ONLY_EDGES, *WORKER_EDGES, *LLM_EDGES, *REMOTE_EDGES, *USAGE_EDGES, *ANTHROPIC_EDGES, *OPENAI_EDGES,
-    *AI_REVIEW_EDGES, *ACCEPTANCE_EDGES, *BATCH_EDGES, *WORK_PROFILE_EDGES, *STYLE_EDGES,
+    *AI_REVIEW_EDGES, *ACCEPTANCE_EDGES, *BATCH_EDGES, *WORK_PROFILE_EDGES, *STYLE_EDGES, *EPUB_EDGES,
     *(("ayvu.translation.local_cache_plan", f"ayvu.{name}") for name in ("knowledge.cache.cache_only", "knowledge.cache.entries", "knowledge.cache.identity", "knowledge.cache.identity_values", "knowledge.cache.scope", "provenance.model", "providers.ports", "translation.plan")),
     *((f"ayvu.knowledge.cache.{a}", f"ayvu.knowledge.cache.{b}") for a, names in (
        ("read_only", "entries identity_values read_only_queries read_only_journal scope schema"),
@@ -172,7 +173,6 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.composition.builders.content", "ayvu.formats.epub.adapter"),
     ("ayvu.composition.builders.content", "ayvu.formats.epub.drm"),
     ("ayvu.interfaces.cli.render", "ayvu.composition.cli"),
-    ("ayvu.formats.epub.drm", "ayvu.formats.epub.archive"),
     ("ayvu.composition.builders.content", "ayvu.formats.local"),
     ("ayvu.composition.builders.content", "ayvu.formats.service"),
     ("ayvu.composition.builders.content", "ayvu.formats.markdown.writer"),
@@ -226,7 +226,6 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.composition.builders.providers", "ayvu.providers.session"),
     ("ayvu.translation.preflight", "ayvu.providers.session"),
     ("ayvu.composition.builders.providers", "ayvu.providers.libretranslate.client"),
-    ("ayvu.formats.epub.reader", "ayvu.formats.epub.archive"),
     *((f"ayvu.{name}", "ayvu.formats.book_facts") for name in ('formats.epub.reader', 'translation.engine', 'translation.project_contracts', 'translation.report')),
     ("ayvu.composition.builders.translate_project", "ayvu.formats.epub.reader"),
     *((f"ayvu.{name}", "ayvu.translation.report") for name in ('composition.builders.translate_project', 'composition.cli')),
@@ -258,15 +257,6 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.translation.preflight", "ayvu.formats.epub.io"),
     ("ayvu.translation.preflight", "ayvu.knowledge.glossary.rules"),
     ("ayvu.translation.preflight", "ayvu.providers.libretranslate.client"),
-    ("ayvu.formats.epub.validation", "ayvu.formats.epub.archive"),
-    ("ayvu.formats.epub.adapter", "ayvu.content.model"),
-    ("ayvu.formats.epub.adapter", "ayvu.formats.epub.archive"),
-    ("ayvu.formats.epub.adapter", "ayvu.formats.contracts"),
-    ("ayvu.formats.epub.adapter", "ayvu.formats.service"),
-    ("ayvu.formats.epub.adapter", "ayvu.formats.epub.html_structure"),
-    ("ayvu.formats.epub.html_structure", "ayvu.content.model"),
-    ("ayvu.formats.epub.html_structure", "ayvu.formats.contracts"),
-    ("ayvu.formats.epub.html_structure", "ayvu.content.protection"),
     ("ayvu.translation.pipeline", "ayvu.translation.chunking"),
     ("ayvu.translation.pipeline", "ayvu.translation.plan"),
     ("ayvu.translation.plan", "ayvu.provenance.model"),
