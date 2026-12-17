@@ -8,6 +8,7 @@ command and the guided offer run through them, with the prompts they always had.
 | Module | Layer | Responsibility |
 | --- | --- | --- |
 | `ayvu.recovery.service` | Application | The requests and results, the rules, and the three use cases |
+| `ayvu.recovery.resume_refusal` | Application | Map recovery evidence to bounded refusal codes |
 | `ayvu.recovery.store` | Infrastructure | Everything those rules read, without writing |
 | `ayvu.recovery.checkpoint` | Infrastructure | Shared checkpoint values, codec and filesystem store for both runtimes |
 | `ayvu.recovery.checkpoint_scan` | Infrastructure | Bounded reading of `*.ayvu-state.json` |

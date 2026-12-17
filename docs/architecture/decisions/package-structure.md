@@ -266,7 +266,7 @@ src/ayvu/
                    acceptance;
                    local_files, local_context, local_packages, local_start, local_operations, local_ai_review,
                    local_decisions, local_progress
-  recovery/        service, store, checkpoint, checkpoint_scan
+  recovery/        service, resume_refusal, store, checkpoint, checkpoint_scan
   composition/     cli, desktop, editions (later); builders/ (including checkpoint, translator selection and performance probes)
   interfaces/      cli/ (app, commands/, render, progress); desktop/; server/ (later)
 ```

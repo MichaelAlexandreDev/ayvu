@@ -19,6 +19,7 @@ from ..translation import (INTERRUPTED, INTERRUPTED_AFTER_PUBLICATION, OWN_JOB_S
     ContinuationTicket, TranslateProjectResult)
 from ..translation import INTEGRITY_REASONS, ArtifactIntegrity, REUSE_DIMENSIONS, RecoveryReason, ResumeStage, StageEvidence, StageSelection, select_resume_stage
 from ..kernel import JobError, CancellationToken
+from .resume_refusal import refusal_code
 
 RECOVERY_BETWEEN_CHUNKS = "recovery_between_chunks"
 RECOVERY_SAFE_POINTS = (RECOVERY_BETWEEN_CHUNKS,)
@@ -453,7 +454,7 @@ class RequestJobResume:
                                 job_id=entry.job_id, inspection=inspection)
 
         if not inspection.entry.resumable:
-            return refused(_refusal_code(inspection.entry.reasons))
+            return refused(refusal_code(inspection.entry.reasons))
         missing = tuple(item for item in inspection.required_decisions if item not in request.accepted)
         if missing:
             return refused("decision_required")
@@ -477,22 +478,3 @@ class RequestJobResume:
                                 job_id=entry.job_id, result=result, inspection=inspection)
         return ResumeResult(ResumeStatus.STARTED, request.reference, inspection.entry.reasons, job_id=result.job_id,
                             continuation_of=entry.job_id, result=result, inspection=inspection)
-
-
-# In this order: a live run comes first, and a book refused by policy is told so even if it also changed.
-_REFUSAL_CODES = (
-    (RecoveryReason.ACTIVE_LEASE, "job_in_progress"),
-    (RecoveryReason.POLICY_DENIED, "policy_denied"),
-    (RecoveryReason.SOURCE_CHANGED, "source_changed"),
-    (RecoveryReason.SOURCE_MISSING, "source_missing"),
-    (RecoveryReason.SOURCE_UNREADABLE, "source_unreadable"),
-    (RecoveryReason.INVOCATION_UNAVAILABLE, "invocation_unavailable"),
-    (RecoveryReason.JOB_STATE_NOT_RESUMABLE, "job_not_resumable"),
-)
-
-
-def _refusal_code(reasons: tuple[RecoveryReason, ...]) -> str:
-    for reason, code in _REFUSAL_CODES:
-        if reason in reasons:
-            return code
-    return "not_recoverable"
