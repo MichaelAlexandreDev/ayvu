@@ -22,7 +22,7 @@
   },
   "functions": {
     "src/ayvu/formats/use_cases.py::ExportVisibleContent.execute": 136,
-    "src/ayvu/interfaces/cli/batch.py::_run_batch_translation": 149,
+    "src/ayvu/interfaces/cli/batch.py::_run_batch_translation": 145,
     "src/ayvu/interfaces/cli/commands/translate.py::translate": 231,
     "src/ayvu/interfaces/cli/run.py::_run_translation": 286,
     "src/ayvu/knowledge/cache/interchange.py::iter_records": 82,

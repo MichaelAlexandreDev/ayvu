@@ -48,17 +48,8 @@ def _run_preview(
         chunk_limit=chunk_limit,
         max_documents=max_documents,
     )
-    output_plan = OutputPlan.for_preview(
-        epub_path,
-        default_dir=output_paths._preview_books_dir(config),
-    )
+    output_plan = _preview_output_plan(epub_path, config, mode, max_documents)
     output_path = output_plan.path
-    output_paths._print_preview_output_location(output_path, max_documents)
-
-    if output_plan.blocks_existing_file(overwrite=False):
-        if not output_paths._confirm_existing_preview_overwrite(output_path, mode=mode):
-            console.print("[red]Canceled:[/red] existing preview was not changed.")
-            raise typer.Exit(code=1)
 
     try:
         check_book(epub_path)
@@ -107,3 +98,15 @@ def _prepare_preview(config, mode, options, **configuration):
     return prepare_preview(translator_models=config.translator_models, options=options, defer=True,
         processing_dir=settings._processing_dir(config), preflight=translation_run.run_translation_preflight,
         on_route=on_route, **configuration)
+
+
+def _preview_output_plan(epub_path, config, mode, max_documents):
+    output_plan = OutputPlan.for_preview(epub_path, default_dir=output_paths._preview_books_dir(config))
+    output_path = output_plan.path
+    output_paths._refuse_source_output(epub_path, output_path, mode, "Escolha outra pasta de prévias nas configurações.")
+    output_paths._print_preview_output_location(output_path, max_documents)
+    if output_plan.blocks_existing_file(overwrite=False):
+        if not output_paths._confirm_existing_preview_overwrite(output_path, mode=mode):
+            console.print("[red]Canceled:[/red] existing preview was not changed.")
+            raise typer.Exit(code=1)
+    return output_plan

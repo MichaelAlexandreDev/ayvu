@@ -45,6 +45,8 @@ lancadas e secoes versionadas quando uma release for publicada.
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o
   próximo passo certo, e não mais como arquivo estranho com conselho de verificar permissões.
 
+- A tradução, o lote e a prévia recusam uma saída que aponta para o EPUB original antes de criar projeto ou consultar o tradutor, mesmo com `--overwrite`. Escolha outro caminho ou pasta. (#453)
+
 - Uma tradução por IA (Claude, OpenAI, Ollama) não para mais o livro por causa de nomes e siglas (#465). Antes, o
   Ayvu escondia `NVIDIA`, `OpenAI`, `GPT` ou `SEO` atrás de marcadores; a IA não via o nome, errava a frase e não podia
   pôr o nome onde o português pede (`NVIDIA’s tools` é `as ferramentas da NVIDIA`), e a tradução certa era recusada.

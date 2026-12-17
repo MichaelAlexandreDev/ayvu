@@ -12,6 +12,9 @@ Current command examples remain documented in the [README](../../../README.md), 
 translation compatibility is constrained by the
 [translation workflow migration baseline](../../translation-workflow-migration-baseline.md).
 
+Translation, cache-only, batch and preview planning use the publication guard’s local identity rules to refuse
+the source or an unknown alias before project or provider work. Publication checks again.
+
 ## Contract vocabulary
 
 - **Stable input** is a GUI-neutral value or policy that an application service
@@ -258,10 +261,10 @@ rendering and selecting paths remain presentation responsibilities.
 | `AYVU-UC-003` | `_choose_guided_target_language`, `_prompt_target_language_code`, `_print_guided_language_choices`, `_language_code_from_guided_choice`, `_languages_were_listed`, `_load_languages_for_guided_selection`, `_print_languages`, `_display_language_targets` |
 | `AYVU-UC-007` | `_offer_detected_translation_resume`, `_ResumeRunner`, `_resume_translation`, `_print_resume_refusal`, `_select_resume_state`, `_print_resume_checkpoint`, `_print_previous_runtime`, `_refuse_previous_runtime`, `_has_checkpoint_progress`, `_checkpoint_chapter_value`, `_print_running_resume_states`, `_print_invalid_resume_states` |
 | `AYVU-UC-004`, `AYVU-UC-005`, `AYVU-UC-006` | `_offer_markdown_report`, `_save_markdown_report`, `_save_missing_texts`, `_render_missing_texts`, `_missing_filename_stem`, `_print_cache_coverage_blocked`, `_render_markdown_report`, `_default_reports_dir`, `_next_available_report_path`, `_report_filename_stem`, `_safe_filename_part`, `_display_optional_path`, `_report_output_value` |
-| `AYVU-UC-006` | `_ensure_preview_input_exists`, `_print_preview_output_location` |
+| `AYVU-UC-006` | `_ensure_preview_input_exists`, `_print_preview_output_location`, `_preview_output_plan` |
 | `AYVU-UC-004`, `AYVU-UC-006` | `_confirm_default_output_location`, `_original_epub_location_message`, `_prompt_output_path` |
 | `AYVU-UI-004` | `_single_line`, `_format_terms`, `_format_counted_terms` |
-| `AYVU-UC-004`, `AYVU-UC-006` | `_resolve_existing_output_conflict`, `_prompt_existing_output_action`, `_prompt_available_output_path`, `_cancel_existing_output`, `_confirm_existing_preview_overwrite` |
+| `AYVU-UC-004`, `AYVU-UC-006` | `_resolve_existing_output_conflict`, `_refuse_source_output`, `_batch_output_plan`, `_prompt_existing_output_action`, `_prompt_available_output_path`, `_cancel_existing_output`, `_confirm_existing_preview_overwrite` |
 | `AYVU-UI-004` | `_translated_books_dir`, `_preview_books_dir`, `_reports_dir`, `_processing_dir`, `_uses_internal_storage_defaults` |
 | `AYVU-UC-004`, `AYVU-UC-006` | `_translate_without_project`, `_translate_in_project` |
 | `AYVU-UC-004`, `AYVU-UC-005` | `cache_coverage_blocked`, `translation_progress`, `translation_configuration` |
