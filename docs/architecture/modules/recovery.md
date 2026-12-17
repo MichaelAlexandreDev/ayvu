@@ -222,3 +222,9 @@ from existing job provenance, restores its declared LibreTranslate label or Olla
 effective configuration, and ignores current profile/model settings. The Ollama binding must match the
 recorded producer, including digest, before another job starts. Legacy revision-1 continuations keep
 using the existing runtime. No checkpoint fields, identities, schema or fingerprint algorithms change.
+
+
+Project corruption (#448) is `RecoveryReason.PROJECT_CORRUPT`, refused as
+`integrity_failed` rather than `not_recoverable`. The read-only evidence adapter
+checks the project database before interpreting rich checkpoint fingerprints;
+it never repairs or migrates a project during inspection.

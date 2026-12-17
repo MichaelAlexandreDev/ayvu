@@ -34,6 +34,12 @@ lancadas e secoes versionadas quando uma release for publicada.
   do seu pedaço mesmo quando o tradutor o remove. Como os pedidos mudam, a revisão de chunking sobe para 2:
   **traduções já guardadas no cache não são reaproveitadas** (com provedores pagos, isso tem custo).
 
+- Tradução e retomada recusam bancos de projeto danificados com orientação de recuperação manual (#448).
+  Uma checagem limitada antes de preparar o provedor evita pedidos pagos quando o dano já existe,
+  inclusive com cache completo. Falhas de integridade durante a execução mantêm seu diagnóstico;
+  a pasta e os backups são preservados, sem reparo automático. As aberturas rotineiras continuam sem
+  varredura completa e a identidade do cache permanece a mesma.
+
 - Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
   fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o

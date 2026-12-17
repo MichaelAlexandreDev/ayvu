@@ -1,5 +1,6 @@
 """Reviewed dependencies of usage, cost and the cost cap (#380): prices, the run meter, its records and reports."""
 USAGE_EDGES = {
+    ('ayvu.composition.builders.usage', 'ayvu.translation.document_contracts'),
     ('ayvu.composition.builders.rich_workers', 'ayvu.projects.usage'),
     ('ayvu.composition.builders.usage', 'ayvu.composition.builders.llm'),
     ('ayvu.composition.builders.usage', 'ayvu.composition.builders.ollama'),

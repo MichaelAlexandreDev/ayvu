@@ -4,8 +4,9 @@ from __future__ import annotations
 from ..translation import RecoveryReason
 
 
-# In this order: a live run comes first, and a book refused by policy is told so even if it also changed.
+# Corruption blocks recovery first; otherwise a live run precedes policy and source changes.
 _REFUSAL_CODES = (
+    (RecoveryReason.PROJECT_CORRUPT, "integrity_failed"),
     (RecoveryReason.ACTIVE_LEASE, "job_in_progress"),
     (RecoveryReason.POLICY_DENIED, "policy_denied"),
     (RecoveryReason.SOURCE_CHANGED, "source_changed"),

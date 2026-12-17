@@ -23,7 +23,7 @@ from ..jobs import JobSnapshot
 from ..jobs.store import MAX_LIST_LIMIT, SqliteJobRepository
 from .checkpoint_scan import LegacyStateEntry, scan_legacy_states
 from ..projects import ProjectError, ProjectManifest, ProjectSourceError
-from ..projects.schema import project_migration_runner
+from ..projects.schema import check_project_database, project_migration_runner
 from ..projects.store import ConfigurationReferences, ProjectJsonRepository, canonical_source_path, configuration_references, file_digest, source_digest, translation_selections
 from ..provenance import ProvenanceError, ProducerIdentity
 from ..provenance.store import SqliteProvenanceRepository
@@ -145,7 +145,17 @@ class LocalRecoveryEvidence:
         project_id = None if association.project is None else association.project.project_id
         if state.execution_revision != 1:
             # A non-legacy checkpoint must never fall back to a project-free v1 invocation.
-            fingerprints = self._recorded_fingerprints(state, association.project)
+            try:
+                if project_id is not None:
+                    paths = self._projects.read_database_paths(project_id)
+                    if paths.database.exists():
+                        check_project_database(paths.database)
+                fingerprints = self._recorded_fingerprints(state, association.project)
+            except ProjectError as error:
+                if str(error) == 'integrity_failed':
+                    return InvocationView(entry.reference, True, _progress(state), project_id,
+                                          problem=RecoveryReason.PROJECT_CORRUPT, unusable=True)
+                fingerprints = ()
             return InvocationView(entry.reference, state.status == RUNNING_STATUS, _progress(state), project_id,
                 fingerprints, None if fingerprints else RecoveryReason.INCOMPATIBLE_PLAN, unusable=not bool(fingerprints))
         return InvocationView(entry.reference, state.status == RUNNING_STATUS, _progress(state), project_id, association.fingerprints, association.problem)
@@ -171,7 +181,9 @@ class LocalRecoveryEvidence:
                 if request.input_fingerprint in candidates:
                     fingerprints.append(request.input_fingerprint)
             return tuple(dict.fromkeys(fingerprints))
-        except (ProjectError, JobError, ProvenanceError, OSError, sqlite3.Error):
+        except (ProjectError, JobError, ProvenanceError, OSError, sqlite3.Error) as error:
+            if str(error) == 'integrity_failed':
+                raise ProjectError('integrity_failed') from None
             return ()
 
     def _manifest(self, project_id: str | None) -> ProjectManifest | None:

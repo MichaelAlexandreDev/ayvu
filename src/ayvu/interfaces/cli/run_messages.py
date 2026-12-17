@@ -10,7 +10,7 @@ from .contracts import TranslationReport
 from ...composition.cli import _BookOutcome, legacy_cache_notice
 from ...kernel import UserMode
 
-from .render import _DRM_CODES, _TRANSLATION_FAILURES, _drm_refusal, _drm_scheme_of, _print_expected_error, console
+from .render import _PROJECT_CORRUPTION, _PROJECT_RECOVERY_STEPS, _DRM_CODES, _TRANSLATION_FAILURES, _drm_refusal, _drm_scheme_of, _print_expected_error, console
 from .usage_report import budget_line
 
 
@@ -51,6 +51,7 @@ def _print_project_failure(code: str, mode: UserMode) -> None:
 
 
 _PROJECT_OPEN_FAILURES = {
+    "integrity_failed": _PROJECT_CORRUPTION,
     "busy": (
         "Outro comando do Ayvu está usando este projeto.",
         "Espere o outro comando terminar e repita. Nada foi traduzido nem escrito.",
@@ -78,6 +79,8 @@ def _print_translation_failure(outcome: _BookOutcome, output_path: Path, mode: U
         template = _drm_refusal(_drm_scheme_of(source))
     else:
         template = _TRANSLATION_FAILURES.get(code) or _TRANSLATION_FAILURES["unexpected_error"]
+    if code == 'integrity_failed' and outcome.job_result is not None and outcome.job_result.engine.output_written:
+        template = (template[0], 'O EPUB já foi publicado em "{output}". ' + _PROJECT_RECOVERY_STEPS)
     detail = str(outcome.raised) if outcome.raised is not None and str(outcome.raised) else code
     _print_expected_error(template[0], template[1].format(output=output_path), mode, detail=detail)
     if code == "cost_budget_reached" and outcome.usage is not None:

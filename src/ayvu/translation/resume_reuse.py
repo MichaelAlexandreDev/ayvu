@@ -25,6 +25,7 @@ class RecoveryReason(StrEnum):
     INVALID_STATE_FILE = "invalid_state_file"
     MISSING_CONFIGURATION = "missing_configuration"
     INCOMPATIBLE_PLAN = "incompatible_plan"
+    PROJECT_CORRUPT = "project_corrupt"
     PROJECT_UNAVAILABLE = "project_unavailable"
     INVOCATION_UNAVAILABLE = "invocation_unavailable"
     ARTIFACT_MISSING = "artifact_missing"

@@ -194,7 +194,7 @@ def open_translate_project(processing_dir: Path, project_id: str, source_path: P
     root = projects.resolve_artifact_root(project_id)
     payloads = LocalDestinationPayloads(root, destination=destination, replace_existing=overwrite, ops=ops,
                                         before_publish=before_publish)
-    jobs = open_job_repository(paths.database, paths.backups, project_id, clock=clock, busy_timeout=busy_timeout, turns=turns)
+    jobs = open_job_repository(paths.database, paths.backups, project_id, clock=clock, busy_timeout=busy_timeout, turns=turns, check_health=True)
     artifacts = open_artifact_service(paths.database, paths.backups, root, project_id, payloads=payloads, clock=clock, busy_timeout=busy_timeout, turns=turns)
     provenance = open_provenance_repository(paths.database, paths.backups, project_id, clock=clock, busy_timeout=busy_timeout, turns=turns)
     def recorded_producer(job):
@@ -300,20 +300,20 @@ def translate_in_project(translation: ProjectTranslation, observer: TranslateObs
         publication_options = {**({} if guard is None else {"before_publish": guard}), **project_store_options(translation, runtime)}
         use_case = open_translate_project(translation.processing_dir, translation.project_id, translation.source_path, destination,
                                           overwrite=overwrite, runtime=runtime, **publication_options)
+        # The plan holds the canonical path, the form a resume file records. The destination stays as given, so a link stays a link.
+        planned = (translation.accepted_output.execution_output if translation.accepted_output is not None
+                   else replace(translation.output, path=destination.expanduser().resolve()))
+        binding = (cancellation.bind(use_case.cancellation()) if cancellation is not None and not isinstance(cancellation, CancellationSource)
+                   else nullcontext(cancellation))
+        with binding as source:
+            result = use_case.execute(TranslateProjectCommand(translation.project_id, translation.source_sha256, translation.options, planned,
+                                                          overwrite=overwrite, operation_id=translation.operation_id,
+                                                          accepted_output=translation.accepted_output, **execution),
+                                  observer=observer,
+                                  continuation=translation.continuation, cancellation=source)
     except (ProjectError, JobError, ArtifactError, ProvenanceError, ContextError, OSError, sqlite3.Error) as error:
         code = str(error) if isinstance(error, (ProjectError, JobError, ArtifactError, ProvenanceError, ContextError)) else "project_storage_unavailable"
         raise ProjectTranslationUnavailable(code) from None
-    # The plan holds the canonical path, the form a resume file records. The destination stays as given, so a link stays a link.
-    planned = (translation.accepted_output.execution_output if translation.accepted_output is not None
-               else replace(translation.output, path=destination.expanduser().resolve()))
-    binding = (cancellation.bind(use_case.cancellation()) if cancellation is not None and not isinstance(cancellation, CancellationSource)
-               else nullcontext(cancellation))
-    with binding as source:
-        result = use_case.execute(TranslateProjectCommand(translation.project_id, translation.source_sha256, translation.options, planned,
-                                                      overwrite=overwrite, operation_id=translation.operation_id,
-                                                      accepted_output=translation.accepted_output, **execution),
-                              observer=observer,
-                              continuation=translation.continuation, cancellation=source)
     engine = result.engine
     ended_with_a_report = (engine.failure is None and result.raised is None and result.job_id is not None
                            and runtime.preflight_error is None and result.state not in (JobState.FAILED, JobState.CANCELLED))

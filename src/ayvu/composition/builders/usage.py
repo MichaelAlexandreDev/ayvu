@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 
 from ...providers import ProviderSetupError, RemoteModelLimits, ResolvedPrice, UsageEstimate, cost_micro_usd, price_overrides, resolve_price
 from ...providers.llm import LlmSettings, LlmUsageEstimator, StyleChoice, TokenCounter, WorkProfile
-from ...translation import PreflightError, RunMeter, count_words
+from ...translation import PreflightError, RunMeter, TranslationExecutionError, count_words
 from .llm import chapter_batching, glossary_hints
 from .ollama import OLLAMA, OllamaSettings
 from .remote import egress_notice, remote_adapter, run_settings
@@ -118,3 +118,13 @@ def dry_run_estimate(book, glossary) -> DryRunEstimate | None:
                           book.options.source, book.options.target, token_counter(book, name, model),
                           getattr(book, "translator_settings", None), batched=chapter_batching(book),
                           work_profile=dry_run_profile(book), style=dry_run_style(book))
+
+
+def run_summary(meter):
+    """Report corruption found by the final usage read, even if publication already finished."""
+    try:
+        return meter.summary(), None
+    except TranslationExecutionError as error:
+        if error.failure.code != 'integrity_failed':
+            raise
+        return None, error.failure.code
