@@ -40,6 +40,9 @@ lancadas e secoes versionadas quando uma release for publicada.
   a pasta e os backups são preservados, sem reparo automático. As aberturas rotineiras continuam sem
   varredura completa e a identidade do cache permanece a mesma.
 
+- Os erros da verificação inicial de EPUB e cache mostram códigos curtos em vez de caminhos privados e mensagens
+  internas de exceção (#454).
+
 - Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
   fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o
