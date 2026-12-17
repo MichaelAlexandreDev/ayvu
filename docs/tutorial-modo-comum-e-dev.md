@@ -233,6 +233,21 @@ Para regras explícitas, use `translate`, `preserve` ou `forbidden` por termo:
 }
 ```
 
+Glossary replacements run once on the original translated text, including cache hits:
+`{"cat": "dog", "dog": "cão"}` produces `the dog and the cão` from
+`the cat and the dog`. Matching ignores case by default, keeps accents significant,
+and requires word guards (letters, digits and underscores block a match at either edge).
+No Unicode normalization is performed. To distinguish `US` from `us`, edit the JSON:
+
+```json
+{"US": {"rule": "translate", "translation": "EUA", "case_sensitive": true}}
+```
+
+Select that file in the catalog or pass `--glossary`. If loading/saving reports
+`duplicate-case-term`, remove or consolidate entries differing only by case, or mark each of
+them `case_sensitive`, before retrying. See [Glossary](guide/glossary.md) for replacement case and matching details.
+The corrected post-processing identity reuses raw cache text without a provider call.
+
 Depois, passe o glossário na tradução:
 
 ```bash

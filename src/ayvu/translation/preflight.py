@@ -172,6 +172,12 @@ def _load_checked_glossary(glossary_path: Path | None) -> Glossary:
     try:
         return load_glossary(glossary_path)
     except GlossaryError as exc:
+        if str(exc) == "duplicate-case-term":
+            raise PreflightError(
+                "O glossário contém termos que diferem só por maiúsculas e minúsculas.",
+                "Remova ou unifique as entradas duplicadas e tente novamente.",
+                detail="duplicate-case-term",
+            ) from None
         raise PreflightError(
             "Não foi possível carregar o glossário.",
             "Crie o arquivo, informe o caminho correto, ou remova --glossary para rodar sem glossário.",

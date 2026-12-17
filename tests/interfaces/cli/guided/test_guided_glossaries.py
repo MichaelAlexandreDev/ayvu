@@ -44,3 +44,27 @@ def test_root_command_edits_guided_glossary(isolated_config, tmp_path, monkeypat
         "Observer": {"rule": "preserve"},
         "Object Pool": {"rule": "translate", "translation": "pool de objetos"},
     }
+
+
+def test_case_duplicate_diagnostic_reaches_the_cli(isolated_config):
+    directory = isolated_config.parent / "glossaries"
+    directory.mkdir()
+    path = directory / "synthetic.json"
+    path.write_text('{"Rome": "Roma", "rome": "cidade"}')
+    before = path.read_bytes()
+    result = runner.invoke(app, [], input="5\n3\n1\n")
+    assert result.exit_code == 0
+    assert "terms that differ only by case" in result.output
+    assert "Remove or merge them, or mark every one of them case_sensitive." in result.output
+    assert "Rome" not in result.output and "cidade" not in result.output
+    assert path.read_bytes() == before
+
+
+def test_editing_other_terms_keeps_existing_sensitivity(isolated_config):
+    directory = isolated_config.parent / "glossaries"
+    directory.mkdir()
+    path = directory / "synthetic.json"
+    path.write_text('{"US": {"rule": "translate", "translation": "EUA", "case_sensitive": true}}')
+    result = runner.invoke(app, [], input="5\n2\n1\ncat\n1\ndog\nn\ny\n")
+    assert result.exit_code == 0
+    assert json.loads(path.read_text())["US"]["case_sensitive"] is True

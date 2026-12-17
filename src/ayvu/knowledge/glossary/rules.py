@@ -19,6 +19,7 @@ class GlossaryEntry:
     rule: str
     translation: str | None = None
     required: bool = False
+    case_sensitive: bool = False
 
     @property
     def replacement(self) -> str | None:
@@ -112,6 +113,7 @@ class Glossary:
             )
         else:
             parsed_entries = tuple(entries)
+        _check_case_duplicates(parsed_entries)
         object.__setattr__(self, "entries", parsed_entries)
 
     @property
@@ -132,16 +134,28 @@ class Glossary:
             usage.merge(self.scan_output(text))
             return GlossaryApplication(text=text, usage=usage)
 
-        result = text
+        # Select spans in the original text, retaining global longest-first priority.
+        occupied = bytearray(len(text))
+        replacements = []
         for entry in replace_entries:
             if not entry.term or entry.replacement is None:
                 continue
-            pattern = _term_pattern(entry.term)
-            result, count = pattern.subn(
-                lambda match: _match_case(match.group(0), entry.replacement),
-                result,
-            )
-            usage.record_applied(entry.term, count)
+            pattern = _term_pattern(entry.term, entry.case_sensitive)
+            position = 0
+            while match := pattern.search(text, position):
+                start, end = match.span()
+                if any(occupied[start:end]):
+                    position = start + 1
+                    continue
+                position = end
+                occupied[start:end] = b"\1" * (end - start)
+                replacements.append((start, end, _match_case(match.group(0), entry.replacement)))
+                usage.record_applied(entry.term, 1)
+        pieces, cursor = [], 0
+        for start, end, replacement in sorted(replacements):
+            pieces.extend((text[cursor:start], replacement))
+            cursor = end
+        result = "".join((*pieces, text[cursor:]))
         usage.merge(self.scan_output(result))
         return GlossaryApplication(text=result, usage=usage)
 
@@ -149,7 +163,7 @@ class Glossary:
         return [
             entry.term
             for entry in self._ordered_entries()
-            if entry.rule == GLOSSARY_RULE_FORBIDDEN and _term_pattern(entry.term).search(text)
+            if entry.rule == GLOSSARY_RULE_FORBIDDEN and _term_pattern(entry.term, entry.case_sensitive).search(text)
         ]
 
     def scan_output(self, text: str) -> GlossaryUsage:
@@ -157,9 +171,9 @@ class Glossary:
         for entry in self._ordered_entries():
             required_output = entry.required_output
             if required_output is not None:
-                usage.record_required_present(entry.term, _count_term(required_output, text))
+                usage.record_required_present(entry.term, _count_term(required_output, text, entry.case_sensitive))
             if entry.rule == GLOSSARY_RULE_FORBIDDEN:
-                usage.record_forbidden_found(entry.term, _count_term(entry.term, text))
+                usage.record_forbidden_found(entry.term, _count_term(entry.term, text, entry.case_sensitive))
         return usage
 
     def _ordered_entries(self) -> list[GlossaryEntry]:
@@ -208,6 +222,7 @@ def save_glossary(path: str | Path, glossary: Glossary) -> Path:
 
 
 def glossary_to_dict(glossary: Glossary) -> dict[str, object]:
+    _check_case_duplicates(glossary.entries)
     data: dict[str, object] = {}
     for entry in glossary.entries:
         data[entry.term] = _glossary_entry_to_value(entry)
@@ -231,7 +246,22 @@ def apply_glossary_with_usage(
 
 
 def _parse_glossary_entries(data: Mapping[object, object]) -> tuple[GlossaryEntry, ...]:
-    return tuple(_parse_glossary_entry(str(term), value) for term, value in data.items())
+    entries = tuple(_parse_glossary_entry(str(term), value) for term, value in data.items())
+    _check_case_duplicates(entries)
+    return entries
+
+
+def _check_case_duplicates(entries: Iterable[GlossaryEntry]) -> None:
+    # Terms equal but for case may coexist only when every one of them matches its own case; otherwise one of them
+    # could never apply.
+    seen: dict[str, bool] = {}
+    for entry in entries:
+        if not isinstance(entry.case_sensitive, bool):
+            raise GlossaryError("invalid-case-sensitive")
+        key = entry.term.casefold()
+        if key in seen and not (seen[key] and entry.case_sensitive):
+            raise GlossaryError("duplicate-case-term")
+        seen[key] = seen.get(key, True) and entry.case_sensitive
 
 
 def _glossary_entry_to_value(entry: GlossaryEntry) -> object:
@@ -246,14 +276,21 @@ def _glossary_entry_to_value(entry: GlossaryEntry) -> object:
         }
         if entry.required:
             value["required"] = True
+        if entry.case_sensitive:
+            value["case_sensitive"] = entry.case_sensitive
         return value
     if entry.rule == GLOSSARY_RULE_PRESERVE:
         value = {"rule": GLOSSARY_RULE_PRESERVE}
         if entry.required:
             value["required"] = True
+        if entry.case_sensitive:
+            value["case_sensitive"] = entry.case_sensitive
         return value
     if entry.rule == GLOSSARY_RULE_FORBIDDEN:
-        return {"rule": GLOSSARY_RULE_FORBIDDEN}
+        value = {"rule": GLOSSARY_RULE_FORBIDDEN}
+        if entry.case_sensitive:
+            value["case_sensitive"] = entry.case_sensitive
+        return value
     allowed_rules = ", ".join(sorted(GLOSSARY_RULES))
     raise GlossaryError(f"Glossary entry for '{entry.term}' uses unsupported rule '{entry.rule}': {allowed_rules}")
 
@@ -281,15 +318,18 @@ def _parse_glossary_entry(term: str, value: object) -> GlossaryEntry:
         raise GlossaryError(f"Glossary entry for '{term}' has unsupported fields: {fields}")
 
     required = _parse_required(term, value.get("required", False))
+    case_sensitive = value.get("case_sensitive", False)
+    if not isinstance(case_sensitive, bool):
+        raise GlossaryError("invalid-case-sensitive")
     if rule == GLOSSARY_RULE_TRANSLATE:
         translation = value.get("translation")
         if not isinstance(translation, str):
             raise GlossaryError(
                 f"Glossary entry for '{term}' with rule 'translate' must include a string translation"
             )
-        return GlossaryEntry(term=term, rule=rule, translation=translation, required=required)
+        return GlossaryEntry(term=term, rule=rule, translation=translation, required=required, case_sensitive=case_sensitive)
 
-    return GlossaryEntry(term=term, rule=rule, required=required)
+    return GlossaryEntry(term=term, rule=rule, required=required, case_sensitive=case_sensitive)
 
 
 def _validate_term(term: str) -> None:
@@ -301,10 +341,10 @@ def _validate_term(term: str) -> None:
 
 def _allowed_fields_for_rule(rule: str) -> set[str]:
     if rule == GLOSSARY_RULE_TRANSLATE:
-        return {"rule", "translation", "required"}
+        return {"rule", "translation", "required", "case_sensitive"}
     if rule == GLOSSARY_RULE_PRESERVE:
-        return {"rule", "required"}
-    return {"rule"}
+        return {"rule", "required", "case_sensitive"}
+    return {"rule", "case_sensitive"}
 
 
 def _parse_required(term: str, value: object) -> bool:
@@ -323,12 +363,12 @@ def _merge_counts(target: dict[str, int], source: Mapping[str, int]) -> None:
         _add_count(target, term, count)
 
 
-def _count_term(term: str, text: str) -> int:
-    return len(_term_pattern(term).findall(text))
+def _count_term(term: str, text: str, case_sensitive: bool = False) -> int:
+    return len(_term_pattern(term, case_sensitive).findall(text))
 
 
-def _term_pattern(term: str) -> re.Pattern[str]:
-    return re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", re.IGNORECASE)
+def _term_pattern(term: str, case_sensitive: bool = False) -> re.Pattern[str]:
+    return re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", 0 if case_sensitive else re.IGNORECASE)
 
 
 def _match_case(original: str, replacement: str) -> str:
@@ -345,6 +385,10 @@ def effective_glossary_reference(glossary: Glossary | Mapping[object, object] | 
     from dataclasses import asdict
     entries = (() if not glossary else glossary.entries if isinstance(glossary, Glossary)
                else _parse_glossary_entries(glossary))
-    payload = json.dumps([asdict(entry) for entry in entries], sort_keys=True,
+    values = [asdict(entry) for entry in entries]
+    for value in values:
+        if not value["case_sensitive"]:
+            del value["case_sensitive"]
+    payload = json.dumps(values, sort_keys=True,
                          ensure_ascii=True, separators=(",", ":"))
     return 'glossary:' + hashlib.sha256(payload.encode('ascii')).hexdigest()

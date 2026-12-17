@@ -1,4 +1,5 @@
 from __future__ import annotations
+from dataclasses import replace
 import pytest
 from ayvu.knowledge.cache.scope import CacheAuthorizationPolicy, CacheScope, CacheScopeKind
 from ayvu.knowledge.cache.entries import CacheLookupState, CacheMissReason, CacheProvenanceMetadata, ExactCacheEntry, ExactCacheLookup, exact_entry_key
@@ -40,6 +41,29 @@ def test_rich_cache_hit_reapplies_downstream_glossary_after_protected_restoratio
     assert [call.operation for call in second.provenance.calls if hasattr(call, "operation")] == [
         "reuse_exact_cache", "store_raw_results",
     ]
+
+
+def test_old_raw_cache_is_reused_with_single_pass_glossary_and_new_post_identity(tmp_path):
+    from ayvu.knowledge.glossary import effective_glossary_reference, load_glossary
+    path = tmp_path / "chain.json"
+    path.write_text('{"cat":"dog","dog":"cão"}', encoding="utf-8")
+    glossary = load_glossary(path)
+    current = make_plan(glossary_ref=effective_glossary_reference(glossary))
+    previous = replace(current, stages=tuple(replace(s, version=1) for s in current.stages))
+    cache = MemoryCache()
+    first = Env(previous, cache=cache, glossary=lambda value: Glossed(value))
+    first.translate(document("the cat and the dog", key="old.txt"))
+    assert len(first.provider.requests) == 1
+    raw_entries = dict(cache.entries)
+    second = Env(current, cache=cache, glossary=glossary.apply_with_usage)
+    result = second.translate(document("the cat and the dog", key="new.txt"))
+    assert result.units[0].source is UnitSource.EXACT_CACHE
+    assert result.units[0].text == "[the dog and the cão]"
+    assert result.units[0].glossary_usage.applied_terms == {"cat": 1, "dog": 1}
+    assert not second.provider.requests and cache.entries == raw_entries
+    assert previous.semantic_fingerprint == current.semantic_fingerprint
+    assert previous.raw_fingerprint == current.raw_fingerprint
+    assert previous.post_processing_fingerprint != current.post_processing_fingerprint
 
 
 def test_source_digest_is_separate_from_semantics_and_changes_exact_key():

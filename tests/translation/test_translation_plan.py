@@ -64,6 +64,16 @@ def test_fingerprints_are_deterministic_and_shaped_for_artifacts():
     assert len(plan().raw_fingerprint) == len('sha256:') + 64
 
 
+def test_glossary_revision_pins_new_post_fingerprint_and_keeps_raw_identity():
+    subject = plan()
+    previous = replace(subject, stages=tuple(replace(s, version=1) for s in subject.stages))
+    # #456, on purpose: glossary semantics change only the final post-processing identity.
+    assert subject.post_processing_fingerprint == "sha256:c7f066855c4b024d95cfbf4450af481365be407cacc02c5af3d2d46b419d8318"
+    assert previous.post_processing_fingerprint == "sha256:7e306d553e71115900124135f22677873d8deb2e651cfd088b9ebf0f340e5996"
+    assert previous.raw_fingerprint == subject.raw_fingerprint == "sha256:138fcd8ec824babea8467c30a5084d42d677d61ad625d7f6f33c4fd5586d6a15"
+    assert previous.semantic_fingerprint == subject.semantic_fingerprint == "sha256:cd5c7fae70fcf55c64ff9ef561c499e2b0cd56b486ef6339d278f865d8c42dac"
+
+
 @pytest.mark.parametrize('changes,code', [
     ({'schema_version': 2}, 'unsupported_plan_schema'), ({'schema_version': True}, 'unsupported_plan_schema'),
     ({'producer': 'engine'}, 'invalid_plan'), ({'route': 'en-pt'}, 'invalid_plan'), ({'capabilities': 'x'}, 'invalid_plan'),

@@ -33,6 +33,70 @@ def test_create_read_update_and_unchanged(tmp_path):
     assert read_glossary(repo, ref("magic.json")).value.entries == (entry(translation="feiticeiro"),)
 
 
+def test_catalog_preserves_sensitivity_on_create_read_update(tmp_path):
+    from ayvu.knowledge.glossary.catalog import Entry
+    repo = ManagedGlossaryRepository(tmp_path)
+    sensitive = Entry("US", "translate", "EUA", case_sensitive=True)
+    created = create_glossary(repo, ref("case.json"), (sensitive,))
+    assert created.failure is None
+    loaded = read_glossary(repo, ref("case.json"))
+    assert loaded.value.entries == (sensitive,)
+    assert json.loads((tmp_path / "case.json").read_text())["US"]["case_sensitive"] is True
+    changed = update_glossary(repo, ref("case.json"), (sensitive, entry()), loaded.value.revision)
+    assert changed.failure is None
+    assert read_glossary(repo, ref("case.json")).value.entries == (sensitive, entry())
+
+
+def test_catalog_case_duplicates_fail_with_bounded_code_and_no_write(tmp_path):
+    from ayvu.knowledge.glossary.catalog import Entry
+    repo = ManagedGlossaryRepository(tmp_path)
+    duplicate = (Entry("Rome", "preserve"), Entry("rome", "forbidden", case_sensitive=True))
+    assert create_glossary(repo, ref("new.json"), duplicate).failure == "duplicate-case-term"
+    assert not (tmp_path / "new.json").exists()
+    # The real adapter also validates callers that bypass the use case.
+    assert repo.create(ref("new.json"), duplicate).failure == "duplicate-case-term"
+    created = create_glossary(repo, ref("ok.json"), (entry(),))
+    original = (tmp_path / "ok.json").read_bytes()
+    assert update_glossary(repo, ref("ok.json"), duplicate, created.value.revision).failure == "duplicate-case-term"
+    assert repo.update(ref("ok.json"), duplicate, created.value.revision).failure == "duplicate-case-term"
+    assert (tmp_path / "ok.json").read_bytes() == original
+    (tmp_path / "bad.json").write_text('{"Rome": "Roma", "rome": "cidade"}')
+    assert read_glossary(repo, ref("bad.json")).failure == "duplicate-case-term"
+    assert {item.reference.value: item.status for item in list_glossaries(repo).value} == {
+        "bad.json": "duplicate-case-term", "ok.json": "valid",
+    }
+
+
+def test_catalog_rejects_non_boolean_sensitivity(tmp_path):
+    from ayvu.knowledge.glossary.catalog import Entry
+    repo = ManagedGlossaryRepository(tmp_path)
+    invalid = (Entry("US", "preserve", case_sensitive=1),)
+    assert create_glossary(repo, ref("bad.json"), invalid).failure == "invalid"
+    assert repo.create(ref("bad.json"), invalid).failure == "invalid"
+    assert not (tmp_path / "bad.json").exists()
+
+
+def test_duplicate_case_is_refused_before_repository_is_called():
+    from ayvu.knowledge.glossary.catalog import Entry, Result
+    class RecordingRepository:
+        def __init__(self):
+            self.calls = []
+
+        def create(self, *args):
+            self.calls.append(args)
+            return Result()
+
+        def update(self, *args):
+            self.calls.append(args)
+            return Result()
+
+    repository = RecordingRepository()
+    entries = (Entry("Rome", "preserve"), Entry("rome", "preserve"))
+    assert create_glossary(repository, ref("case.json"), entries).failure == "duplicate-case-term"
+    assert update_glossary(repository, ref("case.json"), entries, "a" * 64).failure == "duplicate-case-term"
+    assert repository.calls == []
+
+
 def test_existing_file_is_never_overwritten(tmp_path):
     path = tmp_path / "x.json"
     path.write_text('{"existing":"original"}', encoding="utf-8")
