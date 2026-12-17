@@ -9,6 +9,11 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
+  fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
+  gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o
+  próximo passo certo, e não mais como arquivo estranho com conselho de verificar permissões.
+
 - Uma tradução por IA (Claude, OpenAI, Ollama) não para mais o livro por causa de nomes e siglas (#465). Antes, o
   Ayvu escondia `NVIDIA`, `OpenAI`, `GPT` ou `SEO` atrás de marcadores; a IA não via o nome, errava a frase e não podia
   pôr o nome onde o português pede (`NVIDIA’s tools` é `as ferramentas da NVIDIA`), e a tradução certa era recusada.

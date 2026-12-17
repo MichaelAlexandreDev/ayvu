@@ -18,6 +18,7 @@ EDITION_DATA_MODULES = frozenset({
 
 OWNERS = {
     "ayvu.composition.builders.checkpoint": Owner("composition", "Recovery"),
+    "ayvu.composition.builders.cache_preflight": Owner("composition", "Knowledge/Cache"),
     "ayvu.composition.builders.reports": Owner("composition", "Translation reports"),
     # Remote egress (#379): the policy's HTTPS transport, what a remote adapter declares, the consent record.
     **{f"ayvu.composition.builders.{name}": Owner("composition", "Providers") for name in ("remote", "remote_consent")},

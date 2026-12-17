@@ -17,6 +17,7 @@ from typing import Protocol
 
 from ...artifacts import ArtifactError
 from ...artifacts.destination import DestinationFileOps, DestinationPublications, LocalDestinationPayloads
+from .cache_preflight import cache_preflight_error
 from .rich_document_executor import prepare_offline
 from .rich_options import check_rich_options, memory_policy
 from .rich_provider import LibreTranslateBinding
@@ -354,9 +355,9 @@ class RichTranslationRuntime:
             if self._translation_context is not None:
                 self._translation_context.validate(self._clock())
                 self._translation_context.authorize_prepared(self._clock())
-            # Do not promote even a v1 database accidentally placed at the sibling name.
-            if classify_cache(self._cache_path) not in (SchemaState.ABSENT, SchemaState.EMPTY, SchemaState.V2):
-                raise CacheSchemaError("cache_foreign")
+            # Do not promote even a v1 database accidentally placed at the sibling name; prepare_cache recovers or refuses a partial one.
+            if (state := classify_cache(self._cache_path)) not in (SchemaState.ABSENT, SchemaState.EMPTY, SchemaState.V2, SchemaState.PARTIAL):
+                raise CacheSchemaError("cache_corrupt" if state is SchemaState.CORRUPT else "cache_foreign")  # #445
             # Constructor calls prepare_cache, synchronously, before preparation can reach /languages.
             self._cache = SQLiteExactCache(self._cache_path)
             self._prepared = self._prepare()
@@ -367,8 +368,7 @@ class RichTranslationRuntime:
             self.preflight_error = error
             return JobFailure(JobFailureFamily.INPUT, error.code)
         except CacheSchemaError as error:
-            self.preflight_error = PreflightError("Não foi possível preparar o cache v2.",
-                "Verifique o arquivo irmão de --cache e as permissões do sistema de arquivos.", detail=error.code)
+            self.preflight_error = cache_preflight_error(error.code)
             return JobFailure(JobFailureFamily.RESOURCE, error.code)
         except Exception as error:
             # Existing presentation exceptions have their established wording; cache errors above are codes only.

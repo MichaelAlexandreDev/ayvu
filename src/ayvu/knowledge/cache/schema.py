@@ -211,10 +211,10 @@ def classify_cache(path, *, authorized_directory=None) -> SchemaState:
     except sqlite3.DatabaseError as exc:
         if (getattr(exc, "sqlite_errorcode", 0) & 255) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
             raise CacheSchemaError("cache_busy") from None
-        return SchemaState.CORRUPT
+        # #445: a hot rollback journal is not damage; preparation's read/write open, under its lock, rolls it back.
+        return SchemaState.PARTIAL if getattr(exc, "sqlite_errorcode", 0) == sqlite3.SQLITE_READONLY_ROLLBACK else SchemaState.CORRUPT
     except OSError as exc:
         raise _error(exc) from None
-
 
 
 def classify_cache_waiting(path, *, timeout: float, authorized_directory=None) -> SchemaState:

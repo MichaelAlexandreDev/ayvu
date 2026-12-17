@@ -139,7 +139,11 @@ directories created for them to `0700`. No secure data erasure is claimed.
 Local classification distinguishes `absent`, `empty`, `v1`, `v2`, `partial`,
 `corrupt` and `foreign`. A `.migration` or `.migration-next` marker makes the
 classification `partial`, including when a journal is pending after a crash. This
-allows preparation to acquire locks and let SQLite recover the journal.
+allows preparation to acquire locks and let SQLite recover the journal. A hot rollback
+journal without any marker also classifies as `partial`, not `corrupt` (#445): a read-only
+open cannot roll it back (`SQLITE_READONLY_ROLLBACK`), and translation lets preparation's
+read/write open do it under the exclusive application lock. Real damage stays `corrupt`
+and translation reports `cache_corrupt`, never `cache_foreign`.
 
 The `phase` field in each database's `.migration` JSON records the phases below. Each
 checkpoint occurs after durable writing of the corresponding marker.

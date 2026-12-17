@@ -86,6 +86,7 @@ the same ports as the legacy path, preserving the original EPUB.
 | `ayvu.artifacts.destination` | Infrastructure | Publishing to the file the user chose, and the way back to it after a crash |
 | `ayvu.composition.builders.translate_project` | Composition | The current language work and validator behind the ports, and the assembled use case |
 | `ayvu.composition.builders.rich_options` | Composition | The rich runtime's option checks before it prepares anything, and its translation-memory policy |
+| `ayvu.composition.builders.cache_preflight` | Composition | The message and next step for each code that stops v2 cache preparation (#445) |
 
 ## What happens, in order
 
