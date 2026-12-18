@@ -15,7 +15,7 @@ from ....composition.cli import managed_glossary_repository
 from ....kernel import DEFAULT_PERFORMANCE_PROFILE, UserMode
 
 from ..render import console
-from ..options import DEFAULT_CACHE_PATH, DEFAULT_RETRY_BACKOFF, DEFAULT_RETRY_BACKOFF_MAX, DEFAULT_TRANSLATOR_URL
+from ..options import TRANSLATOR_NAMES, DEFAULT_CACHE_PATH, DEFAULT_RETRY_BACKOFF, DEFAULT_RETRY_BACKOFF_MAX, DEFAULT_TRANSLATOR_URL
 
 
 PROFILE_NO_PROFILE_OPTION = "0"
@@ -153,7 +153,7 @@ def _offers_translator_choice(config, profile=None) -> bool:
 
 def _guided_translator(config, profile=None, *, preview=False):
     selected = settings._select_translator(config, UserMode.COMMON, profile=profile, preview=preview)
-    name = (typer.prompt("Translator (libretranslate or ollama)", default=selected.translator).strip()
+    name = (typer.prompt(f"Translator ({TRANSLATOR_NAMES})", default=selected.translator).strip()
             if _offers_translator_choice(config, profile) else selected.translator)
     selected = settings._select_translator(config, UserMode.COMMON, translator=name, profile=profile, preview=preview)
     if selected.model is None:

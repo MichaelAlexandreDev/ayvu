@@ -78,6 +78,8 @@ instead, set `OPENAI_API_KEY`, name a model under `translator_models.openai` and
 To translate with a model installed in Ollama instead, name it under `translator_models.ollama` and add
 `--translator ollama`. Use `--model qwen2.5:7b` to override its configured model for one run.
 Profiles may set `translator` and `model`; explicit flags override the profile, then `translator_models`.
+A dry run also needs the selected LLM model. For remote translation, developer mode also needs
+`--consent-remote` before `translate`. The guided language prompt retries invalid choices and warns about unlisted codes.
 Settings option **6. Choose translator and model** lists installed Ollama models and accepts validated
 manual input if discovery fails. A durable resume keeps its original provider and model despite later
 configuration changes. Plans and reports display both names, without credentials. See [Translating with Ollama](docs/guide/ollama.md).

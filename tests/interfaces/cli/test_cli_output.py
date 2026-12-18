@@ -1,5 +1,5 @@
 from tests.support.cli_support import isolated_config
-from tests.support.cli_rich_runtime_support import declare_model
+from tests.support.cli_rich_runtime_support import declare_model, text
 from pathlib import Path
 from types import SimpleNamespace
 from ayvu.interfaces.cli.app import app
@@ -208,10 +208,10 @@ def test_unknown_translator_refuses_without_touching_existing_output(tmp_path):
     )
 
     assert result.exit_code == 1
-    assert "Overwrite existing EPUB" not in result.output
-    assert "Não foi possível preparar o tradutor." in result.output
-    assert "Use --translator libretranslate." in result.output
-    assert "Detalhe técnico:" not in result.output
-    assert "Unsupported translator:" not in result.output
+    assert "Overwrite existing EPUB" not in text(result)
+    assert "Não foi possível preparar o tradutor." in text(result)
+    assert all(name in text(result) for name in ("libretranslate", "ollama", "anthropic", "openai"))
+    assert "Detalhe técnico:" not in text(result)
+    assert "Unsupported translator:" not in text(result)
     assert output_path.read_text(encoding="utf-8") == "already here"
-    assert "Traceback" not in result.output
+    assert "Traceback" not in text(result)

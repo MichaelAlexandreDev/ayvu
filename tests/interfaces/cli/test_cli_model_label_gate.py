@@ -5,6 +5,7 @@ from typer.testing import CliRunner
 
 from ayvu.interfaces.cli.app import app
 from tests.support.cli_translate_project_support import _book
+from tests.support.cli_rich_runtime_support import text
 from tests.support.model_label_support import assert_refused, snapshot
 
 
@@ -70,6 +71,6 @@ def test_unknown_translator_has_priority_without_a_label(tmp_path, no_http, argu
     result = CliRunner().invoke(app, ["--mode", "developer", "translate", str(source),
         "--translator", "unknown", *arguments])
     assert result.exit_code == 1
-    assert "Unsupported translator: unknown." in " ".join(result.output.split())
-    assert "declare your translator" not in result.output
+    assert "unsupported_translator" in text(result)
+    assert "declare your translator" not in text(result)
     assert snapshot(tmp_path) == before and no_http == []

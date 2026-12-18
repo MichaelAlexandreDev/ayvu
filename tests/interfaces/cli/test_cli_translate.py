@@ -1,5 +1,5 @@
 """Tests for the extracted translate command."""
-from tests.support.cli_rich_runtime_support import declare_model
+from tests.support.cli_rich_runtime_support import declare_model, text
 from ayvu.interfaces.cli.app import app
 from ayvu.translation.preflight import PreflightError
 from tests.support.cli_support import runner
@@ -13,12 +13,11 @@ def test_translate_command_has_clear_error_for_unknown_translator(tmp_path):
     result = runner.invoke(app, ["translate", str(epub_path), "--translator", "unknown", "--dry-run"])
 
     assert result.exit_code == 1
-    assert "Não foi possível preparar o tradutor." in result.output
-    assert "Detalhe técnico:" in result.output
-    assert "Unsupported translator:" in result.output
-    assert "unknown" in result.output
-    assert "Use --translator libretranslate." in result.output
-    assert "Traceback" not in result.output
+    assert "Não foi possível preparar o tradutor." in text(result)
+    assert "Detalhe técnico:" in text(result)
+    assert "unsupported_translator" in text(result)
+    assert all(name in text(result) for name in ("libretranslate", "ollama", "anthropic", "openai"))
+    assert "Traceback" not in text(result)
 
 
 def test_translate_command_in_developer_mode_skips_confirmations(tmp_path, monkeypatch, isolated_config):

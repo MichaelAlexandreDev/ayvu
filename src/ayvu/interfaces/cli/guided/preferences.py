@@ -230,11 +230,11 @@ def _ensure_guided_model_label(config: AyvuConfig) -> AyvuConfig:
 
 
 def _settings_with_translator_model(config, translator=None):
-    name = translator or typer.prompt("Translator (libretranslate or ollama; Enter cancels)", default="").strip().lower()
+    name = translator or typer.prompt(f"Translator ({', '.join(MODEL_TRANSLATORS)}; Enter cancels)", default="").strip().lower()
     if not name:
         return config
     if name not in MODEL_TRANSLATORS:
-        console.print("[red]Unknown translator.[/red] Choose libretranslate or ollama.")
+        console.print(f"[red]Unknown translator.[/red] Choose {', '.join(MODEL_TRANSLATORS)}.")
         return config
     if name == 'libretranslate':
         return _settings_with_model_label(config)
@@ -245,7 +245,8 @@ def _settings_with_translator_model(config, translator=None):
         models = ()
     for index, model in enumerate(models, 1):
         console.print(f"{index}. {model}")
-    value = typer.prompt("Ollama model (number or name; Enter cancels)", default="").strip()
+    label = "Ollama" if name == "ollama" else name
+    value = typer.prompt(f"{label} model (number or name; Enter cancels)", default="").strip()
     if not value:
         return config
     if value.isdigit() and 1 <= int(value) <= len(models):

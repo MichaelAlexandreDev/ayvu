@@ -21,7 +21,7 @@ from datetime import UTC, datetime
 from typing import Callable
 
 from ...knowledge.glossary import Glossary
-from ...network import NetworkDecision, NetworkPolicyError, network_next_step, resolve_network_policy
+from ...network import NetworkDecision, NetworkPolicy, NetworkPolicyError, network_next_step, resolve_network_policy
 from ...network.remote_http import RemoteHttpClient
 from ...providers import ProviderSetupError, RemoteModelAdapter, check_remote_adapter, credential_from_environment
 from ...providers.anthropic.adapter import AnthropicAdapter
@@ -81,6 +81,12 @@ def require_remote_mode(*, dry_run=False, cache_only=False, preview=False) -> No
                              "Run a project translation without --cache-only, or use a local translator.")
 
 
+def require_remote_model(name: str, model: str | None) -> None:
+    if model is None:
+        raise PreflightError(f"{name} needs a model, named in translator_models.{name}.",
+                             f"Set translator_models.{name} to the provider's model id, or pass --model.")
+
+
 def _checked_request(adapter: RemoteModelAdapter, *, model, workers, dry_run, cache_only, language_pair,
                      timeout) -> str:
     try:
@@ -90,9 +96,7 @@ def _checked_request(adapter: RemoteModelAdapter, *, model, workers, dry_run, ca
                              detail="invalid_remote_adapter") from None
     require_remote_mode(dry_run=dry_run, cache_only=cache_only)
     name = adapter.ADAPTER_ID
-    if model is None:
-        raise PreflightError(f"{name} needs a model, named in translator_models.{name}.",
-                             f"Set translator_models.{name} to the provider's model id, or pass --model.")
+    require_remote_model(name, model)
     if workers != 1:
         raise PreflightError("A remote provider runs with one worker here.", "Use --workers 1.")
     if not {language_pair.source, language_pair.target} <= adapter.DECLARED_CODES:
@@ -111,11 +115,17 @@ def _decision(adapter: RemoteModelAdapter, network_policy, url: str | None) -> N
             # A loopback URL is allowed under remote, but it is not this provider's host.
             raise NetworkPolicyError(decision, "translate", "unsupported_destination")
     except NetworkPolicyError as error:
-        raise PreflightPolicyError(error.code, _next_step(error.code), detail=str(error)) from None
+        raise PreflightPolicyError(error.code, _next_step(error.code, decision.policy), detail=str(error)) from None
     return decision
 
 
-def _next_step(code: str) -> str:
+def _next_step(code: str, policy: NetworkPolicy) -> str:
+    """One next step for a remote provider: the generic advice is written for a local translator (#459)."""
+    if policy is NetworkPolicy.LOOPBACK:
+        return ("Um provedor remoto precisa de --network-policy remote. "
+                "No modo developer, acrescente também --consent-remote antes de translate.")
+    if policy is NetworkPolicy.REMOTE:
+        return "Um provedor remoto só é acessado por HTTPS, nos hosts que ele declara: retire ou corrija --url."
     step = network_next_step(code) or ""
     return f"A remote provider needs --network-policy remote and HTTPS to the hosts it declares. {step}".strip()
 

@@ -7,6 +7,7 @@ from rich.table import Table
 from ..commands.translator import _languages_were_listed
 from ....composition.cli import cli_provider_session
 from ....providers import DiscoveredLanguage
+from ....preferences import GlobalPreferences, PreferencesError
 from ....network import network_next_step
 
 from ..render import _print_network_selection, console
@@ -40,11 +41,19 @@ def _prompt_target_language_code(default_target: str, **provider) -> str:
     else:
         console.print("Enter a language code manually.")
 
-    target = typer.prompt("Target language option or code", default=default_target).strip()
-    selected = _language_code_from_guided_choice(target, available_languages)
-    if selected:
-        return selected
-    return target or default_target
+    while True:
+        target = typer.prompt("Target language option or code", default=default_target).strip()
+        selected = _language_code_from_guided_choice(target, available_languages)
+        if selected:
+            return selected
+        try:
+            GlobalPreferences(default_target_language=target)
+        except PreferencesError:
+            console.print("[red]Invalid language option or code.[/red] Choose a listed number or enter a valid code.")
+            continue
+        if available_languages and target.lower() not in {item.code.lower() for item in available_languages}:
+            console.print("[yellow]Warning:[/yellow] This language code is not listed by the server.")
+        return target
 
 
 def _print_guided_language_choices(languages: tuple[DiscoveredLanguage, ...], translator_name="libretranslate") -> None:

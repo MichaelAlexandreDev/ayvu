@@ -33,7 +33,7 @@ def test_canceled_or_invalid_settings_leave_bytes_unchanged(tmp_path, monkeypatc
     monkeypatch.setattr('requests.Session', lambda: session)
     result = runner.invoke(app, [], input=f'4\n6\n{answers}0\n')
     assert result.exit_code == 0, text(result)
-    assert 'Translator (libretranslate or ollama; Enter cancels)' in text(result)
+    assert 'Translator (libretranslate, ollama, anthropic, openai; Enter cancels)' in ' '.join(text(result).split())
     assert path.read_bytes() == before and 'Settings saved.' not in text(result)
 
 
