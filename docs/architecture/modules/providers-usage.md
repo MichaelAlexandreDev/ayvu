@@ -67,6 +67,12 @@ invocation. The owner accepted the design on 2026-11-21 (Q1 to Q5 below).
   interrupted one). The CLI prints what this run counted against the cap and the cap itself.
 - After the call the reservation is settled with the reported counts. An unknown count keeps its reserved
   worst case; a call whose outcome is unknown (a timeout, a malformed answer, an HTTP error) keeps all of it.
+- Remote POSTs retry only proven pre-send connection failures (#449). A dropped connection after send
+  becomes `provider_unavailable` / `DeliveryState.UNKNOWN` and is never silently resent. Its entire
+  reservation stays counted against the cap, including in the report's spent amount; token counts and
+  actual cost stay unknown. POST 5xx responses are not retried either: Ayvu conservatively keeps the
+  reservation rather than assuming no charge. GET checks retain their retries and the core retains its
+  bounded 429 wait. The [remote transport contract](providers-remote.md#retry-safety-449) lists the classifiers.
 - Residual risk: the input estimate is characters divided by `chars_per_token` (3). A model whose tokenizer
   counts more input tokens than that spends more than was reserved, by at most that difference on the calls
   in flight; the next reservation sees the real spend.

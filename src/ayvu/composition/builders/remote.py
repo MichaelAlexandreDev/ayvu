@@ -178,7 +178,7 @@ def remote_preflight(*, book_checks, translator_name, epub_path, cache_path, glo
     try:
         credential = credential_from_environment(adapter.CREDENTIAL_ENV, os.environ if environ is None else environ)
     except ProviderSetupError as error:
-        raise PreflightError(f"The {adapter.ADAPTER_ID} credential is not set.",
+        raise PreflightError(f"The {adapter.ADAPTER_ID} credential is not set or is invalid.",
                              f"Set {adapter.CREDENTIAL_ENV} in this shell's environment. Ayvu never saves it.",
                              detail=str(error)) from None
     gate = current_gate()

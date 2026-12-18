@@ -8,6 +8,7 @@ ANTHROPIC_EDGES = {
     ('ayvu.composition.builders.remote_count', 'ayvu.projects.store'),
     ('ayvu.composition.builders.remote_count', 'ayvu.providers.errors'),
     ('ayvu.composition.builders.remote_count', 'ayvu.providers.remote'),
+    ('ayvu.composition.builders.remote_count', 'ayvu.translation.errors'),
     ('ayvu.composition.builders.remote_count', 'ayvu.composition.builders.remote'),
     ('ayvu.composition.builders.usage', 'ayvu.providers.remote'),
     ('ayvu.composition.builders.usage', 'ayvu.composition.builders.remote'),

@@ -21,6 +21,12 @@ lancadas e secoes versionadas quando uma release for publicada.
 - EPUB 3 com áudio, vídeo ou fonte remota no manifesto passa pela verificação inicial; esses recursos
   não são baixados. Antes, o livro era recusado como ilegível (#451).
 
+- Chamadas remotas não são mais reenviadas quando a conexão cai depois do envio (#449): a entrega fica
+  desconhecida e a reserva inteira continua contada no teto de custo. POSTs só repetem falhas comprovadas
+  antes do envio; respostas 5xx também não repetem. Credenciais com caracteres invisíveis, não ASCII ou
+  espaços são recusadas antes de qualquer pedido, com orientação sobre a variável de ambiente e sem
+  expor a chave; erros inesperados do transporte passam a ter um código seguro, sem traceback da chave.
+
 - Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
   fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o

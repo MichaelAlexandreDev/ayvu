@@ -1,9 +1,22 @@
 """The LLM core reports each result's tokens and asks the run's cost meter before every call (#380)."""
 from __future__ import annotations
 
+from http.client import RemoteDisconnected
+
+import pytest
+import requests
+from urllib3.exceptions import ProtocolError
+
 from ayvu.kernel import JobFailureFamily
-from ayvu.providers.llm import BatchPolicy, LlmSettings, LlmTranslationProvider, ModelResponse
+from ayvu.network import resolve_network_policy
+from ayvu.network.remote_http import RemoteHttpClient
+from ayvu.providers import RemoteCredential
+from ayvu.providers.anthropic.adapter import AnthropicAdapter
+from ayvu.providers.llm import BatchPolicy, DecodingSettings, LlmSettings, LlmTranslationProvider, ModelResponse
+from ayvu.providers.openai.adapter import OpenAiAdapter
 from ayvu.providers.ports import DeliveryState, ProviderStatus
+from ayvu.providers.prices import ModelPrice, PriceSource, ResolvedPrice
+from ayvu.translation import RunMeter
 from tests.support.llm_fakes import LLM_PRODUCER, FakeModel, answer, unit_request
 
 
@@ -90,3 +103,37 @@ def test_a_call_whose_outcome_is_unknown_keeps_its_whole_reservation():
     assert result.delivery is DeliveryState.UNKNOWN
     assert meter.settled == [(1, None)]  # nothing is known, so the reserved worst case stays counted
     assert result.usage.input_tokens is None
+
+
+@pytest.mark.parametrize("adapter,model_name", [(AnthropicAdapter(), "claude-sonnet-5-5"), (OpenAiAdapter(), "gpt-6")])
+def test_a_dropped_remote_post_keeps_the_full_cap_reservation_and_is_never_resent(monkeypatch, adapter, model_name):
+    sent = []
+
+    def dropped(http_adapter, request, **kwargs):
+        sent.append(request.body)
+        raise requests.exceptions.ConnectionError(ProtocolError("aborted", RemoteDisconnected("after body")))
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", dropped)
+    client = RemoteHttpClient(resolve_network_policy("remote", adapter.BASE_URL, adapter.ALLOWED_HOSTS),
+                              timeout=5, retry_delays=(0, 0), sleep=lambda _: None)
+    model = adapter.model(client, RemoteCredential("sk-synthetic", adapter.CREDENTIAL_ENV), model_name)
+    # This synthetic prompt fits in one input token at this deliberately coarse test estimate.
+    settings = LlmSettings(batch=BatchPolicy(chars_per_token=1_000_000),
+                           decoding=DecodingSettings(max_output_tokens=10, sampling=False))
+    price = ResolvedPrice(ModelPrice("1", "2"), PriceSource.CONFIG, "config")
+    meter = RunMeter(adapter.ADAPTER_ID, model_name, price, max_cost_micro_usd=21)
+    provider = LlmTranslationProvider(model, adapter.producer(model_name), settings=settings, meter=meter)
+    try:
+        result = provider.execute(unit_request(0, "Synthetic text."))
+        assert result.failure.code == "provider_unavailable" and result.delivery is DeliveryState.UNKNOWN
+        assert len(sent) == 1
+        meter.record(job_id="j", document_id="d", unit_id="u", request_id=result.request_id,
+                     text="Synthetic text.", usage=result.usage, delivery=result.delivery)
+        summary = meter.summary()
+        assert summary.spent_micro_usd == summary.max_cost_micro_usd == 21  # 1 input + 10 * 2 output
+        assert summary.run.calls == 1 and summary.run.cost_micro_usd is None
+        refused = provider.execute(unit_request(1, "Synthetic text."))
+        assert refused.failure.code == "cost_budget_reached" and refused.delivery is DeliveryState.NOT_SENT
+        assert len(sent) == 1
+    finally:
+        model.close()

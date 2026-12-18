@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ayvu.composition.builders import remote, remote_consent, rich_provider, selection
+from ayvu.composition.builders import remote, remote_consent, remote_count, rich_provider, selection
 from ayvu.kernel import LanguagePair
 from ayvu.preferences import AyvuConfig
 from ayvu.projects.schema import open_remote_consents
@@ -98,6 +98,38 @@ def test_a_missing_credential_is_refused_before_consent(tmp_path, fake_remote, w
     with remote_consent.consent_scope(remote_consent.project_gate(book)), pytest.raises(PreflightError) as caught:
         preflight(book_checks=checks([]))
     assert CREDENTIAL_ENV in caught.value.next_step and asked.notices == [] and wire.requests == []
+
+
+@pytest.mark.parametrize("translator", ["anthropic", "openai"])
+@pytest.mark.parametrize("character", ["\u200b", "\u2019"])
+def test_an_invalid_credential_is_refused_without_secret_in_any_exception(wire, translator, character):
+    adapter = remote.remote_adapter(translator)
+    calls = []
+    with pytest.raises(PreflightError) as caught:
+        preflight(book_checks=checks(calls), translator_name=translator,
+                  environ={adapter.CREDENTIAL_ENV: SECRET + character})
+    error = caught.value
+    assert error.detail == "invalid_credential" and adapter.CREDENTIAL_ENV in error.next_step
+    assert "credential" in str(error) and calls == [] and wire.requests == []
+    while error is not None:
+        assert SECRET not in repr(error) and SECRET not in str(error) and SECRET not in repr(error.args)
+        assert error.__cause__ is None
+        error = error.__context__
+
+
+@pytest.mark.parametrize("translator", ["anthropic", "openai"])
+@pytest.mark.parametrize("character", ["\u200b", "\u2019"])
+def test_a_consented_dry_run_refuses_an_invalid_credential(tmp_path, wire, translator, character):
+    book = project(tmp_path)
+    book.epub_path = tmp_path / "book.epub"
+    book.network_policy = "remote"
+    adapter = remote.remote_adapter(translator)
+    paths = ProjectJsonRepository(book.processing_dir).resolve_database_paths(book.project_id)
+    open_remote_consents(paths.database, paths.backups, book.project_id).grant(translator)
+    with pytest.raises(PreflightError) as caught:
+        remote_count.token_counter(book, translator, MODEL, environ={adapter.CREDENTIAL_ENV: SECRET + character})
+    assert caught.value.detail == "invalid_credential" and adapter.CREDENTIAL_ENV in caught.value.next_step
+    assert SECRET not in repr(caught.value) and wire.requests == []
 
 
 def test_without_a_project_there_is_no_gate_and_the_run_is_refused(tmp_path, fake_remote, wire):

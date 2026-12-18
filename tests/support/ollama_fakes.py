@@ -89,8 +89,12 @@ class FakeOllama:
                 self.send_header("Content-Length", str(len(data)))
                 for key, value in headers.items():
                     self.send_header(key, value)
-                self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.end_headers()
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    # A timeout test's client has already gone; a traceback here would land in a later test's output.
+                    pass
 
             def do_GET(self):
                 fake.requests.append(("GET", self.path))

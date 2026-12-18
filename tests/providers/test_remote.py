@@ -36,6 +36,31 @@ def test_a_malformed_credential_is_refused_without_echoing_it(secret, source):
     assert secret not in str(caught.value)
 
 
+_INVISIBLE = ["\u200b", "\u2019", "\u00e9", "\u00a0", "\x7f", "\x00"]
+
+
+@pytest.mark.parametrize("character,resolve", [(c, r) for c in _INVISIBLE for r in (False, True)]
+                         + [(" ", False), ("\n", False)])  # the environment trims surrounding ASCII whitespace
+def test_credentials_must_be_visible_ascii_without_silent_repairs(character, resolve):
+    secret = SECRET + character
+    with pytest.raises(ProviderSetupError, match="^invalid_credential$") as caught:
+        if resolve:
+            credential_from_environment("FAKE_REMOTE_API_KEY", {"FAKE_REMOTE_API_KEY": secret})
+        else:
+            RemoteCredential(secret, "FAKE_REMOTE_API_KEY")
+    error = caught.value
+    assert error.args == ("invalid_credential",)
+    assert SECRET not in str(error) and SECRET not in repr(error)
+    assert error.__cause__ is None and error.__context__ is None
+
+
+@pytest.mark.parametrize("character", ["\u200b", "\u00a0", "\u2019"])
+def test_the_environment_trims_ascii_whitespace_but_never_unicode(character):
+    assert credential_from_environment("K_NAME", {"K_NAME": f"\t{SECRET} \r\n"}).reveal() == SECRET
+    with pytest.raises(ProviderSetupError, match="^invalid_credential$"):
+        credential_from_environment("K_NAME", {"K_NAME": f"{character}{SECRET}"})
+
+
 def test_an_adapter_must_declare_hosts_retention_and_its_variable():
     check_remote_adapter(FakeRemoteAdapter())
     for name, value in (("ALLOWED_HOSTS", ()), ("ALLOWED_HOSTS", ["api.test"]), ("RETENTION_CLAIM", ""),

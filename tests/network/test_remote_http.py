@@ -5,8 +5,11 @@ credentials are what an adapter cannot get wrong, because the transport decides 
 """
 from __future__ import annotations
 
+from http.client import RemoteDisconnected
+
 import pytest
 import requests
+from urllib3.exceptions import MaxRetryError, NameResolutionError, NewConnectionError, ProtocolError
 
 from ayvu.network import NetworkPolicyError, resolve_network_policy
 from ayvu.network.remote_http import RemoteHttpClient, RemoteTransportError, create_remote_session
@@ -117,8 +120,8 @@ def test_the_last_check_refuses_a_mutated_request_and_plain_http(wire):
 
 
 @pytest.mark.parametrize("error,reason", [
-    (requests.exceptions.ConnectTimeout, "timeout"), (requests.exceptions.ReadTimeout, "timeout"),
-    (requests.exceptions.SSLError, "connection"), (requests.exceptions.ConnectionError, "connection"),
+    (requests.exceptions.ConnectTimeout, "connection"), (requests.exceptions.ReadTimeout, "timeout"),
+    (requests.exceptions.SSLError, "connection_unknown"), (requests.exceptions.ConnectionError, "connection_unknown"),
     (requests.exceptions.ChunkedEncodingError, "request"),
 ])
 def test_transport_failures_are_typed_without_their_message(monkeypatch, error, reason):
@@ -131,23 +134,71 @@ def test_transport_failures_are_typed_without_their_message(monkeypatch, error, 
     assert caught.value.reason == reason and "secret" not in str(caught.value)
 
 
-def test_connection_failures_and_5xx_are_retried_within_the_delays_and_the_limiter_is_waited(monkeypatch, wire):
+@pytest.mark.parametrize("failure", [
+    requests.exceptions.ConnectTimeout("connect timeout"),
+    requests.exceptions.ConnectionError(MaxRetryError(None, "/", NewConnectionError(None, "refused"))),
+    requests.exceptions.ConnectionError(MaxRetryError(None, "/", NameResolutionError("api.test", None, OSError("dns")))),
+])
+def test_connect_failures_are_retried_within_the_delays_and_the_limiter_is_waited(monkeypatch, failure):
     waits, sleeps, calls = [], [], []
     limiter = type("Limiter", (), {"wait": lambda self: waits.append(1)})()
     decision = client().network_decision
     retrying = RemoteHttpClient(decision, timeout=5, rate_limiter=limiter, retry_delays=(0.5, 1.0), sleep=sleeps.append)
-    wire.script = [lambda body: (503, {}, {}), ok]
-    assert retrying.post_json("/chat", {}).status_code == 200
-    assert sleeps == [0.5] and len(waits) == len(wire.requests) == 2
-
     def flaky(adapter, request, **kwargs):
         calls.append(request.url)
-        raise requests.exceptions.ConnectionError("down")
+        raise failure
 
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", flaky)
     with pytest.raises(RemoteTransportError, match="^connection$"):
         retrying.post_json("/chat", {})
-    assert len(calls) == 3 and sleeps == [0.5, 0.5, 1.0]
+    assert len(calls) == len(waits) == 3 and sleeps == [0.5, 1.0]
+
+
+@pytest.mark.parametrize("failure", [
+    requests.exceptions.ConnectionError(ProtocolError("aborted", RemoteDisconnected("no response"))),
+    requests.exceptions.ConnectionError("unclassified connection failure"),
+])
+def test_a_post_dropped_after_send_is_not_retried(monkeypatch, failure):
+    bodies, sleeps = [], []
+
+    def dropped(adapter, request, **kwargs):
+        bodies.append(request.body)
+        raise failure
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", dropped)
+    retrying = RemoteHttpClient(client().network_decision, timeout=5, retry_delays=(0.5, 1), sleep=sleeps.append)
+    with pytest.raises(RemoteTransportError, match="^connection_unknown$"):
+        retrying.post_json("/chat", {"q": "synthetic"})
+    assert len(bodies) == 1 and b"synthetic" in bodies[0] and sleeps == []
+
+
+def test_a_post_server_error_is_not_retried(wire):
+    sleeps = []
+    wire.script = [lambda body: (503, {}, {}), ok]
+    retrying = RemoteHttpClient(client().network_decision, timeout=5, retry_delays=(0.5,), sleep=sleeps.append)
+    assert retrying.post_json("/chat", {}).status_code == 503
+    assert len(wire.requests) == 1 and sleeps == []
+
+
+@pytest.mark.parametrize("stage", ["prepare", "send"])
+def test_non_request_exceptions_are_typed_without_retaining_the_secret(monkeypatch, stage):
+    secret = "sk-synthetic-secret\u200b"
+    calls = []
+
+    def fail(*args, **kwargs):
+        calls.append(1)
+        raise UnicodeEncodeError("latin-1", secret, 0, len(secret), "header")
+
+    if stage == "prepare":
+        monkeypatch.setattr(requests.Session, "prepare_request", fail)
+    else:
+        monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", fail)
+    retrying = RemoteHttpClient(client().network_decision, timeout=5, retry_delays=(0,), sleep=lambda _: None)
+    with pytest.raises(RemoteTransportError, match="^request$") as caught:
+        retrying.post_json("/chat", {}, credential_headers={"x-api-key": secret})
+    assert calls == [1] and caught.value.args == ("request",)
+    assert secret not in str(caught.value) and secret not in repr(caught.value)
+    assert caught.value.__cause__ is None and caught.value.__context__ is None
 
 
 @pytest.mark.parametrize("status", [429, 400, 401])

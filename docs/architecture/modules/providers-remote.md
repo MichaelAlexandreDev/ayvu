@@ -13,7 +13,7 @@ provider only declares its hosts, retention claim and credential variable.
 | Module | Layer | Responsibility |
 | --- | --- | --- |
 | `ayvu.network.policy` | Domain | `NetworkPolicy.REMOTE`: HTTPS to declared hosts only, loopback still allowed, never a default |
-| `ayvu.network.remote_http` | Provider | `RemoteHttpClient`: `trust_env=False`, verified TLS, every hop decided again, only 307/308 to a declared host, credential headers only to the authorized host, a shared rate limiter, retries of connection failures and 5xx within the configured delays (never a timeout or a 429), typed `RemoteTransportError` |
+| `ayvu.network.remote_http` | Provider | `RemoteHttpClient`: `trust_env=False`, verified TLS, every hop decided again, only 307/308 to a declared host, credential headers only to the authorized host, a shared rate limiter, pre-send-only POST retries, typed `RemoteTransportError` |
 | `ayvu.providers.remote` | Domain | `RemoteModelAdapter` (what an adapter declares), the opaque `RemoteCredential`, `credential_from_environment` and `check_remote_adapter` |
 | `ayvu.projects.consent` | Infrastructure | Project schema version 5: `remote_egress_consents` and `SqliteRemoteConsentRepository` (current, grant, revoke) |
 | `ayvu.composition.builders.remote` | Composition | `REMOTE_ADAPTERS` (Anthropic, OpenAI), `egress_notice` and the preflight that keeps book text on the machine until every check passes |
@@ -46,11 +46,32 @@ Every refusal happens before the book is read and before any request is sent:
 1. previews, cache-only runs and more than one worker are refused (also at selection); a dry run is an
    estimate made on this machine that sends nothing and never reaches this preflight ([usage](providers-usage.md));
 2. the network decision must be `remote` and land on a declared host;
-3. the credential is read now, from `CREDENTIAL_ENV`, and kept as an opaque `RemoteCredential`;
+3. the credential is read now, from `CREDENTIAL_ENV`, validated as visible ASCII (U+0021–U+007E),
+   and kept as an opaque `RemoteCredential`; invalid characters are refused with `invalid_credential`
+   and a message naming the variable, before consent or HTTP, without trimming or repairing the value;
 4. the project's consent to the current text version (`remote-egress-v1`) is checked or asked once;
    without a project there is no gate and the run is refused;
 5. the book and the cache are checked, then the adapter's `verify` runs once if it has one; only then is the
    `LlmBinding` built, one client per worker.
+
+## Retry safety (#449)
+
+A POST is retried within `retry_delays` only when the transport proves that connecting failed before
+the request was written: `ConnectTimeout`, or urllib3's `NewConnectionError` (including its DNS-failure
+subclass `NameResolutionError`), directly or inside `MaxRetryError`. A generic `ConnectionError`,
+including `ProtocolError` / `RemoteDisconnected` after sending the body, becomes `connection_unknown`.
+Both remote adapters map it to `provider_unavailable` with `DeliveryState.UNKNOWN`; the core does not
+retry it and the meter keeps its full worst-case reservation.
+
+POST read timeouts and 5xx responses are also never retried. This deliberately conservative decision
+avoids assuming that a server error cannot follow billable work. GET model checks retain connection
+and 5xx retries; their timeouts still stop. The core retains its separate bounded 429 wait. No
+idempotency key or transport-to-meter hook is introduced. See [cost accounting](providers-usage.md#the-cap-q2-q3).
+
+Unexpected exceptions while preparing or sending a request become `RemoteTransportError("request")`.
+Only a bounded code escapes; the original exception is absent even from `__context__`, since header
+encoding errors can hold the whole credential. A consented dry-run token counter refuses an invalid
+credential with the same configuration message; a missing credential still leaves the estimate approximate.
 
 ## Privacy and persistence
 

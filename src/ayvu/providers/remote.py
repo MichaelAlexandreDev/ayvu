@@ -19,17 +19,18 @@ from .errors import ProviderSetupError
 MAX_CREDENTIAL_CHARS = 4096
 MAX_RETENTION_CLAIM_CHARS = 200
 _ENVIRONMENT_NAME = re.compile(r"[A-Z][A-Z0-9_]{1,63}")
+_ASCII_SPACE = " \t\r\n"
 _ADAPTER_ID = re.compile(r"[a-z][a-z0-9_]{1,31}")
 
 
 class RemoteCredential:
-    """An opaque reference to a secret. Equality is identity; ``repr`` and ``str`` name only its source."""
+    """A visible-ASCII secret safe for an HTTP header. ``repr`` and ``str`` name only its source."""
 
     __slots__ = ("_secret", "source")
 
     def __init__(self, secret: str, source: str) -> None:
         if (not isinstance(secret, str) or not secret or len(secret) > MAX_CREDENTIAL_CHARS
-                or any(ord(char) < 33 or ord(char) == 127 for char in secret)):
+                or any(not 33 <= ord(char) <= 126 for char in secret)):
             raise ProviderSetupError("invalid_credential")
         if not isinstance(source, str) or not _ENVIRONMENT_NAME.fullmatch(source):
             raise ProviderSetupError("invalid_credential")
@@ -48,11 +49,15 @@ class RemoteCredential:
 
 
 def credential_from_environment(name: str, environ: Mapping[str, str]) -> RemoteCredential:
-    """The value of the provider's standard variable, read now. A missing or empty one is ``credential_missing``."""
+    """The value of the provider's standard variable, read now. A missing or empty one is ``credential_missing``.
+
+    Surrounding ASCII spaces, tabs and line breaks (as a ``.env`` file or a paste leaves them) are removed, as before;
+    any other invisible or non-ASCII character is refused by ``RemoteCredential``, never repaired.
+    """
     value = environ.get(name, "")
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not value.strip(_ASCII_SPACE):
         raise ProviderSetupError("credential_missing")
-    return RemoteCredential(value.strip(), name)
+    return RemoteCredential(value.strip(_ASCII_SPACE), name)
 
 
 @dataclass(frozen=True)

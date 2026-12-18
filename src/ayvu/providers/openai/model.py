@@ -22,6 +22,7 @@ from .wire import (
 
 EFFORT_KEY = "openai_effort"
 _TRANSPORT = {"policy": TransportReason.POLICY, "timeout": TransportReason.TIMEOUT,
+              "connection_unknown": TransportReason.CONNECTION,
               "connection": TransportReason.CONNECTION, "request": TransportReason.REQUEST}
 
 

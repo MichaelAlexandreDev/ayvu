@@ -17,6 +17,7 @@ from ...projects import ProjectError
 from ...projects.schema import open_remote_consents
 from ...projects.store import ProjectJsonRepository, source_digest
 from ...providers import ProviderSetupError, credential_from_environment
+from ...translation import PreflightError
 from .remote import egress_notice, remote_adapter
 
 COUNT_TIMEOUT_SECONDS = 30.0
@@ -54,7 +55,13 @@ def token_counter(book, translator_name: str, model: str | None, *, environ: Map
         credential = credential_from_environment(adapter.CREDENTIAL_ENV, os.environ if environ is None else environ)
         decision = resolve_network_policy(getattr(book, "network_policy", None), adapter.BASE_URL, adapter.ALLOWED_HOSTS)
         decision.require("translate")
-    except (ProviderSetupError, NetworkPolicyError):
+    except ProviderSetupError as error:
+        if str(error) == "invalid_credential":
+            raise PreflightError(f"The {adapter.ADAPTER_ID} credential is not set or is invalid.",
+                                 f"Set {adapter.CREDENTIAL_ENV} in this shell's environment. Ayvu never saves it.",
+                                 detail="invalid_credential") from None
+        return None
+    except NetworkPolicyError:
         return None
     if not decision.remote:
         return None
