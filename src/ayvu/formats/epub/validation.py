@@ -11,6 +11,7 @@ from ebooklib import epub
 
 from .archive import resolve_internal_path as _resolve_internal_path
 from .html_structure import extract_visible_text
+from .io import read_book
 from .xml_references import spell_references
 
 ProgressCallback = Callable[[int, int, str], None]
@@ -30,7 +31,7 @@ def validate_output_epub(path: str | Path, on_progress: ProgressCallback | None 
         return ValidationResult(ok=False, warnings=[f"Arquivo de saída não existe: {epub_path}"])
 
     try:
-        book = epub.read_epub(str(epub_path))
+        book = read_book(epub_path)
     except Exception as exc:
         return ValidationResult(
             ok=False,

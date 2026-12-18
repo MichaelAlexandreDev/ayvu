@@ -76,3 +76,34 @@ def test_validate_invokes_progress_callback_for_each_document(minimal_epub_path:
     assert len(calls) == result.document_count
     assert [index for index, _total, _name in calls] == list(range(1, result.document_count + 1))
     assert {total for _index, total, _name in calls} == {result.document_count}
+
+
+def test_validate_accepts_a_book_that_lists_a_remote_resource(tmp_path: Path):
+    from tests.support.epub_fakes import XHTML, epub_bytes
+
+    page = XHTML.format("<p>Hello</p>").encode()
+    path = tmp_path / "remote.epub"
+    path.write_bytes(epub_bytes(replace={"OEBPS/text/one.xhtml": page}))
+
+    result = validate_output_epub(path)
+
+    assert result.warnings == []
+    assert result.ok
+    assert result.document_count == 3
+
+
+def test_validate_still_reports_a_missing_local_item(tmp_path: Path):
+    from zipfile import ZipFile
+    from tests.support.epub_fakes import epub_bytes
+
+    source, path = tmp_path / "source.epub", tmp_path / "missing.epub"
+    source.write_bytes(epub_bytes())
+    with ZipFile(source) as archive, ZipFile(path, "w") as output:
+        for info in archive.infolist():
+            if info.filename != "OEBPS/images/a.png":
+                output.writestr(info, archive.read(info))
+
+    result = validate_output_epub(path)
+
+    assert not result.ok
+    assert "Não foi possível abrir o EPUB gerado" in result.warnings[0]
