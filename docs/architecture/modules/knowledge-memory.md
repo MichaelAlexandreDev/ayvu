@@ -44,6 +44,9 @@ version 1 contains only infrastructure; version 2 creates `tm_revisions`, `tm_ev
 scope/languages/source and linguistic key, preserving published checksums. The #135 runner controls creation, verification,
 permissions, backups, limits, locking and upgrades. The project database remains at
 version 4. Rich/v2 translation opens memory only with explicit `--translation-memory`.
+An opening failure with `busy` or `deadline` is classified as project unavailable before
+document translation; other memory storage failures keep their existing classification. The
+job and its provenance may already have been recorded when opening is attempted (#441).
 
 There is no reading, copying, promotion or migration of `translations` or `cache_entries_v2`.
 Cache cleanup, expiry and replacement do not reach this file. Memory deprecation

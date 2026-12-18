@@ -8,7 +8,6 @@ CACHE_ONLY_EDGES = {
     ('ayvu.composition.builders.rich_document_executor', 'ayvu.translation.engine'),
     ('ayvu.composition.builders.rich_document_executor', 'ayvu.translation.project_contracts'),
     ('ayvu.composition.builders.translate_project', 'ayvu.composition.builders.rich_document_executor'),
-    ('ayvu.composition.builders.translate_project', 'ayvu.knowledge.cache.identity_values'),
     ('ayvu.translation.cache_only_execution', 'ayvu.jobs.model'),
     ('ayvu.translation.cache_only_execution', 'ayvu.jobs.events'),
     ('ayvu.translation.cache_only_execution', 'ayvu.knowledge.cache.cache_only'),
