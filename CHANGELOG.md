@@ -9,6 +9,9 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Com Ollama, `--performance-profile auto` não troca mais para `low` só porque o modelo local é lento (#442): faz um único
+  pedido de teste, espera até 180 s pela resposta, mantém `standard` se ela vier certa e mostra quanto o pedido levou.
+
 - As orientações da CLI agora informam o modelo ausente em simulações, listam os quatro tradutores e indicam
   a política remota correta; o assistente repete idiomas inválidos e avisa sobre códigos não listados (#459).
 

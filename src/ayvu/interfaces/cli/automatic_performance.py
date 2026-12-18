@@ -55,6 +55,8 @@ def automatic_controls(ctx, selected, controls, memory):
                'budget': 'limite do benchmark atingido', 'dry_run': 'seria medido ao traduzir; nada enviado'}
     reason = reasons.get(choice.reason, f'{choice.profile.workers} pedido(s) simultâneo(s) sem falhas, '
                                        f'vazão {choice.throughput_ratio:.1f}×')
+    if choice.reason == 'ollama_measured':
+        reason = f'Ollama traduz um pedido por vez; um pedido de teste levou {tuned.levels[0].median_seconds:.1f} s'
     if tuned.model_loaded:
         reason += '; modelo carregado antes da medição'
     return replace(effective, performance_profile_name=f'auto → {choice.profile.name}: {reason}')
