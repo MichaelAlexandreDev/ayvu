@@ -3,7 +3,7 @@ import pytest
 
 from ayvu.content.model import AdapterIdentity, LocaleState, SourceLocale
 from ayvu.formats.epub.html_structure import (
-    HTML_ADAPTER, HTML_LOCATOR_SCHEMA, HTML_LOCATOR_VERSION, HtmlStructureError, extract_html_document, extract_visible_text, html_unit_template,
+    HTML_ADAPTER, HTML_LOCATOR_SCHEMA, HTML_LOCATOR_VERSION, HTML_SEGMENTER_VERSION, HtmlStructureError, extract_html_document, extract_visible_text, html_unit_template,
     reconstruct_html,
 )
 
@@ -36,7 +36,7 @@ def test_the_parser_reads_cdata_as_text_and_reconstruction_follows_it():
 @pytest.mark.parametrize("html,sources", [
     ("<html><body><p>one</p><p>two</p></body></html>", ["one", "two"]),
     ("<html><body>a<p>b</p>c</body></html>", ["a", "b", "c"]),
-    ("<html><body><p>a<!-- c -->b</p></body></html>", ["a", "b"]),
+    ("<html><body><p>a<!-- c -->b</p></body></html>", ["a<!-- c -->b"]),
     ("<html><body><p>a <b>b</b> c</p></body></html>", ["a <b>b</b> c"]),
     ("<html><body><p>a <code>b</code></p></body></html>", ["a <code>b</code>"]),
     ("<html><body><p> keep </p></body></html>", [" keep "]),
@@ -142,14 +142,14 @@ def test_rewriting_without_changing_content_keeps_the_identity():
 def test_the_segmenter_version_must_match():
     with pytest.raises(HtmlStructureError, match="^incompatible_segmenter$"):
         extract(FIXTURES["plain"], adapter=AdapterIdentity("epub", 1, 99))
-    document = extract(FIXTURES["plain"], adapter=AdapterIdentity("epub", 1, 1))
+    document = extract(FIXTURES["plain"], adapter=AdapterIdentity("epub", 1, HTML_SEGMENTER_VERSION))
     assert document.adapter.namespace == "epub"
 
 
 def test_a_document_from_another_segmenter_version_is_refused():
     from ayvu.content.model import build_document
 
-    other = build_document(PROJECT, "chapter.xhtml", AdapterIdentity("html_structure", 1, 2), SourceLocale(LocaleState.UNKNOWN),
+    other = build_document(PROJECT, "chapter.xhtml", AdapterIdentity("html_structure", 1, 1), SourceLocale(LocaleState.UNKNOWN),
                            [unit.content for unit in extract(FIXTURES["plain"]).units])
     with pytest.raises(HtmlStructureError, match="^incompatible_segmenter$"):
         reconstruct_html(FIXTURES["plain"], other, [])
@@ -201,3 +201,30 @@ def test_html_references_and_bare_ampersands_keep_their_characters():
     expected = ["one\u00a0two\u2014three \u00a9 2020", "Tom & Jerry, AT&T"]
     assert [unit.source_text for unit in extract(ENTITIES).units] == expected
     assert extract_visible_text(ENTITIES) == expected
+
+
+@pytest.mark.parametrize("special", ["<!-- page 12 -->", "<?page 12?>", "<!-- page 12 --><?page 12?>"])
+@pytest.mark.parametrize("left,right", [("The quick ", " brown fox jumps."), ("<b>The quick </b>", "<i> brown fox jumps.</i>")])
+def test_special_strings_between_run_members_are_protected(tmp_path, special, left, right):
+    from zipfile import ZipFile
+    from tests.support.epub_fakes import XHTML, epub_bytes
+
+    paragraph = f"{left}{special}{right}"
+    html = XHTML.format(f"<p>{paragraph}</p><p> unchanged <em>text</em> </p>")
+    original = epub_bytes(replace={"OEBPS/text/one.xhtml": html.encode()})
+    path = tmp_path / "synthetic.epub"
+    path.write_bytes(original)
+    with ZipFile(path) as archive:
+        document = extract(archive.read("OEBPS/text/one.xhtml"))
+    assert [unit.source_text for unit in document.units] == ["Doc", paragraph, " unchanged <em>text</em> "]
+    unit = document.units[1]
+    parts = unit.content.protected_parts
+    assert len(parts) == special.count("<") + left.count("<") + right.count("<")
+    for part in parts:
+        assert part.kind == "markup"
+    template = html_unit_template(unit)
+    assert "page 12" not in template and "The quick " in template and " brown fox jumps." in template
+    if not left.startswith("<") and special == "<!-- page 12 -->":
+        assert template == "The quick __AYVU_TAG_0__ brown fox jumps."
+        assert unit.source_text[parts[0].start:parts[0].end] == special
+    assert path.read_bytes() == original

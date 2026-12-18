@@ -10,7 +10,8 @@ EPUB 3 books may list remote resources such as audio or fonts; Ayvu does not fet
 ## Highlights
 
 - **Structure-preserving translation:** whole paragraphs, headings and list items are translated, and
-  inline tags such as `em`, `strong` and links survive through placeholders.
+  inline tags such as `em`, `strong` and links survive through placeholders. A comment in the middle of a
+  paragraph stays in place without splitting the sentence.
 - **Resumable and cached:** every translated segment is cached in SQLite, so an interrupted book
   resumes where it stopped and a repeated text is never requested twice.
 - **Durable projects:** each book becomes a local project with jobs, artifacts and provenance, so you

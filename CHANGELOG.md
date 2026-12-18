@@ -9,6 +9,10 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Um comentário ou instrução de processamento no meio de um parágrafo não divide mais a frase em dois trechos
+  traduzidos sem contexto (#452). Ele fica protegido dentro do trecho e volta ao mesmo lugar; comentários entre
+  blocos continuam iguais. Só esses parágrafos são pedidos de novo ao tradutor; os demais seguem vindo do cache.
+
 - Blocos de código (`<pre>`) mantêm o recuo no livro traduzido (#447). Em código com realce de sintaxe, o recuo fica em
   trechos só de espaços entre os `<span>`, e o leitor XML os reduzia a um caractere: o código saía sem recuo (e um
   Python, por exemplo, deixava de ser válido). Os textos traduzidos não mudam.

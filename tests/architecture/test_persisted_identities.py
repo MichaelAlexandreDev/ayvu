@@ -44,6 +44,7 @@ from ayvu.knowledge.cache import identity_values as cache_identity
 from ayvu.knowledge.cache.entries import source_content_digest
 from ayvu.projects.profiles import model as project_profiles
 from ayvu.content import model as content
+from ayvu.formats.epub import html_structure
 from ayvu.knowledge.cache import legacy_format
 from ayvu.translation.context import model as translation_context
 from ayvu.translation import raw_results as translation_raw_results
@@ -103,12 +104,14 @@ def test_no_new_dotted_ayvu_tag_appears_without_being_pinned_here():
     ("provider_network NETWORK_DECISION_VERSION", provider_network.NETWORK_DECISION_VERSION),
     ("cache_identity CACHE_IDENTITY_VERSION", cache_identity.CACHE_IDENTITY_VERSION),
     ("project_profiles SCHEMA_VERSION", project_profiles.SCHEMA_VERSION),
+    ("html HTML_SEGMENTER_VERSION", html_structure.HTML_SEGMENTER_VERSION),
 ])
 def test_identity_versions_are_unchanged(name, value):
     expected = {
         "content IDENTITY_VERSION": 1, "translation_plan PLAN_SCHEMA_VERSION": 1,
         "provider_network NETWORK_DECISION_VERSION": 1, "cache_identity CACHE_IDENTITY_VERSION": 2,
         "project_profiles SCHEMA_VERSION": 1,
+        "html HTML_SEGMENTER_VERSION": 2,  # #452, on purpose: block comments no longer split units
     }[name]
     assert value == expected, f"{name} is part of persisted identities"
 
