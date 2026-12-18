@@ -9,6 +9,9 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- Um glossário grande não deixa mais a tradução lenta (#457). Acima de 500 termos, cada trecho preparava de novo todos
+  os termos: com 1000, eram cerca de 67 ms por trecho, agora 1 ms. O texto traduzido não muda.
+
 - Um comentário ou instrução de processamento no meio de um parágrafo não divide mais a frase em dois trechos
   traduzidos sem contexto (#452). Ele fica protegido dentro do trecho e volta ao mesmo lugar; comentários entre
   blocos continuam iguais. Só esses parágrafos são pedidos de novo ao tradutor; os demais seguem vindo do cache.

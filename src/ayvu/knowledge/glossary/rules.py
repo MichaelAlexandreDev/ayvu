@@ -4,6 +4,7 @@ import json
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 
@@ -129,7 +130,7 @@ class Glossary:
 
     def apply_with_usage(self, text: str) -> GlossaryApplication:
         usage = GlossaryUsage()
-        replace_entries = [entry for entry in self._ordered_entries() if entry.replacement is not None]
+        replace_entries = [(entry, pattern) for entry, pattern, _ in self._patterns if entry.replacement is not None]
         if not replace_entries:
             usage.merge(self.scan_output(text))
             return GlossaryApplication(text=text, usage=usage)
@@ -137,10 +138,9 @@ class Glossary:
         # Select spans in the original text, retaining global longest-first priority.
         occupied = bytearray(len(text))
         replacements = []
-        for entry in replace_entries:
+        for entry, pattern in replace_entries:
             if not entry.term or entry.replacement is None:
                 continue
-            pattern = _term_pattern(entry.term, entry.case_sensitive)
             position = 0
             while match := pattern.search(text, position):
                 start, end = match.span()
@@ -162,22 +162,27 @@ class Glossary:
     def forbidden_terms_in(self, text: str) -> list[str]:
         return [
             entry.term
-            for entry in self._ordered_entries()
-            if entry.rule == GLOSSARY_RULE_FORBIDDEN and _term_pattern(entry.term, entry.case_sensitive).search(text)
+            for entry, pattern, _ in self._patterns
+            if entry.rule == GLOSSARY_RULE_FORBIDDEN and pattern.search(text)
         ]
 
     def scan_output(self, text: str) -> GlossaryUsage:
         usage = GlossaryUsage()
-        for entry in self._ordered_entries():
-            required_output = entry.required_output
-            if required_output is not None:
-                usage.record_required_present(entry.term, _count_term(required_output, text, entry.case_sensitive))
+        for entry, pattern, output_pattern in self._patterns:
+            if output_pattern is not None:
+                usage.record_required_present(entry.term, len(output_pattern.findall(text)))
             if entry.rule == GLOSSARY_RULE_FORBIDDEN:
-                usage.record_forbidden_found(entry.term, _count_term(entry.term, text, entry.case_sensitive))
+                usage.record_forbidden_found(entry.term, len(pattern.findall(text)))
         return usage
 
-    def _ordered_entries(self) -> list[GlossaryEntry]:
-        return sorted(self.entries, key=lambda entry: len(entry.term), reverse=True)
+    @cached_property
+    def _patterns(self) -> tuple[tuple[GlossaryEntry, re.Pattern[str], re.Pattern[str] | None], ...]:
+        """Each rule, longest term first, with its term and required-output patterns, compiled once (#457)."""
+        return tuple(
+            (entry, _term_pattern(entry.term, entry.case_sensitive),
+             None if entry.required_output is None else _term_pattern(entry.required_output, entry.case_sensitive))
+            for entry in sorted(self.entries, key=lambda entry: len(entry.term), reverse=True)
+        )
 
     def __bool__(self) -> bool:
         return bool(self.entries)
@@ -361,10 +366,6 @@ def _add_count(counts: dict[str, int], term: str, count: int) -> None:
 def _merge_counts(target: dict[str, int], source: Mapping[str, int]) -> None:
     for term, count in source.items():
         _add_count(target, term, count)
-
-
-def _count_term(term: str, text: str, case_sensitive: bool = False) -> int:
-    return len(_term_pattern(term, case_sensitive).findall(text))
 
 
 def _term_pattern(term: str, case_sensitive: bool = False) -> re.Pattern[str]:

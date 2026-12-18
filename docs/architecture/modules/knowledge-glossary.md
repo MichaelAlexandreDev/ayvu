@@ -82,6 +82,10 @@ false or absent; only true adds `case_sensitive: true` to the entry's identity.
 Native provider terminology therefore gets a different identity when sensitivity
 changes. The pipeline revision and persisted identity schema remain unchanged.
 
+The patterns of the ordered rules and of their required output are compiled on first use and kept on the glossary
+instance, so the cost per unit follows the text (#457). They are not part of the glossary's value or of its effective
+reference; matching and cache identities are unchanged.
+
 ## Enforced contracts
 
 - [`tests/knowledge/glossary/test_glossary_catalog_commands.py`](../../../tests/knowledge/glossary/test_glossary_catalog_commands.py)
