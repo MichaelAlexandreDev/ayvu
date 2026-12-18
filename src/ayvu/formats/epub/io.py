@@ -58,7 +58,8 @@ class _RemoteTolerantReader(epub.EpubReader):
         super()._load_manifest()
 
 
-def _read_book(path: Path) -> epub.EpubBook:
+def read_book(path: Path) -> epub.EpubBook:
+    """Open a book with ebooklib, leaving out manifest items that live outside it (#451)."""
     try:
         return epub.read_epub(str(path))
     except KeyError:
@@ -74,7 +75,7 @@ def _read_book(path: Path) -> epub.EpubBook:
 
 def inspect_epub(path: str | Path) -> EpubInfo:
     epub_path = Path(path)
-    book = _read_book(epub_path)
+    book = read_book(epub_path)
     title = _first_metadata(book, "DC", "title")
     language = _first_metadata(book, "DC", "language")
     authors = [entry[0] for entry in book.get_metadata("DC", "creator")]
@@ -122,7 +123,7 @@ def preview_documents(input_path: str | Path, *, translate_metadata: bool = Fals
                       selection: ChapterSelection | None = None) -> list[SelectedChapter]:
     """Use the v1 document order, limiting before selection; metadata is separate."""
     source_path = Path(input_path)
-    book = _read_book(source_path)
+    book = read_book(source_path)
     opf_archive_path = _get_opf_archive_path(source_path)
     opf_base_path = _opf_base_path(opf_archive_path)
 
@@ -149,7 +150,7 @@ def extract_markdown(input_path: str | Path, output_dir: str | Path) -> list[Pat
     source_path = Path(input_path)
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
-    book = _read_book(source_path)
+    book = read_book(source_path)
     written: list[Path] = []
 
     for index, item in enumerate(book.get_items_of_type(ITEM_DOCUMENT), start=1):

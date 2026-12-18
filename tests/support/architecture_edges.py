@@ -64,7 +64,7 @@ ALLOWED_INTERNAL_EDGES = {
       'composition.cli', 'interfaces.cli.contracts', 'interfaces.cli.render', 'preferences.model')),
       ('options', 'network.policy'), ('render', 'providers.discovery'), *(('report', b) for b in ('composition.cli', 'interfaces.cli.contracts', 'interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')), *(('output', b) for b in ('composition.cli', 'interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')))),
     ('ayvu.composition.cli', 'ayvu.composition.builders.reports'),
-    ('ayvu.formats.epub.io', 'ayvu.formats.epub.html_structure'), ('ayvu.formats.epub.validation', 'ayvu.formats.epub.html_structure'),
+    ('ayvu.formats.epub.io', 'ayvu.formats.epub.html_structure'), ('ayvu.formats.epub.validation', 'ayvu.formats.epub.html_structure'), ('ayvu.formats.epub.validation', 'ayvu.formats.epub.io'),
     ("ayvu.composition.builders.providers", "ayvu.providers.errors"),
     ("ayvu.translation.preflight", "ayvu.translation.errors"),
     ("ayvu.translation.batch_output", "ayvu.translation.errors"),

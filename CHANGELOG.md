@@ -23,7 +23,8 @@ lancadas e secoes versionadas quando uma release for publicada.
   nunca envia nada, foram corrigidos.
 
 - EPUB 3 com áudio, vídeo ou fonte remota no manifesto passa pela verificação inicial; esses recursos
-  não são baixados. Antes, o livro era recusado como ilegível (#451).
+  não são baixados. Antes, o livro era recusado como ilegível (#451). A validação do livro
+  traduzido também aceita esses recursos, em vez de avisar que não conseguiu abrir o arquivo.
 
 - Chamadas remotas não são mais reenviadas quando a conexão cai depois do envio (#449): a entrega fica
   desconhecida e a reserva inteira continua contada no teto de custo. POSTs só repetem falhas comprovadas
