@@ -62,7 +62,7 @@ ALLOWED_INTERNAL_EDGES = {
       ('app', 'interfaces.cli.commands.review'), ('app', 'interfaces.cli.settings'), *(('commands.review', b) for b in (
       'composition.cli', 'interfaces.cli.render', 'interfaces.cli.settings', 'review.application')), *(('settings', b) for b in (
       'composition.cli', 'interfaces.cli.contracts', 'interfaces.cli.render', 'preferences.model')),
-      ('options', 'network.policy'), ('render', 'providers.discovery'), *(('report', b) for b in ('composition.cli', 'interfaces.cli.contracts', 'interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')), *(('output', b) for b in ('interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')))),
+      ('options', 'network.policy'), ('render', 'providers.discovery'), *(('report', b) for b in ('composition.cli', 'interfaces.cli.contracts', 'interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')), *(('output', b) for b in ('composition.cli', 'interfaces.cli.render', 'interfaces.cli.settings', 'preferences.model')))),
     ('ayvu.composition.cli', 'ayvu.composition.builders.reports'),
     ('ayvu.formats.epub.io', 'ayvu.formats.epub.html_structure'), ('ayvu.formats.epub.validation', 'ayvu.formats.epub.html_structure'),
     ("ayvu.composition.builders.providers", "ayvu.providers.errors"),
@@ -348,7 +348,7 @@ ALLOWED_INTERNAL_EDGES = {
        "translation.document_contracts", "translation.plan", "translation.resume_reuse",
        "translation.stages.memory_retrieval",)),
     *(("ayvu.composition.cli", f"ayvu.{name}") for name in (
-       "composition.builders.cache_admin", "composition.builders.content",
+       "composition.builders.cache_admin", "composition.builders.content", "composition.builders.transient_publication",
        "composition.builders.glossary", "composition.builders.providers", "composition.builders.review",
        "review.local_files", "composition.builders.translate_batch",
        "composition.builders.translate_project", "kernel.failures", "kernel.values", "library.adapters",

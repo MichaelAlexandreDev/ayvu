@@ -164,6 +164,10 @@ uv run ayvu translate book.epub \
   --output book-pt.epub
 ```
 
+A destination that refers to the original EPUB is refused before translation, even with `--overwrite`.
+Choose a different path with `--output`, or a different folder with `--output-dir` for a batch.
+For a preview, choose a different preview folder in Settings.
+
 In **common mode**, if the output already exists, Ayvu shows the computed path and lets you overwrite it,
 choose another name, or cancel without touching the existing file. To skip the question and overwrite
 directly:

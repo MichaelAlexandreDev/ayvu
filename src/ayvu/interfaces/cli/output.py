@@ -5,10 +5,11 @@ from pathlib import Path
 from typing import NoReturn
 import typer
 from .settings import _uses_internal_storage_defaults
+from ...composition.cli import output_alias_code
 from ...preferences import AyvuConfig
 from ...kernel import OutputPlan, UserMode, default_preview_books_dir, default_translated_books_dir
 
-from .render import console
+from .render import _print_expected_error, console
 
 
 EXISTING_OUTPUT_OVERWRITE_OPTION = "1"
@@ -66,7 +67,23 @@ def _prompt_output_path(default_path: Path) -> Path:
     return output_path
 
 
-def _resolve_existing_output_conflict(output_plan: OutputPlan, overwrite: bool, mode: UserMode) -> OutputPlan:
+def _refuse_source_output(source: Path, destination: Path, mode: UserMode,
+                          advice: str = "Escolha outra saída com --output.") -> None:
+    code = output_alias_code(source, destination)
+    if code == "output_is_source":
+        _print_expected_error("A saída é o próprio EPUB original, que o Ayvu nunca altera.",
+                              advice, mode, detail=code)
+        raise typer.Exit(code=1)
+    if code is not None:
+        _print_expected_error("Não foi possível confirmar que a saída é diferente do EPUB original.",
+                              "Escolha outra saída e tente novamente.", mode, detail=code)
+        raise typer.Exit(code=1)
+
+
+def _resolve_existing_output_conflict(output_plan: OutputPlan, overwrite: bool, mode: UserMode,
+                                      source: Path | None = None, advice: str = "Escolha outra saída com --output.") -> OutputPlan:
+    if source is not None:
+        _refuse_source_output(source, output_plan.path, mode, advice)
     if not output_plan.blocks_existing_file(overwrite):
         return output_plan
     if mode == UserMode.DEVELOPER:
@@ -78,7 +95,10 @@ def _resolve_existing_output_conflict(output_plan: OutputPlan, overwrite: bool, 
     if action == EXISTING_OUTPUT_OVERWRITE_OPTION:
         return output_plan
     if action == EXISTING_OUTPUT_RENAME_OPTION:
-        return output_plan.with_path(_prompt_available_output_path(output_plan.path))
+        renamed = output_plan.with_path(_prompt_available_output_path(output_plan.path))
+        if source is not None:
+            _refuse_source_output(source, renamed.path, mode, advice)
+        return renamed
 
     _cancel_existing_output(output_plan.path)
 

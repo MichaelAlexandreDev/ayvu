@@ -142,8 +142,8 @@ def _run_translation(
         batch_plan.revalidate()
     if confirm_output_location:
         output_plan = output_paths._confirm_default_output_location(output_plan, epub_path, mode=mode)
-    if batch_plan is None:
-        output_plan = output_paths._resolve_existing_output_conflict(output_plan, overwrite=overwrite, mode=mode)
+    output_plan = output_paths._resolve_existing_output_conflict(
+        output_plan, overwrite=overwrite or batch_plan is not None, mode=mode, source=epub_path)
     output_path = output_plan.path
     review_output_path = translate_options._resolve_review_output_path(
         review_output,

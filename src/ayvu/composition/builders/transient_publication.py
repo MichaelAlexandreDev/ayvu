@@ -12,13 +12,27 @@ from tempfile import NamedTemporaryFile
 from ...formats import AliasVerdict, FormatContext, FormatOperation, FormatOperationError, FormatCancelledError
 from ...formats.epub.adapter import epub_format_adapter
 from ...formats.epub.validation import validate_output_epub
-from ...formats.local import LocalOutputGuard
+from ...formats.local import LocalFormatSource, LocalOutputGuard
 from ...kernel import JobFailure, JobFailureFamily
 from ...translation import TranslationDryRunCancelled, TranslationExecutionError
 
 
 def _refuse(code):
     raise TranslationExecutionError(JobFailure(JobFailureFamily.RESOURCE, code))
+
+
+def _alias_code(verdict) -> str | None:
+    if verdict is AliasVerdict.DISTINCT:
+        return None
+    return "output_is_source" if verdict is AliasVerdict.SAME else "output_alias_unknown"
+
+
+def output_alias_code(source: Path, destination: Path) -> str | None:
+    """Apply the publication guard's identity rules while the output is planned, before any other work."""
+    try:
+        return _alias_code(LocalOutputGuard(destination).verdict(LocalFormatSource(source)))
+    except Exception:
+        return _alias_code(AliasVerdict.UNKNOWN)
 
 
 class LocalTransientPublication:
@@ -33,9 +47,8 @@ class LocalTransientPublication:
         _refuse("preview_publication_failed")
 
     def _check(self, source, cancellation):
-        verdict = LocalOutputGuard(self.destination).verdict(source)
-        if verdict is not AliasVerdict.DISTINCT:
-            _refuse("output_is_source" if verdict is AliasVerdict.SAME else "output_alias_unknown")
+        if code := _alias_code(LocalOutputGuard(self.destination).verdict(source)):
+            _refuse(code)
         if self.destination.exists() and not self.overwrite:
             _refuse("output_exists")
         if cancellation is not None and cancellation.checkpoint("engine_before_publication") is not None:

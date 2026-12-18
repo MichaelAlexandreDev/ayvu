@@ -20,7 +20,7 @@ from ..library import LibraryService
 from ..translation.preflight import run_translation_preflight as _preflight, run_local_translation_preflight as _local_preflight
 from ..translation.preflight import check_book_resources
 from .builders import checkpoint, llm, project_resolution, remote, remote_consent, selection, usage, work_profile_generation
-from .builders import style_samples, translation_preparation
+from .builders import style_samples, transient_publication, translation_preparation
 from ..translation import ContinuationTicket, TranslateObserver, TranslateProjectResult
 from ..translation import EngineObserver, TranslationReport, ProjectTranslationUnavailable
 from ..kernel import JobWarning, OutputPlan, TranslationOptions
@@ -385,3 +385,7 @@ def automatic_performance(**configuration):
     from .builders.performance import automatic_performance as tune
 
     return tune(**configuration)
+
+
+def output_alias_code(source: Path, destination: Path) -> str | None:
+    return transient_publication.output_alias_code(source, destination)

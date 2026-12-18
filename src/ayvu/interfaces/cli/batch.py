@@ -83,11 +83,7 @@ def _run_batch_translation(
     intents = []
     try:
         for epub_path in epub_paths:
-            output_plan = OutputPlan.for_translation(
-                epub_path, None, LanguagePair(source or "", target_language), dry_run=dry_run,
-                default_dir=resolved_output_dir,
-            )
-            output_plan = output_paths._resolve_existing_output_conflict(output_plan, overwrite=overwrite, mode=mode)
+            output_plan = _batch_output_plan(epub_path, source, target_language, dry_run, resolved_output_dir, overwrite, mode)
             intents.append(batch_output_intent(
                 epub_path, output_plan, report_dir, reports._report_stem_for(epub_path, target_language),
                 reports._missing_stem_for(epub_path, target_language) if cache_only else None,
@@ -240,3 +236,10 @@ def _print_batch_summary(results: list[BatchTranslationResult]) -> None:
             _display_optional_path(result.report_path),
         )
     console.print(table)
+
+
+def _batch_output_plan(epub_path, source, target, dry_run, output_dir, overwrite, mode):
+    output_plan = OutputPlan.for_translation(
+        epub_path, None, LanguagePair(source or "", target), dry_run=dry_run, default_dir=output_dir)
+    return output_paths._resolve_existing_output_conflict(
+        output_plan, overwrite=overwrite, mode=mode, source=epub_path, advice="Escolha outra pasta com --output-dir.")
