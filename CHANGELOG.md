@@ -43,6 +43,14 @@ lancadas e secoes versionadas quando uma release for publicada.
 - Os erros da verificação inicial de EPUB e cache mostram códigos curtos em vez de caminhos privados e mensagens
   internas de exceção (#454).
 
+- O glossário aplica cada regra apenas ao texto original da tradução, inclusive ao reutilizar o cache (#456).
+  Com `cat → dog` e `dog → cão`, `the cat and the dog` vira `the dog and the cão`, com uma aplicação
+  de cada regra. O campo opcional `case_sensitive: true` distingue `US` de `us`; sem ele, o comportamento
+  continua sem diferenciar caixa. Entradas que diferem só por maiúsculas/minúsculas são recusadas com
+  `duplicate-case-term`, a menos que todas tenham `case_sensitive: true`: remova ou unifique as duplicatas.
+  A etapa de pós-processamento sobe para versão 2, preservando as referências antigas de glossários e o
+  reaproveitamento das traduções brutas no cache.
+
 - Um crash durante a gravação do cache não o trava mais (#445). Um journal deixado por `kill -9` ou falta de energia
   fazia toda tradução seguinte recusar o cache como `cache_foreign`, sem saída. Agora a próxima tradução desfaz a
   gravação interrompida e reaproveita o cache. Um cache danificado de fato é informado como `cache_corrupt`, com o

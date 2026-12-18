@@ -198,6 +198,7 @@ def _save_guided_glossary(repository, path: Path, glossary: tuple[GlossaryEntry,
 
 
 _GLOSSARY_STATUS = {
+    "duplicate-case-term": "terms that differ only by case",
     "invalid": "invalid file",
     "oversized": "too large",
     "unsafe-link": "link, not accepted",
@@ -206,6 +207,7 @@ _GLOSSARY_STATUS = {
 
 
 _GLOSSARY_FAILURES = {
+    "duplicate-case-term": "some terms differ only by case. Remove or merge them, or mark every one of them case_sensitive.",
     "invalid": "the file is not a valid glossary.",
     "oversized": "the file is above the glossary limits.",
     "unsafe-link": "links are not accepted in the glossary folder.",

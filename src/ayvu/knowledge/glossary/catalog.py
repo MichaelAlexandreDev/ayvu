@@ -46,6 +46,7 @@ class Entry:
     rule: str
     translation: str | None = None
     required: bool = False
+    case_sensitive: bool = False
 
 
 @dataclass(frozen=True, repr=False)
@@ -85,7 +86,7 @@ def _invoke(method: Callable[..., Result], *args: object) -> Result:
             allowed = {'invalid', 'invalid-reference', 'invalid-revision', 'oversized',
                        'catalog-too-large', 'unsafe-link', 'unsafe-multilink', 'unsafe-root',
                        'stale-revision', 'missing', 'already-exists', 'cancelled',
-                       'unsupported', 'io-error', 'internal'}
+                       'unsupported', 'io-error', 'internal', 'duplicate-case-term'}
             return Result(failure=result.failure if result.failure in allowed else 'internal', outcome='failed')
         return result
     except Exception:
@@ -105,8 +106,8 @@ def read_glossary(repository: GlossaryRepository, reference: GlossaryReference, 
 def create_glossary(repository: GlossaryRepository, reference: GlossaryReference, entries: tuple[Entry, ...], cancel: Callable[[], bool] | None = None) -> Result:
     if not isinstance(reference, GlossaryReference):
         return Result(failure='invalid-reference', outcome='failed')
-    if not _valid_entries(entries):
-        return Result(failure='invalid', outcome='failed')
+    if failure := _entry_failure(entries):
+        return Result(failure=failure, outcome='failed')
     return _invoke(repository.create, reference, entries, cancel)
 
 
@@ -115,9 +116,21 @@ def update_glossary(repository: GlossaryRepository, reference: GlossaryReference
         return Result(failure='invalid-reference', outcome='failed')
     if not isinstance(expected_revision, str) or not re.fullmatch(r'[0-9a-f]{64}', expected_revision):
         return Result(failure='invalid-revision', outcome='failed')
-    if not _valid_entries(entries):
-        return Result(failure='invalid', outcome='failed')
+    if failure := _entry_failure(entries):
+        return Result(failure=failure, outcome='failed')
     return _invoke(repository.update, reference, entries, expected_revision, cancel)
+
+
+def _entry_failure(entries: object) -> str | None:
+    if not _valid_entries(entries):
+        return 'invalid'
+    seen: dict[str, bool] = {}
+    for e in entries:  # only case-sensitive terms may differ by case
+        key = e.term.casefold()
+        if key in seen and not (seen[key] and e.case_sensitive):
+            return 'duplicate-case-term'
+        seen[key] = seen.get(key, True) and e.case_sensitive
+    return None
 
 
 def _valid_entries(entries: object) -> bool:
@@ -127,7 +140,7 @@ def _valid_entries(entries: object) -> bool:
     for e in entries:
         if (type(e) is not Entry or not isinstance(e.term, str) or not e.term
                 or e.term.strip() != e.term or len(e.term) > LIMITS.term_chars
-                or e.term in seen or type(e.required) is not bool
+                or e.term in seen or type(e.required) is not bool or type(e.case_sensitive) is not bool
                 or e.rule not in ('translate', 'preserve', 'forbidden')
                 or (e.rule == 'translate' and (not isinstance(e.translation, str)
                     or len(e.translation) > LIMITS.translation_chars))

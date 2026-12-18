@@ -35,6 +35,40 @@ It also accepts explicit rules per term:
 - **`required: true`**, on `translate` or `preserve` rules, means the expected term must appear in the
   translated output.
 - **`forbidden`** marks terms that must not appear in the output.
+- **`case_sensitive: true`**, on any rule, requires exact letter case. The default is false.
+
+## Matching rules
+
+Rules match the original translated text, including text reused from cache. Longer terms
+take priority over shorter overlapping terms; entry order breaks equal-length ties.
+Each span is replaced at most once: with `{"cat": "dog", "dog": "cão"}`,
+`the cat and the dog` becomes `the dog and the cão`. Replacement text is never
+processed by another rule. Required and forbidden terms are checked in the final output.
+
+Matching uses Unicode word guards at both ends: an adjacent letter, digit or underscore
+prevents a match. `cat` matches `(cat)` but not `catapult`, `cat2` or `_cat`.
+Accents matter: `café` does not match `cafe`. Unicode normalization is not performed,
+so composed and decomposed accents are distinct. Case is ignored by default using
+Python's Unicode case-insensitive matching. Replacements retain the existing adaptation:
+an uppercase match produces uppercase output; an initial-capital match capitalizes
+the first replacement character. This adaptation also applies to case-sensitive rules.
+
+To keep `US` from matching the pronoun `us`, edit your JSON entry to use:
+
+```json
+{"US": {"rule": "translate", "translation": "EUA", "case_sensitive": true}}
+```
+
+Use the advanced `--glossary` option or select that edited file in the catalog. The guided
+editor creates case-insensitive entries; it retains sensitivity on other existing entries.
+Case sensitivity also applies to required and forbidden checks. Entries differing only
+by letter case, such as `Rome` and `rome`, are refused on load/save with
+`duplicate-case-term` unless every one of them is case-sensitive, since otherwise one of them
+could never apply. Remove or consolidate the duplicates, or mark each of them
+`case_sensitive`; diagnostics do not include the terms.
+Existing glossaries keep their output except for chained replacements. Their effective
+references remain unchanged. Final-output identities use post-processing version 2;
+raw provider cache entries remain reusable without translating them again.
 
 When a glossary is used, the final report counts how many `translate` and `preserve` applications
 happened, including in texts that came from the cache. It also warns about required terms that are
@@ -98,8 +132,8 @@ glossaries. Even then, priority, conflict and report rules must be defined first
 
 Before sending each segment to the translator, Ayvu protects special terms: URLs, file paths, terminal
 commands, versions such as `v1.2.0`, inline code between backticks, placeholders and simple technical
-identifiers. These terms are restored before the glossary is applied and before the translation is saved
-to the cache.
+identifiers. These terms are restored before the raw translation is saved to the cache;
+the glossary is applied afterwards, including when that raw text is reused.
 
 Ordinary prose is never protected. A terminal command counts only at the start of a line, or when its first
 argument looks technical (an option, a path or a file name), and it stops at the end of the sentence: "she loved

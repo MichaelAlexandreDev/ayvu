@@ -49,7 +49,7 @@ LINGUISTIC_STAGES = (
     TextStage("provider_chunks"),
     TextStage("placeholder_restoration"),
     TextStage("raw_cache_write"),
-    TextStage("post_processing"),
+    TextStage("post_processing", 2),  # #456, on purpose: one-pass glossary matching and case-sensitive entries.
 )
 _POST_PROCESSING_STAGES = frozenset({"post_processing"})
 RAW_CACHE_STAGE_IDS = tuple(stage.stage_id for stage in LINGUISTIC_STAGES

@@ -55,6 +55,33 @@ normalized failures contain codes rather than the original filesystem or parser
 exception. Presentation may show local names and paths to the interactive user.
 These use cases perform no provider, cache, translation-memory or network work.
 
+## Matching and identity (#456)
+
+Rules select non-overlapping spans of the original text, in descending term length
+and then entry order. Replacements are assembled once and never matched again.
+Usage counts selected spans; required and forbidden checks scan the final output.
+Each term has Unicode word guards (`(?<!\w)` and `(?!\w)`): letters, digits and
+underscores prevent a match at either edge. Accents are significant; no Unicode
+normalization or accent folding takes place. Existing replacement case adaptation
+is retained, including for case-sensitive entries.
+
+Every rule accepts an optional boolean `case_sensitive`, defaulting to false.
+True uses exact case for matching and final-output checks. False uses Python's
+Unicode `re.IGNORECASE`. Case-fold-equivalent terms in one glossary are refused
+with the bounded code `duplicate-case-term` unless every one of them is case-sensitive (whatever
+their rule kinds), since a case-insensitive one would leave another unable to apply.
+Catalog validation and explicit loading/saving enforce this rule without reporting
+the terms in the duplicate diagnostic.
+
+D9 implementation decision for #456 (maintainer acceptance deferred to PR review):
+raise the `post_processing` stage from version 1 to 2. Raw provider text and its
+v2 cache identity stay reusable; the post-processing fingerprint changes so final
+outputs cannot claim the old semantics. No stored data is rewritten. Effective
+glossary references retain their existing canonical payload when sensitivity is
+false or absent; only true adds `case_sensitive: true` to the entry's identity.
+Native provider terminology therefore gets a different identity when sensitivity
+changes. The pipeline revision and persisted identity schema remain unchanged.
+
 ## Enforced contracts
 
 - [`tests/knowledge/glossary/test_glossary_catalog_commands.py`](../../../tests/knowledge/glossary/test_glossary_catalog_commands.py)

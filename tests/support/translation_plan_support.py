@@ -46,4 +46,4 @@ def plan(**changes):
 
 
 def bump(stage_id):
-    return tuple(replace(item, version=2) if item.stage_id == stage_id else item for item in LINGUISTIC_STAGES)
+    return tuple(replace(item, version=item.version + 1) if item.stage_id == stage_id else item for item in LINGUISTIC_STAGES)

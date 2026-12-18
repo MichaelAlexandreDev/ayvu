@@ -157,6 +157,8 @@ caches and private glossaries stay out of Git by default.
   command works right away.
 - Malformed XHTML may depend on the parser's behaviour.
 - Technical books usually need a glossary to keep terms consistent.
+- [Glossary rules](docs/guide/glossary.md) apply once to each original span, including cached text.
+  Set `case_sensitive: true` to distinguish `US` from `us`; case-only duplicates are refused unless all of them are case-sensitive.
 - The final quality depends on the translation server you use.
 
 ## License

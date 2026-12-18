@@ -15,7 +15,7 @@ try:
 except ImportError:  # No safe cross-process lock implementation on this platform.
     fcntl = None
 
-from .rules import Glossary, GlossaryEntry, glossary_to_dict, _parse_glossary_entries
+from .rules import Glossary, GlossaryEntry, GlossaryError, glossary_to_dict, _parse_glossary_entries
 from .catalog import CatalogItem, Entry, GlossaryReference, LIMITS, Result, Snapshot
 
 
@@ -60,11 +60,13 @@ def _entries(data: bytes) -> tuple[Entry, ...]:
         if not isinstance(obj, dict) or len(obj) > LIMITS.entries:
             raise ValueError()
         parsed = _parse_glossary_entries(obj)
-        result = tuple(Entry(e.term, e.rule, e.translation, e.required) for e in parsed)
+        result = tuple(Entry(e.term, e.rule, e.translation, e.required, e.case_sensitive) for e in parsed)
         _validate(result)
         return result
     except _Failure:
         raise
+    except GlossaryError as exc:
+        raise _Failure('duplicate-case-term' if str(exc) == 'duplicate-case-term' else 'invalid') from None
     except Exception:
         raise _Failure('invalid') from None
 
@@ -72,23 +74,26 @@ def _entries(data: bytes) -> tuple[Entry, ...]:
 def _validate(entries) -> None:
     if not isinstance(entries, tuple) or len(entries) > LIMITS.entries:
         raise _Failure('invalid')
-    seen = set()
+    seen: dict[str, bool] = {}
     for e in entries:
         if (not isinstance(e, Entry) or not isinstance(e.term, str) or not e.term
                 or e.term.strip() != e.term or len(e.term) > LIMITS.term_chars
-                or not isinstance(e.required, bool) or e.term in seen
+                or not isinstance(e.required, bool) or not isinstance(e.case_sensitive, bool)
                 or e.rule not in ('translate', 'preserve', 'forbidden')
                 or (e.rule == 'translate' and (not isinstance(e.translation, str) or len(e.translation) > LIMITS.translation_chars))
                 or (e.rule != 'translate' and e.translation is not None)
                 or (e.rule == 'forbidden' and e.required)):
             raise _Failure('invalid')
-        seen.add(e.term)
+        key = e.term.casefold()
+        if key in seen and not (seen[key] and e.case_sensitive):  # only case-sensitive terms may differ by case
+            raise _Failure('duplicate-case-term')
+        seen[key] = seen.get(key, True) and e.case_sensitive
 
 
 def _serialize(entries) -> bytes:
     _validate(entries)
     try:
-        glossary = Glossary(GlossaryEntry(e.term, e.rule, e.translation, e.required) for e in entries)
+        glossary = Glossary(GlossaryEntry(e.term, e.rule, e.translation, e.required, e.case_sensitive) for e in entries)
         data = (json.dumps(glossary_to_dict(glossary), ensure_ascii=False, indent=2) + '\n').encode('utf-8')
         if len(data) > LIMITS.serialized_bytes:
             raise _Failure('oversized')
@@ -234,7 +239,7 @@ class ManagedGlossaryRepository:
                             entries = _entries(data)
                             result.append(CatalogItem(ref, 'valid', len(entries)))
                         except _Failure as exc:
-                            result.append(CatalogItem(ref, str(exc) if str(exc) in ('invalid', 'oversized', 'unsafe-link', 'unsafe-multilink') else 'invalid'))
+                            result.append(CatalogItem(ref, str(exc) if str(exc) in ('invalid', 'oversized', 'unsafe-link', 'unsafe-multilink', 'duplicate-case-term') else 'invalid'))
                     return Result(tuple(result))
             except _Failure as exc:
                 if str(exc) == 'missing':

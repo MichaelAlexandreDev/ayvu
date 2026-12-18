@@ -181,3 +181,20 @@ def test_check_book_resources_accepts_remote_manifest_item(tmp_path):
     path.write_bytes(epub_bytes())
     check_book_resources(epub_path=path, cache_path=tmp_path / "cache.sqlite", glossary_path=None,
                          language_pair=LanguagePair(source="en", target="pt"), cache_check=accept_cache)
+
+
+def test_duplicate_glossary_fails_before_epub_and_provider_with_actionable_bounded_detail(tmp_path):
+    from ayvu.translation.preflight import run_local_translation_preflight
+    path = tmp_path / "duplicates.json"
+    path.write_text('{"Rome":"Roma","rome":"cidade"}')
+    with pytest.raises(PreflightError) as error:
+        run_local_translation_preflight(
+            epub_path=tmp_path / "missing.epub", glossary_path=path,
+            language_pair=LanguagePair("en", "pt"), translator_name="libretranslate",
+            url="http://localhost:5000", timeout=1, retries=0, requests_per_second=None,
+            retry_backoff=0, retry_backoff_max=0, estimate_only=True,
+        )
+    assert error.value.detail == "duplicate-case-term"
+    assert error.value.summary == "O glossário contém termos que diferem só por maiúsculas e minúsculas."
+    assert error.value.next_step == "Remova ou unifique as entradas duplicadas e tente novamente."
+    assert "Rome" not in str(error.value) and str(tmp_path) not in str(error.value)

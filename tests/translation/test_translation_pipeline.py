@@ -23,7 +23,8 @@ from tests.support.translation_pipeline_support import PAIR, Provider, ROOT, fac
 def test_stage_identities_and_order_are_stable():
     assert ALL == ['unit_whitespace', 'exact_reuse', 'legacy_fuzzy_reuse', 'execution_gates', 'protection', 'provider_chunks',
                    'placeholder_restoration', 'raw_cache_write', 'post_processing']
-    assert {stage.version for stage in LEGACY_TEXT_STAGES} == {1}
+    # #456, on purpose: only glossary post-processing changes; raw cache stages stay stable.
+    assert [(stage.stage_id, stage.version) for stage in LEGACY_TEXT_STAGES if stage.version != 1] == [('post_processing', 2)]
 
 
 def test_a_provider_translation_passes_every_stage_in_order():

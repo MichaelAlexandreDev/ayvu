@@ -151,3 +151,22 @@ def test_real_non_idempotent_glossary_rules_over_production_stores(env, tmp_path
     assert third.units[0].retrieval_suggestions[0].decision.reason == 'pipeline_pin_mismatch'
     assert not third.units[0].retrieval_suggestions[0].decision.reviewed
     assert env.repo.get(stored.revision_id, scopes=(PROJECT_SCOPE,)) == stored
+
+
+def test_single_pass_glossary_applies_to_raw_sqlite_cache(env, tmp_path):
+    from ayvu.knowledge.glossary import effective_glossary_reference, load_glossary
+    path = tmp_path / 'chain.json'
+    path.write_text('{"cat":"dog","dog":"cão"}', encoding='utf-8')
+    glossary = load_glossary(path)
+    pipeline = Pipeline(env, tmp_path, glossary=glossary.apply_with_usage)
+    pipeline.plan = replace(pipeline.plan, glossary_ref=effective_glossary_reference(glossary))
+    pipeline.provider.plan = pipeline.plan
+    pipeline.provider.respond = lambda text: 'the cat and the dog'
+    first = pipeline.run(doc('A synthetic sentence'), memory=False)
+    cached_document = epub_document(logical_key='cached.xhtml', units=[unit('body/p[0]', 'A synthetic sentence')])
+    second = pipeline.run(cached_document, memory=False)
+    assert first.units[0].source is UnitSource.PROVIDER
+    assert second.units[0].source is UnitSource.EXACT_CACHE
+    assert first.units[0].text == second.units[0].text == 'the dog and the cão'
+    assert second.units[0].glossary_usage.applied_terms == {'cat': 1, 'dog': 1}
+    assert len(pipeline.provider.requests) == 1
