@@ -169,7 +169,7 @@ def test_preflight_reports_epub_failure(monkeypatch, tmp_path):
             dry_run=False, cache_check=accept_cache)
 
     assert error.value.summary == "Não foi possível ler o EPUB informado."
-    assert "bad epub" in error.value.detail
+    assert error.value.detail == "source_unreadable"
     assert "EPUB válido e legível" in error.value.next_step
 
 

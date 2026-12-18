@@ -2,6 +2,10 @@
 
 ## The translation cache
 
+If the preflight cannot create or write the checked cache, it reports `cache_not_writable` without
+showing the cache path or system error. Choose a writable path with `--cache` or adjust folder permissions.
+EPUB read failures similarly report a short reason code without the path or parser exception.
+
 Translations are stored in SQLite. If the process is interrupted, run the same command again with the same
 cache file:
 

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..formats.epub.io import inspect_epub
+from ..formats.epub.archive import EpubArchive, EpubArchiveError
 from ..knowledge.glossary import Glossary, GlossaryError, load_glossary
 from ..providers.session import CliProviderSession
 from ..providers import DiscoveryOutcome
@@ -243,7 +244,7 @@ def _check_cache(cache_path: Path, cache_check: Callable[[Path], None]) -> None:
         raise PreflightError(
             "Não foi possível criar ou escrever o cache.",
             "Escolha um caminho de cache com permissão de escrita usando --cache, ou ajuste as permissões da pasta do cache.",
-            detail=f"Cache em {cache_path}: {exc}",
+            detail="cache_not_writable",
         ) from exc
 
 
@@ -251,10 +252,18 @@ def _check_epub(epub_path: Path) -> None:
     try:
         inspect_epub(epub_path)
     except Exception as exc:
+        code = "source_unreadable"
+        try:
+            with epub_path.open("rb") as stream, EpubArchive(stream):
+                pass
+        except EpubArchiveError as error:
+            code = str(error)
+        except Exception:
+            pass
         raise PreflightError(
             "Não foi possível ler o EPUB informado.",
             "Confirme que o arquivo é um EPUB válido e legível e tente novamente.",
-            detail=f"{epub_path}: {exc}",
+            detail=code,
         ) from exc
 
 

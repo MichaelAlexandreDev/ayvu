@@ -255,6 +255,7 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.artifacts.destination", "ayvu.artifacts.service"),
     ("ayvu.artifacts.destination", "ayvu.artifacts.store"),
     ("ayvu.translation.preflight", "ayvu.formats.epub.io"),
+    ("ayvu.translation.preflight", "ayvu.formats.epub.archive"),
     ("ayvu.translation.preflight", "ayvu.knowledge.glossary.rules"),
     ("ayvu.translation.preflight", "ayvu.providers.libretranslate.client"),
     ("ayvu.translation.pipeline", "ayvu.translation.chunking"),

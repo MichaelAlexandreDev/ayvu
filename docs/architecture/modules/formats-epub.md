@@ -1,5 +1,8 @@
 # EPUB format
 
+Translation preflight reports the archive reader's bounded reason code on EPUB read failures, and
+`cache_not_writable` for cache write failures, without paths or underlying exception text.
+
 The accepted scope and limits are recorded in the [decision](../decisions/epub-format.md).
 
 The contract below preserves the implementation stage recorded in #144;
