@@ -216,7 +216,7 @@ previous selectors. There is no Desktop retrieval consumer today.
 
 | Use case | Helpers |
 | --- | --- |
-| `AYVU-UC-002`, `AYVU-UC-003`, `AYVU-UC-004`, `AYVU-UC-005`, `AYVU-UC-006`, `AYVU-UC-007` | `_selected_network_policy`, `_print_network_selection` |
+| `AYVU-UC-002`, `AYVU-UC-003`, `AYVU-UC-004`, `AYVU-UC-005`, `AYVU-UC-006`, `AYVU-UC-007` | `_selected_network_policy`, `_print_network_selection`, `check_root_placement`, `PlacementCommand` |
 
 Inventory of all symbols defined by presentation, checked by the
 same #123 matrix test. Each group below references the service
@@ -332,3 +332,8 @@ job stops at its cap (`cost_budget_reached`). The usage contract is `docs/archit
 The root `--no-batch` (#410), invocation-scoped and never saved like `--max-cost`, is carried by
 `options._invocation_no_batch` into the book request (`no_batch`) for `translate`, its dry run and `resume`;
 composition then keeps one unit per request for an LLM translator.
+
+`options.check_root_placement` (#455) runs first in the root callback. With a subcommand it refuses the root options that
+only serve `--preview` (`--translator`, `--model`, `--url`, `--preview`) with exit 2, and warns on stderr about a root
+translation option the subcommand does not use. `options.PlacementCommand` adds "goes before the command" to the parser's
+"No such option" error for root-only options and keeps its suggestions. Neither message repeats a typed value.

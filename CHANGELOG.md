@@ -13,6 +13,12 @@ lancadas e secoes versionadas quando uma release for publicada.
   traduzidos sem contexto (#452). Ele fica protegido dentro do trecho e volta ao mesmo lugar; comentários entre
   blocos continuam iguais. Só esses parágrafos são pedidos de novo ao tradutor; os demais seguem vindo do cache.
 
+- Uma opção no lugar errado não é mais ignorada em silêncio (#455). `ayvu --translator ollama translate livro.epub`
+  traduzia com outro tradutor; agora `--translator`, `--model`, `--url` e `--preview` antes de um comando são recusadas,
+  e a mensagem diz se a opção vai depois dele. `--max-cost`, `--no-batch`, `--style` e `--style-note` depois de
+  `translate` ou `resume` explicam que vão antes do comando, e a ajuda dos dois também. Antes de um comando que não as
+  usa, como `inspect`, elas geram um aviso.
+
 - Blocos de código (`<pre>`) mantêm o recuo no livro traduzido (#447). Em código com realce de sintaxe, o recuo fica em
   trechos só de espaços entre os `<span>`, e o leitor XML os reduzia a um caractere: o código saía sem recuo (e um
   Python, por exemplo, deixava de ser válido). Os textos traduzidos não mudam.

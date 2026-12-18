@@ -85,3 +85,45 @@ def parse_max_cost(value: str | None) -> int | None:
         return micro_usd(value.strip())
     except ProviderSetupError:
         raise typer.BadParameter("use an amount in US dollars, such as 2.50") from None
+
+
+# Options whose effects are restricted to particular command paths.
+_ROOT_USES = {
+    "--max-cost": {"translate", "resume", "ai-review", "perfil"},
+    "--no-batch": {"translate", "resume"},
+    "--style": {"translate", "resume"},
+    "--style-note": {"translate", "resume"},
+    "--consent-remote": {"translate", "resume", "ai-review", "perfil"},
+}
+
+
+class PlacementCommand(typer.core.TyperCommand):
+    """Keep Click's error and suggestions while adding root placement guidance."""
+
+    def parse_args(self, ctx, args):
+        try:
+            return super().parse_args(ctx, args)
+        except typer.TyperException as error:
+            option = getattr(error, "option_name", None)  # only the "No such option" error has one
+            if option == "--mode" or ctx.info_name in _ROOT_USES.get(option, set()):
+                value = "" if option in {"--no-batch", "--consent-remote"} else " 1" if option == "--max-cost" else " VALOR"
+                error.message += f". Use antes do comando: ayvu {option}{value} {ctx.info_name} ..."
+            raise
+
+
+def check_root_placement(ctx):
+    """Refuse ignored preview settings and warn about unused translation controls."""
+    command = ctx.invoked_subcommand
+    if command is None:
+        return
+    target = ctx.command.get_command(ctx, command)
+    available = {opt for param in target.params for opt in getattr(param, "opts", ())}
+    for name, option in (("translator_name", "--translator"), ("model", "--model"),
+                         ("url", "--url"), ("preview", "--preview")):
+        if ctx.get_parameter_source(name).name == "COMMANDLINE":
+            detail = f"use {option} depois de {command}" if option in available else f"{command} não aceita {option}"
+            raise typer.BadParameter(f"{option} na raiz é só para preview; {detail}.")
+    unused = [option for option, commands in _ROOT_USES.items()
+              if command not in commands and ctx.get_parameter_source(option[2:].replace("-", "_")).name == "COMMANDLINE"]
+    if unused:
+        typer.echo(f"Aviso: {', '.join(unused)} sem efeito em {command}.", err=True)
