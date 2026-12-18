@@ -39,9 +39,10 @@ class GlossaryHint:
     rule: GlossaryRule
     term: str
     translation: str | None = None
+    case_sensitive: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.rule) is not GlossaryRule or not _bounded_text(self.term):
+        if type(self.rule) is not GlossaryRule or not _bounded_text(self.term) or type(self.case_sensitive) is not bool:
             raise LlmCoreError("invalid_glossary_hint")
         if (self.rule is GlossaryRule.TRANSLATE) != (self.translation is not None):
             raise LlmCoreError("invalid_glossary_hint")

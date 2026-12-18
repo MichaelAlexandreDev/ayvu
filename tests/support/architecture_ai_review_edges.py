@@ -28,7 +28,7 @@ AI_REVIEW_EDGES = {
     *(('ayvu.providers.llm.review_prompt', f"ayvu.{name}") for name in (
         'providers.llm.model', 'providers.llm.prompt')),
     *(('ayvu.review.ai_review', f"ayvu.{name}") for name in (
-        'content.protection', 'providers.llm.model', 'providers.llm.review_output', 'review.ai_review_model',
+        'content.protection', 'knowledge.glossary.matching', 'providers.llm.model', 'providers.llm.review_output', 'review.ai_review_model',
         'review.exchange_model', 'review.exchange_parts')),
     *(('ayvu.review.ai_review_cache', f"ayvu.{name}") for name in (
         'knowledge.cache.entries', 'knowledge.cache.identity', 'knowledge.cache.identity_values',

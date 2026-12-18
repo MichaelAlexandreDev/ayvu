@@ -1,9 +1,18 @@
 """The rules of the LLM review of a package (#384): what is sent, and what of an answer may be written."""
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 import pytest
+
+from ayvu.composition.builders.llm import glossary_hints
+from ayvu.knowledge.cache import CacheAuthorizationPolicy, exact_entry_key
+from ayvu.knowledge.glossary import load_glossary
+from ayvu.review.ai_review import _hints
+from ayvu.review.ai_review_cache import REVIEW_VALUE_KIND, review_input
+from ayvu.review.ai_review_model import AiReviewUnit
+from tests.review.test_ai_review_cache import operation
 
 from ayvu.providers.llm import GlossaryHint, GlossaryRule, ReviewAnswer
 from ayvu.review import AiReviewStopped, encode_review_package, review_package, review_units
@@ -159,3 +168,31 @@ def test_a_reviewer_that_answers_out_of_contract_is_refused():
 
     with pytest.raises(ValueError, match="invalid_review_outcome"):
         review_package(package, units, Short(), Recorder())
+
+
+def test_glossary_hints_match_word_boundaries_and_keep_unchanged_cache_inputs(tmp_path):
+    path = tmp_path / "synthetic.json"
+    path.write_text(json.dumps({"art": "arte", "Rome": "Roma"}), encoding="utf-8")
+    hints = glossary_hints(load_glossary(path))
+    party = _hints(hints, "The party was great", "")
+    assert party == ()
+    unit = AiReviewUnit("doc", "unit", "The party was great", "", party)
+    scope = CacheAuthorizationPolicy("00000000-0000-4000-8000-000000000384").resolve()
+    key = lambda u: exact_entry_key(scope, REVIEW_VALUE_KIND, operation().fingerprint, review_input(u))
+    assert key(unit) != key(replace(unit, glossary=hints[:1]))
+    for text in ("Rome,", "ROME"):
+        selected = _hints(hints, text, "")
+        assert selected == hints[1:]
+        unit = AiReviewUnit("doc", "unit", text, "", selected)
+        assert key(unit) == key(replace(unit, glossary=hints[1:]))
+    assert _hints(hints, "__AYVU_TAG_0__", "art!") == hints[:1]
+    token_hint = (GlossaryHint(GlossaryRule.PRESERVE, "__AYVU_TAG_0__"),)
+    assert _hints(token_hint, "__AYVU_TAG_0__", "") == ()
+
+
+def test_case_sensitive_hints_follow_loaded_glossary_rules(tmp_path):
+    path = tmp_path / "synthetic.json"
+    path.write_text(json.dumps({"Rome": {"rule": "preserve", "case_sensitive": True}}), encoding="utf-8")
+    hints = glossary_hints(load_glossary(path))
+    assert _hints(hints, "ROME", "") == ()
+    assert _hints(hints, "Rome,", "") == hints

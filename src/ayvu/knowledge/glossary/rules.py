@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
+from .matching import term_pattern
+
 
 GLOSSARY_RULE_PRESERVE = "preserve"
 GLOSSARY_RULE_TRANSLATE = "translate"
@@ -179,8 +181,8 @@ class Glossary:
     def _patterns(self) -> tuple[tuple[GlossaryEntry, re.Pattern[str], re.Pattern[str] | None], ...]:
         """Each rule, longest term first, with its term and required-output patterns, compiled once (#457)."""
         return tuple(
-            (entry, _term_pattern(entry.term, entry.case_sensitive),
-             None if entry.required_output is None else _term_pattern(entry.required_output, entry.case_sensitive))
+            (entry, term_pattern(entry.term, entry.case_sensitive),
+             None if entry.required_output is None else term_pattern(entry.required_output, entry.case_sensitive))
             for entry in sorted(self.entries, key=lambda entry: len(entry.term), reverse=True)
         )
 
@@ -366,10 +368,6 @@ def _add_count(counts: dict[str, int], term: str, count: int) -> None:
 def _merge_counts(target: dict[str, int], source: Mapping[str, int]) -> None:
     for term, count in source.items():
         _add_count(target, term, count)
-
-
-def _term_pattern(term: str, case_sensitive: bool = False) -> re.Pattern[str]:
-    return re.compile(rf"(?<!\w){re.escape(term)}(?!\w)", 0 if case_sensitive else re.IGNORECASE)
 
 
 def _match_case(original: str, replacement: str) -> str:

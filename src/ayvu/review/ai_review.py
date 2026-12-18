@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from ..content import TAG_TOKEN_PATTERN, protected_content_is_intact
+from ..knowledge.glossary import term_occurs_in
 from ..providers.llm import GlossaryHint, ReviewAnswer
 from .ai_review_model import (
     STOP_CODES, AiReviewCounts, AiReviewerPort, AiReviewError, AiReviewOutcome, AiReviewRecorder, AiReviewStopped,
@@ -43,8 +44,8 @@ def has_text(text: str) -> bool:
 
 def _hints(glossary: tuple[GlossaryHint, ...], source: str, translation: str) -> tuple[GlossaryHint, ...]:
     """The glossary rules whose term occurs in the unit's source or machine translation."""
-    haystack = TAG_TOKEN_PATTERN.sub(" ", f"{source}\n{translation}").casefold()  # a tag token is not a word
-    return tuple(hint for hint in glossary if hint.term.casefold() in haystack)
+    haystack = TAG_TOKEN_PATTERN.sub(" ", f"{source}\n{translation}")  # a tag token is not a word
+    return tuple(hint for hint in glossary if term_occurs_in(hint.term, haystack, hint.case_sensitive))
 
 
 def _neighbour(rows: Sequence[ReviewPackageRow], index: int) -> str | None:
