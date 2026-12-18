@@ -105,6 +105,16 @@ Ollama models or accepts a validated manual name. See [configuration and profile
 A durable resume keeps the original provider/model even when configuration changes. The plan and both
 report formats show `Provider` and `Model`, without credentials.
 
+### Options before and after the command
+
+`--max-cost`, `--no-batch`, `--style` and `--style-note` apply to the whole run, so they go before `translate` or
+`resume`: `ayvu --max-cost 1 translate book.epub`. After the command they are refused with that hint, and before a
+command that does not use them, such as `inspect`, they only print a warning.
+
+`--translator`, `--model` and `--url` go after `translate`. Before a command they belong to
+`ayvu --preview book.epub`, so `ayvu --translator ollama translate book.epub` is refused instead of translating with
+another translator.
+
 ## Translating several books
 
 ```bash

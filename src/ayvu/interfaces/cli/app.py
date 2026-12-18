@@ -7,7 +7,7 @@ import typer
 from .render import console
 from .options import (CONSENT_REMOTE_HELP, MAX_COST_HELP, NETWORK_POLICY_HELP, NO_BATCH_HELP, _invocation_max_cost,
                       _invocation_network_policy, _invocation_no_batch, _invocation_remote_consent, parse_max_cost)
-from .options import STYLE_HELP, STYLE_NOTE_HELP, _invocation_style, parse_style, parse_style_note
+from .options import STYLE_HELP, STYLE_NOTE_HELP, _invocation_style, parse_style, parse_style_note, check_root_placement, PlacementCommand
 from .commands import ai_review, ai_review_accept, cache, consent, content, resume, review, translate, translator
 from .commands import work_profile
 from .commands.resume import _offer_detected_translation_resume, _print_processing_translation_states
@@ -39,6 +39,7 @@ def main(
     ),
 ) -> None:
     """Translate local EPUB files with a local HTTP translator."""
+    check_root_placement(ctx)
     if mode is None:
         mode = UserMode.DEVELOPER
         # COMMON mode is only when running 'ayvu' without subcommands or options (except for help)
@@ -112,7 +113,9 @@ def create_app(surface: CliSurface) -> typer.Typer:
     for path, handler in bindings.items():
         if path in surface.commands:
             target = {"cache": cache_app, "consent": consent_app}.get(path[0], application)
-            target.command(path[-1])(handler)
+            epilog = ("Root options --max-cost, --no-batch, --style and --style-note go before the command."
+                      if path[0] in {"translate", "resume"} else None)
+            target.command(path[-1], cls=PlacementCommand, epilog=epilog)(handler)
     if cache_app.registered_commands:
         application.add_typer(cache_app, name="cache")
     if consent_app.registered_commands:
