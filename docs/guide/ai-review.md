@@ -31,7 +31,8 @@ Every unit with visible text is reviewed, except the rows a person already marke
 package. For each unit the reviewer receives, as data in a JSON message and never as instructions:
 
 - the source text and its machine translation, with Ayvu's placeholders for the book's markup;
-- the glossary rules whose term occurs in the unit (`--glossary`);
+- the glossary rules whose term matches the source or machine translation with the glossary’s word boundaries and
+  case sensitivity (`--glossary`);
 - the source text of the unit before and after it, for reference.
 
 File names, folders and settings are not sent. For a remote reviewer this is the same consent a translation

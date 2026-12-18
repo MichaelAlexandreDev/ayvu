@@ -9,6 +9,9 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- A revisão por IA envia apenas regras do glossário cujos termos correspondem ao trecho, respeitando limites
+  de palavras e maiúsculas quando configurado (#458). Antes, `art` também era enviado para `party`.
+
 - Um glossário grande não deixa mais a tradução lenta (#457). Acima de 500 termos, cada trecho preparava de novo todos
   os termos: com 1000, eram cerca de 67 ms por trecho, agora 1 ms. O texto traduzido não muda.
 

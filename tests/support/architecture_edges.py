@@ -136,6 +136,7 @@ ALLOWED_INTERNAL_EDGES = {
     ("ayvu.translation.batch_output", "ayvu.artifacts.model"),
     ("ayvu.knowledge.glossary.catalog_store", "ayvu.knowledge.glossary.catalog"),
     ("ayvu.knowledge.glossary.catalog_store", "ayvu.knowledge.glossary.rules"),
+    ("ayvu.knowledge.glossary.rules", "ayvu.knowledge.glossary.matching"),
     ("ayvu.composition.builders.glossary", "ayvu.knowledge.glossary.catalog_store"),
     ("ayvu.knowledge.cache.legacy_stream", "ayvu.knowledge.cache.admin"),
     ("ayvu.knowledge.cache.legacy_stream", "ayvu.knowledge.cache.interchange"),

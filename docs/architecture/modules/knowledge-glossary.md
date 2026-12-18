@@ -57,6 +57,9 @@ These use cases perform no provider, cache, translation-memory or network work.
 
 ## Matching and identity (#456)
 
+`knowledge.glossary.matching` owns the term pattern (word guards and case). Applying the glossary uses it, and so does
+the public `term_occurs_in`, with which the AI review selects its glossary hints (#458).
+
 Rules select non-overlapping spans of the original text, in descending term length
 and then entry order. Replacements are assembled once and never matched again.
 Usage counts selected spans; required and forbidden checks scan the final output.

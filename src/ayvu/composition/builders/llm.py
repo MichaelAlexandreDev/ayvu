@@ -53,7 +53,8 @@ def glossary_hints(glossary: object) -> tuple[GlossaryHint, ...]:
         return ()
     entries = glossary.entries if isinstance(glossary, Glossary) else Glossary(glossary).entries
     return tuple(GlossaryHint(GlossaryRule(entry.rule), entry.term,
-                              entry.translation if entry.rule == GlossaryRule.TRANSLATE else None) for entry in entries)
+                              entry.translation if entry.rule == GlossaryRule.TRANSLATE else None,
+                              entry.case_sensitive) for entry in entries)
 
 
 def llm_plan_inputs(settings: LlmSettings, glossary_ref: str) -> dict[str, object]:

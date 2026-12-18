@@ -242,7 +242,8 @@ and never applies an `ai_*` column; `reviewed_text` and `review_status` keep the
 
 **Selection and check** (`review/ai_review.py`). Every unit with visible text is sent, in reading order,
 except rows already `reviewed`; each carries its source and machine translation in local tokens
-(`__AYVU_TAG_n__`), the glossary rules whose term occurs in it and the source of its neighbours. A
+(`__AYVU_TAG_n__`), the glossary rules whose term matches its source or
+translation as the glossary matches it (tag tokens left out), and the source of its neighbours. A
 suggestion gets the machine translation's outer whitespace back and passes the translation's strict check
 against the source (`protected_content_is_intact`, the exact tag sequence, no XML-forbidden character) and the
 package placeholder check, or it is dropped and counted while the finding stays (R01). A failed unit gets no
@@ -259,7 +260,8 @@ or invalid batch is retried unit by unit, and a refusal leaves units without an 
 **Cache** (`review/ai_review_cache.py`). Reviews live in the v2 cache under value kind `review:v1` and the
 semantic operation `post_edit_review`: reviewer producer and capabilities, review prompt revision, batch and
 decoding settings. The entry's source is the unit's source, machine translation, glossary rules and context,
-so any change of them is another entry. Failed reviews are not cached; a repeated or resumed run pays only
+so any change of them is another entry. The selected hints are part of this input: corrected selection changes only
+the keys of units whose actual request changes (#458), without a global pipeline revision bump. Failed reviews are not cached; a repeated or resumed run pays only
 for what is new.
 
 **Job, usage and lineage** (`review/local_ai_review.py`). The package is first bound to the book by the

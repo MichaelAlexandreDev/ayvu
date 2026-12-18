@@ -161,6 +161,7 @@ OWNERS = {
     "ayvu.knowledge.cache.admin_v2_import": Owner("knowledge", "Cache administration"),
     "ayvu.knowledge.cache.admin_store": Owner("knowledge", "Cache administration"),
     "ayvu.composition.builders.cache_admin": Owner("composition", "Cache administration"),
+    "ayvu.knowledge.glossary.matching": Owner("domain", "Glossary"),
     "ayvu.knowledge.glossary.rules": Owner("knowledge", "Glossary"),
     "ayvu.knowledge.glossary.catalog": Owner("application", "Glossary administration"), "ayvu.knowledge.glossary.catalog_store": Owner("knowledge", "Glossary administration"),
     "ayvu.composition.builders.glossary": Owner("composition", "Glossary administration"),
