@@ -19,7 +19,9 @@ from ...formats.epub import review_text_from_template
 from ...jobs import JobState
 from ...kernel import JobFailure, JobFailureFamily
 from ...knowledge.cache.read_only import ReadOnlyExactCache
-from ...knowledge.memory.approved import MemoryScope, ScopeKind
+from ...knowledge.cache import CacheIdentityError
+from ...knowledge.cache.schema import CacheSchemaError
+from ...knowledge.memory.approved import MemoryScope, MemoryStorageError, ScopeKind
 from ...knowledge.memory.approved.store import open_approved_memory
 from ...translation.stages import MemoryRetrieval, RetrievalPolicy, LegacyCacheCompatibility
 from ...artifacts import ArtifactService
@@ -31,7 +33,7 @@ from ...provenance.store import SqliteProvenanceRepository
 from ...providers.libretranslate.retry_gate import retries_stop_when
 from ...translation import (
     INTERRUPTED, ArbitratedExactCache, CacheOnlyDocumentExecutor, DocumentTranslator, DocumentWork, LocalCachePlanIntent,
-    TranslationResources, TranslationExecutionError, TranslationCancelled,
+    TranslationResources, TranslationExecutionError, TranslationCancelled, ProjectTranslationUnavailable,
 )
 from .rich_document_executor import RichDocumentExecutor, map_offline_execution
 
@@ -44,6 +46,24 @@ WORKER_BUSY_TIMEOUT = 2.0
 # so the coordinator's stores and the workers' of one run share them.
 _DATABASE_TURNS: WeakValueDictionary = WeakValueDictionary()
 _DATABASE_TURNS_GUARD = Lock()
+
+
+def classify_runtime_error(error: Exception) -> JobFailure:
+    if isinstance(error, ProjectTranslationUnavailable):
+        return JobFailure(JobFailureFamily.RESOURCE, str(error))
+    if isinstance(error, TranslationExecutionError):
+        return error.failure
+    if isinstance(error, (CacheSchemaError, CacheIdentityError)):
+        return JobFailure(JobFailureFamily.RESOURCE, error.code)
+    return JobFailure(JobFailureFamily.INTERNAL, "rich_translation_failed")
+
+
+def project_engine(result):
+    """The run's engine result, or the refusal when the approved memory was held or too slow to open (#441)."""
+    if isinstance(result.raised, ProjectTranslationUnavailable) and result.failure is not None \
+            and result.failure.family is JobFailureFamily.RESOURCE:
+        raise ProjectTranslationUnavailable(result.failure.code) from None
+    return result.engine
 
 
 def _run_turns(runtime) -> ProjectDatabaseTurns:
@@ -152,8 +172,13 @@ def online_work(runtime, context, plan, provider, artifacts, provenance, memory_
     if options.translation_memory is not None:
         policy = memory_policy(options.translation_memory)
         scope = MemoryScope(ScopeKind.PROJECT, runtime._project_id)
-        repository = open_approved_memory(runtime._database.parent, allowed_scopes=frozenset({scope}),
-            provenance={runtime._project_id: provenance})
+        try:
+            repository = open_approved_memory(runtime._database.parent, allowed_scopes=frozenset({scope}),
+                provenance={runtime._project_id: provenance})
+        except MemoryStorageError as error:
+            if str(error) in {"busy", "deadline"}:
+                raise ProjectTranslationUnavailable(str(error)) from None
+            raise
         retrieval = MemoryRetrieval(repository, policy)
         if policy.legacy_cache_enabled:
             legacy = LegacyCacheCompatibility(runtime._cache, policy,

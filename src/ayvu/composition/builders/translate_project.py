@@ -21,8 +21,7 @@ from .cache_preflight import cache_preflight_error
 from .rich_document_executor import prepare_offline
 from .rich_options import check_rich_options, memory_policy
 from .rich_provider import LibreTranslateBinding
-from .rich_workers import offline_work, online_work, project_store_options
-from ...knowledge.cache import CacheIdentityError
+from .rich_workers import offline_work, online_work, project_store_options, classify_runtime_error, project_engine
 from ...knowledge.cache.repository import SQLiteExactCache
 from ...knowledge.cache.schema import CacheSchemaError, SchemaState, classify_cache
 from ...translation.context import ContextExecution, ContextError
@@ -314,7 +313,7 @@ def translate_in_project(translation: ProjectTranslation, observer: TranslateObs
     except (ProjectError, JobError, ArtifactError, ProvenanceError, ContextError, OSError, sqlite3.Error) as error:
         code = str(error) if isinstance(error, (ProjectError, JobError, ArtifactError, ProvenanceError, ContextError)) else "project_storage_unavailable"
         raise ProjectTranslationUnavailable(code) from None
-    engine = result.engine
+    engine = project_engine(result)
     ended_with_a_report = (engine.failure is None and result.raised is None and result.job_id is not None
                            and runtime.preflight_error is None and result.state not in (JobState.FAILED, JobState.CANCELLED))
     report = runtime.report(result, destination) if ended_with_a_report else None
@@ -395,11 +394,7 @@ class RichTranslationRuntime:
             provider.close()
 
     def classify(self, error: Exception) -> JobFailure:
-        if isinstance(error, TranslationExecutionError):
-            return error.failure
-        if isinstance(error, (CacheSchemaError, CacheIdentityError)):
-            return JobFailure(JobFailureFamily.RESOURCE, error.code)
-        return JobFailure(JobFailureFamily.INTERNAL, "rich_translation_failed")
+        return classify_runtime_error(error)
 
     def report(self, result, destination):
         return to_report(result.engine, self._source_path, destination, read_package(self._source_path),

@@ -19,6 +19,9 @@ lancadas e secoes versionadas quando uma release for publicada.
   `translate` ou `resume` explicam que vão antes do comando, e a ajuda dos dois também. Antes de um comando que não as
   usa, como `inspect`, elas geram um aviso.
 
+- Quando a memória aprovada está em uso por outro comando, a tradução informa que é preciso
+  aguardar e repetir, em vez de mostrar uma falha genérica (#441).
+
 - Blocos de código (`<pre>`) mantêm o recuo no livro traduzido (#447). Em código com realce de sintaxe, o recuo fica em
   trechos só de espaços entre os `<span>`, e o leitor XML os reduzia a um caractere: o código saía sem recuo (e um
   Python, por exemplo, deixava de ser válido). Os textos traduzidos não mudam.
