@@ -42,7 +42,7 @@ FRAGMENT_ROOT_TAG = "__ayvu_fragment_root__"
 _SLOT_TAG = "__ayvu_slot__"
 
 # Bump when the segmentation or the meaning of a token changes: old documents are then refused, not remapped.
-HTML_SEGMENTER_VERSION = 1
+HTML_SEGMENTER_VERSION = 2
 HTML_LOCATOR_SCHEMA = "html_position"
 HTML_LOCATOR_VERSION = 1
 HTML_ADAPTER = AdapterIdentity("html_structure", 1, HTML_SEGMENTER_VERSION)
@@ -80,18 +80,22 @@ def visible_text_nodes(soup: BeautifulSoup) -> list[NavigableString]:
 
 
 def collect_translation_runs(element) -> list[list]:
-    """Group consecutive inline siblings into translation runs.
-
-    Block-level and ignored-block children act as boundaries; we recurse into
-    them so their own inline content becomes separate runs. This keeps loose
-    text mixed with block elements from being lost.
-    """
+    """Group inline siblings into runs; blocks are boundaries we recurse into, so loose text around them is not lost.
+    Comments and other special strings join a run only between two of its members (#452)."""
     runs: list[list] = []
     current: list = []
+    pending: list = []
     for child in list(element.children):
+        if is_special_string(child):
+            if current:
+                pending.append(child)
+            continue
         if is_run_member(child):
+            current.extend(pending)
+            pending.clear()
             current.append(child)
             continue
+        pending.clear()
         if current:
             runs.append(current)
             current = []
@@ -103,16 +107,12 @@ def collect_translation_runs(element) -> list[list]:
 
 
 def is_run_member(node) -> bool:
-    if is_special_string(node):
-        return False
     if isinstance(node, NavigableString):
         return True
     name = tag_name(node)
-    if name in IGNORED_INLINE_TAGS:
-        return True
-    if name in INLINE_TAGS:
-        return not contains_block_descendant(node)
-    return False
+    return name in IGNORED_INLINE_TAGS or (
+        name in INLINE_TAGS and not contains_block_descendant(node)
+    )
 
 
 def should_recurse_into(node) -> bool:

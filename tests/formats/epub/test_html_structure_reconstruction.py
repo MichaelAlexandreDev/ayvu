@@ -14,6 +14,33 @@ def test_translated_text_lands_inside_the_original_markup():
     assert '<p>A <b id="k">B <i>C</i></b> D</p><p>S <b>X</b></p>' in output
 
 
+@pytest.mark.parametrize("special", ["<!-- page 12 -->", "<?page 12?>", "<!-- page 12 --><?page 12?>"])
+def test_special_strings_preserve_block_inline_and_between_block_structure(tmp_path, special):
+    from tests.support.epub_fakes import XHTML
+
+    body = (f'<p id="block">  The quick {special} brown fox jumps.\t</p>'
+            f'{special}<p id="inline">A <b class="keep">bright {special} star</b> shines.</p>'
+            f'<p id="edges">{special}edge{special}</p>'
+            f'<div>before{special}<pre>  keep\n    indent</pre>after</div>'
+            '<p>last <code>x()</code> word</p>')
+    html = XHTML.format(body)
+    source = tmp_path / "synthetic.xhtml"
+    source.write_text(html, encoding="utf-8")
+    document = extract(source.read_bytes())
+    assert [unit.source_text for unit in document.units] == [
+        "Doc", f"  The quick {special} brown fox jumps.\t", f'A <b class="keep">bright {special} star</b> shines.',
+        "edge", "before", "after", "last <code>x()</code> word"]
+    translations = [UnitTranslation(unit.unit_id, html_unit_template(unit).replace("The quick", "A rápida")
+                                   .replace("brown fox jumps.", "raposa marrom salta.")
+                                   .replace("bright", "brilhante").replace("star", "estrela")
+                                   .replace("edge", "borda").replace("last", "última")) for unit in document.units]
+    expected = html.replace("The quick", "A rápida").replace("brown fox jumps.", "raposa marrom salta.")
+    expected = expected.replace("bright", "brilhante").replace("star", "estrela").replace(">edge", ">borda").replace("last", "última")
+    output = reconstruct_html(source.read_bytes(), document, translations)
+    assert output == serialized(expected)
+    assert source.read_text(encoding="utf-8") == html
+
+
 def test_markup_can_move_while_it_still_nests():
     output = reconstruct(["__AYVU_TAG_0__B __AYVU_TAG_1__C__AYVU_TAG_2____AYVU_TAG_3__ primeiro", template(1)]).decode()
     assert '<p><b id="k">B <i>C</i></b> primeiro</p>' in output

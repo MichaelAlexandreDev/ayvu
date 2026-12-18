@@ -47,10 +47,21 @@ and ignored blocks separate units. Each unit is one group of text nodes, never a
 | `code`, `kbd`, `samp` inside a unit | One protected part, untranslated |
 | `script`, `style`, `code`, `pre`, `kbd`, `samp`, `svg`, `math` as a block | Nothing |
 | Comments, doctype, declarations and processing instructions between blocks | Nothing, and they stay in place |
+| Special strings between a block's text or inline run members (#452) | A protected `LEAF` part in the same unit, restored in place; consecutive special strings stay together |
+| Special strings before the first or after the last run member | Stay outside the unit, unchanged |
 | The same inside an inline tag | One protected part, restored as what it was |
 | Whitespace, or only protected parts | Nothing |
 | `alt` of an image, when asked for | Its own unit, after all text |
 | Text that looks like a token | A protected part, so it returns unchanged |
+
+**Segmentation v2 (#452):** `<p>The quick <!-- page 12 --> brown fox jumps.</p>` is one unit with one protected
+part, rather than two context-free units. Processing instructions follow the same rule. No-comment documents
+keep their unit texts, templates, order and locators; comments between blocks keep their existing behavior.
+
+`HTML_SEGMENTER_VERSION` is 2, including in the EPUB adapter's identity. A document extracted by version 1 is refused
+(`incompatible_segmenter`) and extracted again, so a resumed job does not replay its earlier raw results. The cache
+key holds the unit's text and no segmenter version: a joined paragraph has a new text and is requested once, and every
+other unit keeps its cached translation. `SEGMENTATION_REVISION` therefore stays at 1.
 
 ## Locators
 
