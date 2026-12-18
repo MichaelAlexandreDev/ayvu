@@ -195,3 +195,36 @@ translator, creates no resume state and needs no running server.
 Without a model label, every new cache-only run is
 refused before any project, cache, job, output or provider call. Declare it through Settings option 5
 or `translator_models.libretranslate` in `config.json`. With a label, cache-only runs with several workers.
+
+
+## Damaged project database
+
+If Ayvu says the project database is damaged, stop using that project. Repeating
+`translate` or `resume`, including a fully cached translation, does not bypass
+this failure. Translation admission checks the project database before preparing
+translation requests; model translators also check before their first model request.
+Routine store opens still avoid full scans. This check concerns
+`project.sqlite`, not the separate translation cache.
+
+1. Stop every Ayvu or SQLite process using the project.
+2. Preserve a private copy of the **complete** project folder under
+   `<processing folder>/projects/<UUID>/`, including `project.json`,
+   `project.sqlite`, `backups/`, artifacts and any journal, WAL or SHM sidecars.
+   Do not delete sidecars or copy a live database alone. Preserve the source EPUB
+   and the separate translation cache too; they are not repair targets.
+3. Follow [operator recovery](../architecture/modules/projects-storage.md#operator-recovery-preserve-before-changing-anything)
+   to inspect snapshots read-only and, with operator assistance, prepare a
+   verified restoration candidate in a separate location. A schema backup may
+   predate recent jobs and usage; restoring it can lose their records. Keep the
+   damaged original and every backup until recovery has been reviewed.
+4. Resume only after deliberate manual recovery. If no trustworthy backup exists,
+   keep the damaged folder and ask for operator assistance; never repeatedly
+   retry paid translation or replace the database with an empty SQLite file.
+
+Ayvu does not repair or restore a project automatically. The corruption message
+includes this guide link. Damage found before publication leaves no new output;
+if publication already finished before a later storage failure, the message
+identifies the published EPUB instead. A failure found during execution stops further document admission;
+requests already in flight may have reached the provider and may be chargeable.
+The bounded check uses SQLite `quick_check`, which checks page structure but does
+not replace a full operator integrity check or guarantee against later disk damage.

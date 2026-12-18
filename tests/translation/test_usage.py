@@ -198,3 +198,27 @@ def test_records_that_cannot_be_written_stop_the_job_unless_the_run_is_already_f
                  delivery=DeliveryState.COMPLETED)
     meter.flush(quiet=True)
     assert meter.summary().run.calls == 2
+
+
+@pytest.mark.parametrize('phase,quiet', [('flush', False), ('flush', True), ('totals', False)])
+def test_corrupt_usage_storage_keeps_its_integrity_failure(phase, quiet):
+    from ayvu.projects import ProjectError
+    from ayvu.translation import TranslationExecutionError
+    from ayvu.kernel import JobFailureFamily
+
+    class Corrupt(Writer):
+        def record_many(self, records):
+            raise ProjectError('integrity_failed')
+
+        def totals(self, job_ids):
+            raise ProjectError('integrity_failed')
+
+    meter = RunMeter('ollama', 'm', PRICE)
+    meter.bind('job', (), Corrupt())
+    if phase == 'flush':
+        meter.record(job_id='job', document_id='d', unit_id='u', request_id='r', text='Hi.',
+                     usage=used(1, 1), delivery=DeliveryState.COMPLETED)
+    with pytest.raises(TranslationExecutionError) as stopped:
+        meter.flush(quiet=quiet) if phase == 'flush' else meter.summary()
+    assert stopped.value.failure.code == 'integrity_failed'
+    assert stopped.value.failure.family is JobFailureFamily.INTEGRITY

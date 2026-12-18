@@ -224,6 +224,8 @@ def _translate_without_project(book: _BookRequest, hooks: _BookHooks, *, validat
 def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome:
     require_translation_model(book.translator_models, book.translator_name, continuation=book.continuation)
     meter = usage.run_meter(book)  # a cap without a known price is refused here, before any request
+    if rich_provider.names_model(book.translator_name) and not rich_provider.is_remote(book.translator_name):
+        project_resolution.prepare_project_storage(book.processing_dir, book.project_id)
     # A model translator is prepared now, before its job: the job records a producer naming the model's digest.
     model = rich_provider.prepare_model_translation(book.translator_name, book.prepare, book)
     if model is not None and book.continuation is not None:
@@ -260,6 +262,9 @@ def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome
         **({"cancellation": book.cancellation} if book.cancellation is not None else {}),
     )
     result = run.result
+    run_usage, usage_failure = usage.run_summary(meter)
+    if usage_failure is not None:
+        return _BookOutcome(failure=usage_failure, job_result=result)
     if result.job_id is None and result.failure is not None and result.failure.code in {"integrity_failed", "sql_failure"}:
         raise ProjectTranslationUnavailable(result.failure.code)
     if book.on_project_result is not None:
@@ -271,9 +276,11 @@ def _translate_in_project(book: _BookRequest, hooks: _BookHooks) -> _BookOutcome
     reason = None if result.outcome is None else result.outcome.summary.reason_code
     if run.report is None:
         code = reason if reason == "publication_uncommitted" else (result.failure.code if result.failure else "job_record_failed")
-        return _BookOutcome(failure=code, raised=result.raised, job_result=result, notices=notices, usage=meter.summary())
+        if result.failure is not None and result.failure.code == 'integrity_failed':
+            code = result.failure.code
+        return _BookOutcome(failure=code, raised=result.raised, job_result=result, notices=notices, usage=run_usage)
     warning = "job_record_failed" if not result.recorded else (reason if reason == "provenance_failed" else None)
-    run.report.usage = meter.summary()
+    run.report.usage = run_usage
     return _BookOutcome(
         report=run.report,
         validation=result.validation,

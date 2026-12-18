@@ -16,6 +16,7 @@ import threading
 from dataclasses import dataclass
 from typing import Protocol
 
+from ..projects import ProjectError
 from ..content import PROTECTED_TOKEN_PATTERN, TAG_TOKEN_PATTERN
 from ..kernel import JobFailure, JobFailureFamily
 from ..providers import DeliveryState, ProviderUsage, ResolvedPrice, UsageRecord, UsageTotals, cost_micro_usd
@@ -140,10 +141,13 @@ class RunMeter:
             self._pending.clear()
         try:
             writer.record_many(pending)
-        except Exception:
-            if not quiet:
-                # The requests were made; without their records the job's usage would be wrong, so it stops.
-                raise TranslationExecutionError(JobFailure(JobFailureFamily.RESOURCE, "usage_record_failed")) from None
+        except Exception as error:
+            corrupt = isinstance(error, ProjectError) and str(error) == 'integrity_failed'
+            if corrupt or not quiet:
+                # Corruption takes precedence even while draining a document that already failed.
+                code = 'integrity_failed' if corrupt else 'usage_record_failed'
+                family = JobFailureFamily.INTEGRITY if corrupt else JobFailureFamily.RESOURCE
+                raise TranslationExecutionError(JobFailure(family, code)) from None
 
     def summary(self) -> UsageSummary:
         self.flush(quiet=True)
@@ -153,7 +157,9 @@ class RunMeter:
         if writer is not None and jobs:
             try:
                 job = writer.totals(jobs)
-            except Exception:
-                job = None  # A report never fails for a total it cannot read; it shows it as unknown.
+            except Exception as error:
+                if isinstance(error, ProjectError) and str(error) == 'integrity_failed':
+                    raise TranslationExecutionError(JobFailure(JobFailureFamily.INTEGRITY, 'integrity_failed')) from None
+                job = None  # Other unreadable totals stay unknown; corruption must stop the invocation.
         return UsageSummary(self.provider, self.model, run, job, len(jobs) > 1, self.price, self.max_cost_micro_usd,
                             None if self.price is None else spent)

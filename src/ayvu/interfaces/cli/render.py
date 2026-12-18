@@ -72,7 +72,19 @@ _BOOK_BROKEN = (
 )
 
 
+_PROJECT_RECOVERY_STEPS = (
+    "Preserve a pasta completa do projeto, incluindo backups e arquivos auxiliares. "
+    "Encerre o Ayvu e siga a recuperação manual no guia: "
+    "https://github.com/MichaelAlexandreDev/ayvu/blob/main/docs/guide/cache-and-resume.md#damaged-project-database"
+)
+_PROJECT_CORRUPTION = (
+    "O banco de dados do projeto está danificado.",
+    "Nada foi publicado nesta execução. " + _PROJECT_RECOVERY_STEPS,
+)
+
+
 _TRANSLATION_FAILURES: dict[str, tuple[str, str]] = {
+    "integrity_failed": _PROJECT_CORRUPTION,
     "runtime_mismatch": (
         "Um job rich/v2 só pode ser retomado com um rótulo de modelo.",
         "Declare um rótulo em Configurações (opção 5) ou em translator_models e repita.",

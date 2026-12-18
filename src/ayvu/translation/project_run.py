@@ -11,8 +11,8 @@ from ..jobs import (
     JobEventAcceptance,
 )
 from ..jobs import DEFAULT_EVENT_LOG_CAPACITY, CancellationSource, InMemoryJobEventLog
-from ..projects import ProjectManifest
-from ..provenance import ActorKind, ProvenanceRequest, SourceKind
+from ..projects import ProjectError, ProjectManifest
+from ..provenance import ProvenanceError, ActorKind, ProvenanceRequest, SourceKind
 from .engine import EngineObserver, EngineRequest, EngineResult, TextStats, TranslationEngine
 from ..kernel import ChapterSelectionError, JobError, JobFailure, JobFailureFamily, JobWarning
 from .project_contracts import (
@@ -93,6 +93,8 @@ class _Run:
         return self._result()
 
     def _classified(self, error: Exception) -> JobFailure:
+        if isinstance(error, (ProjectError, JobError, ArtifactError, ProvenanceError)) and str(error) == 'integrity_failed':
+            return JobFailure(JobFailureFamily.INTEGRITY, 'integrity_failed')
         try:
             return self._ports.runtime.classify(error)
         except Exception:
@@ -102,8 +104,10 @@ class _Run:
         """Past this point the job store itself may be what failed, and that has to be said, not raised."""
         try:
             step()
-        except (JobError, ArtifactError):
+        except (ProjectError, JobError, ArtifactError, ProvenanceError) as error:
             self._recorded = False
+            if str(error) == 'integrity_failed':
+                self._failure = JobFailure(JobFailureFamily.INTEGRITY, 'integrity_failed')
 
     def _drive(self) -> None:
         ports = self._ports
@@ -143,7 +147,9 @@ class _Run:
         while job.continuation_of is not None and len(chain) < MAX_CONTINUATION_CHAIN:
             try:
                 parent = self._ports.jobs.get(job.continuation_of).job
-            except JobError:
+            except JobError as error:
+                if str(error) == 'integrity_failed':
+                    raise
                 break
             if (parent.request.project_id, parent.request.command_type, parent.request.command_version) != (
                     self._job.request.project_id, TRANSLATE_COMMAND_TYPE, self._job.request.command_version):
@@ -238,6 +244,7 @@ class _Run:
         if self._job.state is JobState.RUNNING:
             ready = self._settle_publication()
         if ready is not None:
+            self._engine.output_written = True
             self._artifact = ready
             self._terminal(JobState.PARTIALLY_COMPLETED, PUBLICATION_UNCOMMITTED)
         else:
@@ -264,6 +271,7 @@ class _Run:
         self._cancellation.request(INTERRUPTED, self._clock_now())
         ready = self._settle_publication() if self._job.state is JobState.RUNNING else None
         if ready is not None:
+            self._engine.output_written = True
             self._artifact = ready
             self._terminal(JobState.PARTIALLY_COMPLETED, INTERRUPTED_AFTER_PUBLICATION)
         elif self._job.state in (JobState.COMPLETED, JobState.VALIDATING):

@@ -41,7 +41,7 @@ class TranslationDryRunCancelled(KeyboardInterrupt):
 
 
 class ProjectTranslationUnavailable(RuntimeError):
-    """The project's storage could not be opened. Nothing was started, and the message is a bounded code."""
+    """A bounded project storage failure, including corruption found during job admission."""
 
 
 class BatchOutputError(ValueError):

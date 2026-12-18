@@ -196,10 +196,32 @@ repeats identity, version and ledger checks but not the integrity scan. SQLite
 checks page structure when it reads a page: a routine open no longer proves the
 whole file is sound. A later operation encountering corruption raises the owning
 store's typed error (`integrity_failed`, or the existing SQLite failure code),
-rolling back its transaction without partial state. Translation encountering such
-a storage failure before creating a job ends `project_unavailable`, without
-translation or output writes. No explicit user-facing verification command is
-introduced by #432.
+rolling back its transaction without partial state. Translation admission (#448) explicitly bootstraps/upgrades the database and then
+runs `check_project_database` read-only before creating a job. Model translators
+also check before their first model request: before Ollama preparation, or at
+remote consent after network-policy admission. This preserves policy refusals
+before remote storage access and gives at most two bounded checks per translation,
+never one scan per transaction. It uses
+`PRAGMA quick_check(1)` through the existing runner: a 64 MiB file limit, 0.5 second
+busy timeout and five second cooperative VM deadline. Routine `connect` and
+current-version `migrate` remain scan-free; this is an invocation boundary, not a
+scan per store operation. `open_job_repository(check_health=True)` is the explicit
+translation admission; its default leaves routine opens unchanged.
+Recovery checks each associated rich checkpoint's
+project before interpreting its job/provenance evidence. The actual resumed
+translation repeats admission, so evidence cannot authorize unchecked execution.
+
+Corruption from any project table becomes the typed `integrity_failed` failure,
+including SQLite CORRUPT/NOTADB and failures found after job creation. Usage,
+provenance and replay must not hide that code behind generic failures or fallback
+to paid work after meeting corruption. Later invocations, even with a full cache,
+are checked again and refused while damage remains. Busy/deadline stay distinct.
+If the final usage read first discovers damage after publication, the invocation
+fails with the corruption guidance and identifies the already published EPUB.
+No durable corruption marker, schema migration, cache identity change or automatic
+repair is introduced. The check does not prove index/table consistency as fully as
+`integrity_check`, nor exclude damage occurring after its read transaction ends.
+See [reader recovery steps](../../guide/cache-and-resume.md#damaged-project-database).
 
 Default contention bound is 0.5 seconds (configurable up to 2 seconds); default
 routine/creation budget is 5 seconds (configurable up to 30). Only a pending

@@ -16,9 +16,9 @@ from typing import Callable, Iterator
 
 from ...projects import ProjectError
 from ...projects.consent import REMOTE_EGRESS_TEXT_VERSION
-from ...projects.schema import open_remote_consents
+from ...projects.schema import check_project_database, open_remote_consents
 from ...projects.store import ProjectJsonRepository, source_digest
-from ...translation import PreflightError
+from ...translation import PreflightError, ProjectTranslationUnavailable
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,9 @@ class RevocationResult:
     removed: int
 
 
-def _unavailable() -> PreflightError:
+def _unavailable(error: Exception) -> PreflightError:
+    if isinstance(error, ProjectError) and str(error) == 'integrity_failed':
+        raise ProjectTranslationUnavailable('integrity_failed') from None
     return PreflightError("The project's remote consent could not be read or recorded.",
                           "Check the permissions of the processing folder and try again. Nothing was sent.")
 
@@ -56,18 +58,19 @@ class ConsentGate:
         try:
             paths = ProjectJsonRepository(self._processing_dir).resolve_database_paths(self._project_id)
             consents = open_remote_consents(paths.database, paths.backups, self._project_id, clock=self._clock)
+            check_project_database(paths.database)
             if consents.current(notice.provider, notice.text_version) is not None:
                 return
-        except (ProjectError, OSError):
-            raise _unavailable() from None
+        except (ProjectError, OSError) as error:
+            raise _unavailable(error) from None
         if self._ask is None or self._ask(notice) is not True:
             raise PreflightError("Remote translation needs your consent. Nothing was sent.",
                                  "Answer yes when Ayvu asks, or, in developer mode, run with --consent-remote.",
                                  detail="remote_consent_refused")
         try:
             consents.grant(notice.provider, notice.text_version)
-        except (ProjectError, OSError):
-            raise _unavailable() from None
+        except (ProjectError, OSError) as error:
+            raise _unavailable(error) from None
 
 
 _GATE: ContextVar[ConsentGate | None] = ContextVar("remote_consent_gate", default=None)

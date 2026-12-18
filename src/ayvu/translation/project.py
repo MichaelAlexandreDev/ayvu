@@ -109,7 +109,9 @@ class TranslateProject:
                 project_id, job_id, TRANSLATE_COMMAND_TYPE, ActorKind.SYSTEM, SourceKind.PIPELINE, producer or _UNKNOWN_PRODUCER,
                 outcome_code=reason, configuration_refs=references, artifacts=() if artifact is None else (artifact.artifact_id,),
                 correlation_id=operation_id, idempotency_key=f"job:{job_id}:outcome"))
-        except ProvenanceError:
+        except ProvenanceError as error:
+            if str(error) == 'integrity_failed':
+                raise
             return False
         return True
 
@@ -133,7 +135,9 @@ class TranslateProject:
                 subject=SubjectRef("artifact_destination", 1, f"sha256:{destination_digest}"),
                 outcome_code="machine_translation_output", artifacts=(artifact.artifact_id,),
                 idempotency_key=f"destination:{job_id}"))
-        except ProvenanceError:
+        except ProvenanceError as error:
+            if str(error) == 'integrity_failed':
+                raise
             return False
         seen: set[str] = set()
         for unit_id, status in engine.unit_sources:
@@ -150,7 +154,9 @@ class TranslateProject:
                     project_id, job_id, "translate_unit", ActorKind.SYSTEM, source_kind, producer or _UNKNOWN_PRODUCER,
                     subject=SubjectRef("translation_unit", 1, unit_id), outcome_code=outcome,
                     artifacts=(artifact.artifact_id,), idempotency_key=f"machine:{job_id}:{unit_id}"))
-            except ProvenanceError:
+            except ProvenanceError as error:
+                if str(error) == 'integrity_failed':
+                    raise
                 return False
         return True
 

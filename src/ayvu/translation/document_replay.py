@@ -52,7 +52,9 @@ def _chain_artifacts(self, project_id: str, job_id: str) -> dict[str, Artifact]:
     found: dict[str, Artifact] = {}
     try:
         artifacts = self._artifacts.list_ready(job_id, limit=_MAX_ANCESTOR_ARTIFACTS)
-    except ArtifactError:
+    except ArtifactError as error:
+        if str(error) == 'integrity_failed':
+            raise
         artifacts = ()
     for artifact in artifacts:
         request = artifact.request
@@ -72,7 +74,9 @@ def _read_chain_payload(self, artifact: Artifact) -> bytes | None:
     try:
         with self._artifacts.open_reusable(artifact.artifact_id, artifact.request) as stream:
             return stream.read()
-    except (ArtifactIntegrityError, ArtifactPathError, ArtifactError, OSError):
+    except (ArtifactIntegrityError, ArtifactPathError, ArtifactError, OSError) as error:
+        if isinstance(error, ArtifactError) and str(error) == 'integrity_failed':
+            raise
         return None
 
 

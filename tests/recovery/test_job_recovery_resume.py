@@ -89,3 +89,15 @@ def test_results_show_no_fingerprint_or_token():
     seen = InspectJobRecoverability(Evidence(DURABLE, jobs=(snapshot(),))).execute("legacy:a")
     text = repr(seen) + repr(seen.entry) + repr(DURABLE) + repr(Evidence) + repr(stage(ResumeStage.TRANSLATE))
     assert FINGERPRINT not in text and "f" * 64 not in text and "same" not in text
+
+
+def test_a_corrupt_project_is_refused_with_its_storage_code():
+    from dataclasses import replace
+    from ayvu.translation import RecoveryReason
+
+    view = replace(DURABLE, problem=RecoveryReason.PROJECT_CORRUPT, unusable=True)
+    runner = Runner()
+    result = RequestJobResume(Evidence(view)).execute(request(), runner)
+    assert result.status is ResumeStatus.REFUSED
+    assert result.code == 'integrity_failed'
+    assert not runner.durable and not runner.legacy

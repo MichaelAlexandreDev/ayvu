@@ -17,6 +17,7 @@ EDITION_DATA_MODULES = frozenset({
 })
 
 OWNERS = {
+    "ayvu.recovery.resume_refusal": Owner("application", "Jobs"),
     "ayvu.composition.builders.checkpoint": Owner("composition", "Recovery"),
     "ayvu.composition.builders.cache_preflight": Owner("composition", "Knowledge/Cache"),
     "ayvu.composition.builders.reports": Owner("composition", "Translation reports"),
