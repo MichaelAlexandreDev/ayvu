@@ -86,7 +86,7 @@ def test_ollama_plan_names_loading_with_the_real_client(monkeypatch, loading_tim
                 if loading_timeout:
                     raise requests.exceptions.Timeout('PRIVATE_RESPONSE')
                 return self._response({'done': True})
-            clock.advance(1)
+            clock.advance(27)
             return super().post(url, **kwargs)
 
     transport = Transport()
@@ -105,4 +105,5 @@ def test_ollama_plan_names_loading_with_the_real_client(monkeypatch, loading_tim
         assert effective.performance_profile_name == 'auto → low: o modelo demorou demais para carregar'
     else:
         assert effective.performance_profile_name.startswith('auto → standard:')
+        assert 'um pedido de teste levou 27.0 s' in effective.performance_profile_name
         assert effective.performance_profile_name.endswith('; modelo carregado antes da medição')

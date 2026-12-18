@@ -18,12 +18,13 @@ from ...providers.ollama.chat import OllamaChatModel
 from ...providers.ollama.client import OllamaClient, OllamaError
 from ...providers.ollama.discovery import find_model, ollama_producer
 from ...providers.session import CliProviderSession
-from ...translation import PROBE_TIMEOUT, SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
+from ...translation import BenchmarkLevel, PROBE_TIMEOUT, SYNTHETIC_TEXT, PerformanceChoice, choose_performance, measure_performance
 from .ollama import OllamaSettings, ollama_url
 
 BENCHMARK_SECONDS = 20.0
 BENCHMARK_REQUESTS = 12
 MODEL_LOAD_SECONDS = 120.0
+OLLAMA_PROBE_SECONDS = 180.0  # Measured on a laptop (#442): 29 s with llama3.2:3b, 133 to 139 s with qwen3:8b.
 
 
 class _BudgetStop(Exception):
@@ -123,6 +124,9 @@ def automatic_performance(*, translator_name, url, language_pair, model=None, ti
             finally:
                 provider.close()
 
+        if translator_name == 'ollama':
+            return _measure_ollama(probe, budget)
+
         measured = measure_performance(probe, ceiling, clock=clock, deadline=budget.deadline,
                                        translation_memory=translation_memory)
         choice = choose_performance(measured.levels, ceiling, translation_memory=translation_memory,
@@ -133,6 +137,27 @@ def automatic_performance(*, translator_name, url, language_pair, model=None, ti
     except Exception:
         choice = PerformanceChoice(PERFORMANCE_PROFILES['low'], 'budget' if budget.exhausted else 'failure')
         return PerformanceTuning(choice, model_loaded=model_loaded)
+
+
+def _measure_ollama(probe, budget):
+    """Check the translator once: with one worker at a time, a slow local model gains nothing from ``low`` (#442)."""
+    budget.deadline = budget.clock() + 2 * OLLAMA_PROBE_SECONDS  # ``admit`` gives each wait half of what remains.
+    budget.timeout = OLLAMA_PROBE_SECONDS
+    started = budget.clock()
+    outcome = probe()
+    elapsed = max(budget.clock() - started, 0.000001)
+    if elapsed >= OLLAMA_PROBE_SECONDS or outcome == PROBE_TIMEOUT:
+        reason = 'timeout'
+    elif budget.exhausted:
+        reason = 'budget'
+    elif not outcome:
+        reason = 'failure'
+    else:
+        reason = 'ollama_measured'
+    level = BenchmarkLevel(1, elapsed, elapsed, int(outcome is False),
+                           1 / elapsed if outcome is True else 0, int(reason == 'timeout'))
+    profile = 'standard' if reason == 'ollama_measured' else 'low'
+    return PerformanceTuning(PerformanceChoice(PERFORMANCE_PROFILES[profile], reason), (level,), True)
 
 
 def _libretranslate_factory(authorization, budget, pair):

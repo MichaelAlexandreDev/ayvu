@@ -141,13 +141,19 @@ def test_test_translator_and_languages_work_for_ollama(tmp_path, fake_ollama):
 def test_auto_loads_before_measurement_and_dry_run_sends_nothing(tmp_path, fake_ollama, monkeypatch, dry_run):
     from ayvu.composition.builders import performance
     from tests.support.performance_support import Clock
-    from tests.support.ollama_fakes import reply
+    from tests.support.ollama_fakes import reply, structured
 
     configure(tmp_path, {'ollama': MODEL})
     _book(tmp_path / 'book.epub')
     clock = Clock()
     monkeypatch.setattr(performance, 'monotonic', clock)
     fake_ollama.script.append(reply(200, {'done': True}))
+
+    def measured(body):
+        clock.advance(27)
+        return 200, structured(body), {}
+
+    fake_ollama.script.append(measured)
     result = translate(tmp_path, fake_ollama.url, '--performance-profile', 'auto',
                        *(['--dry-run'] if dry_run else []))
     assert result.exit_code == 0, text(result)
@@ -157,5 +163,6 @@ def test_auto_loads_before_measurement_and_dry_run_sends_nothing(tmp_path, fake_
         assert 'modelo carregado antes da medição' not in text(result)
     else:
         assert 'auto → standard' in text(result)
+        assert 'um pedido de teste levou 27.0 s' in text(result)
         assert 'modelo carregado antes da medição' in text(result)
         assert fake_ollama.chat_bodies[0] == {'model': MODEL, 'messages': [], 'stream': False}

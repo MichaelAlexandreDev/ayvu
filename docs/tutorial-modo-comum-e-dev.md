@@ -803,6 +803,9 @@ padrão conservador, `low` reduz pressão sobre máquinas e servidores fracos,
 padrão para ajuste manual por flags. Flags explícitas, como `--workers` ou
 `--requests-per-second`, sobrescrevem o valor vindo do perfil.
 
+With Ollama, `--performance-profile auto` checks one synthetic request and keeps `standard` on
+success; the plan reports its duration. See [performance](guide/performance.md).
+
 Use `--requests-per-second` quando o servidor local ficar instável sob muitas chamadas. O retry
 usa backoff exponencial para falhas de conexão, timeout, HTTP `429` e HTTP `5xx`.
 Use `--workers` para processar documentos internos do EPUB em paralelo; o padrão

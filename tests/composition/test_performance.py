@@ -96,7 +96,7 @@ def test_sampler_never_exceeds_provider_or_memory_ceiling(ceiling, memory, expec
     assert [level.workers for level in measured.levels] == expected
 
 
-def ollama_tuned(monkeypatch, *, load_delay=45, load_failure=None, **kwargs):
+def ollama_tuned(monkeypatch, *, load_delay=45, load_failure=None, probe_delay=1, probe_failure=None, **kwargs):
     import json as codec
     from tests.support.ollama_fakes import MODEL, DIGEST_A
 
@@ -116,9 +116,13 @@ def ollama_tuned(monkeypatch, *, load_delay=45, load_failure=None, **kwargs):
                 if load_failure:
                     return self._response({'error': 'PRIVATE_RESPONSE'}, load_failure)
                 return self._response({'done': True})
-            clock.advance(1)
+            clock.advance(probe_delay)
+            if probe_failure == 'timeout':
+                raise requests.exceptions.Timeout('PRIVATE_RESPONSE')
+            if probe_failure == 500:
+                return self._response({'error': 'PRIVATE_RESPONSE'}, 500)
             units = codec.loads(json['messages'][1]['content'])
-            translations = [{'id': item['id'], 'text': 'PT:' + item['text']} for item in units['segments']]
+            translations = [{'id': item['id'], 'text': ('broken' if probe_failure == 'invalid' else 'PT:' + item['text'])} for item in units['segments']]
             return self._response({'done': True, 'message': {'content': codec.dumps({'translations': translations})}})
 
     monkeypatch.setattr('ayvu.providers.ollama.client.requests.Session', Ollama)
@@ -138,10 +142,10 @@ def test_ollama_loads_before_measuring_one_worker(monkeypatch):
     assert [(s.workers, s.median_seconds, s.maximum_seconds, s.requests_per_second)
             for s in result.levels] == [(1, 1, 1, 1)]
     assert [(method, url.rsplit('/', 1)[1]) for method, url, _, _ in calls] == [
-        ('GET', 'tags'), *[('POST', 'chat')] * 4]
+        ('GET', 'tags'), *[('POST', 'chat')] * 2]
     assert calls[1][2] == {'model': MODEL, 'messages': [], 'stream': False}
     assert calls[1][3] == 60  # Half of the separate 120-second connect/read budget.
-    assert [call[3] for call in calls[2:]] == [10, 9.5, 9]
+    assert [call[3] for call in calls[2:]] == [180]
     for _, _, body, _ in calls[2:]:
         segments = json.loads(body['messages'][1]['content'])['segments']
         assert [item['text'] for item in segments] == [SYNTHETIC_TEXT]
@@ -160,11 +164,38 @@ def test_ollama_load_failure_stops_before_probes(monkeypatch, failure, delay, re
 
 
 def test_ollama_load_counts_toward_wire_budget(monkeypatch):
-    monkeypatch.setattr('ayvu.composition.builders.performance.BENCHMARK_REQUESTS', 3)
+    monkeypatch.setattr('ayvu.composition.builders.performance.BENCHMARK_REQUESTS', 2)
     result, calls = ollama_tuned(monkeypatch)
     assert (result.choice.profile.name, result.choice.reason) == ('low', 'budget')
-    assert len(calls) == 3  # Discovery, load and only one measured request.
+    assert len(calls) == 2  # Discovery and load exhaust the request count.
     assert calls[1][2]['messages'] == []
+
+
+@pytest.mark.parametrize('delay,failure,profile,reason', [
+    (27, None, 'standard', 'ollama_measured'),
+    (139, None, 'standard', 'ollama_measured'),
+    (180, None, 'low', 'timeout'),
+    (1, 'timeout', 'low', 'timeout'),
+    (1, 'invalid', 'low', 'failure'),
+    (1, 500, 'low', 'failure'),
+])
+def test_ollama_single_probe_outcomes(monkeypatch, delay, failure, profile, reason):
+    result, calls = ollama_tuned(monkeypatch, probe_delay=delay, probe_failure=failure)
+    assert (result.choice.profile.name, result.choice.reason) == (profile, reason)
+    assert result.levels[0].median_seconds == delay
+    assert len(calls) == 3
+    assert calls[-1][3] == 180
+
+
+def test_ollama_probe_propagates_cancellation(monkeypatch):
+    def interrupted():
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr('ayvu.composition.builders.performance._ollama_factory',
+                        lambda *args: lambda: interrupted())
+    with pytest.raises(KeyboardInterrupt):
+        automatic_performance(translator_name='ollama', url='http://localhost:11434', model='test',
+                              language_pair=LanguagePair('en', 'pt'), clock=Clock())
 
 
 def test_ollama_dry_run_never_acquires_transport(monkeypatch):
