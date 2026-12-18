@@ -154,7 +154,8 @@ def test_chunks_join_in_the_order_they_were_sent():
     text = 'First sentence here. Second sentence here. Third sentence here.'
     outcome = facade(provider)[0].run(text, PAIR, chunk_limit=25)
     assert ''.join(call[0] for call in provider.calls) == text and len(provider.calls) > 1
-    assert outcome.text == ''.join(f'[{call[0]}]' for call in provider.calls)
+    # #450: each answer keeps its chunk's outer whitespace, so the separating space stays between the answers.
+    assert outcome.text == '[First sentence here.] [ Second sentence here.] [ Third sentence here.]'
 
 
 @pytest.mark.parametrize('name', ['translation/pipeline.py', 'content/protection.py'])
@@ -201,3 +202,13 @@ def test_ordinary_prose_reaches_the_provider_whole(text):
     provider = Provider()
     facade(provider)[0].run(text, PAIR)
     assert [call[0] for call in provider.calls] == [text]
+
+
+@pytest.mark.parametrize('respond', [lambda text: text, lambda text: text.strip()], ids=['identity', 'strips'])
+def test_a_long_unit_without_sentence_ends_comes_back_whole(respond):
+    # #450: a unit longer than the limit and without `.!?` was split by words, and the spaces between chunks were lost,
+    # also when a provider strips its answer.
+    text = ' '.join(f'line{index}' for index in range(1, 400))
+    provider = Provider(respond)
+    outcome = facade(provider)[0].run(text, PAIR, chunk_limit=100)
+    assert len(provider.calls) > 1 and outcome.text == text

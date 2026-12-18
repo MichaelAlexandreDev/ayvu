@@ -61,7 +61,7 @@ def _split_sentences(text: str) -> list[str]:
 def _split_words(text: str, limit: int) -> list[str]:
     chunks: list[str] = []
     current = ""
-    for match in re.finditer(r"\S+\s*", text):
+    for match in re.finditer(r"\s*\S+\s*|\s+", text):  # #450: leading whitespace is part of the first token
         token = match.group(0)
         if len(token) > limit:
             if current:
@@ -70,13 +70,25 @@ def _split_words(text: str, limit: int) -> list[str]:
             chunks.extend(token[i : i + limit] for i in range(0, len(token), limit))
             continue
         if current and len(current) + len(token) > limit:
-            chunks.append(current.rstrip())
+            chunks.append(current)  # #450: the separating whitespace stays, so joined chunks give back the text
             current = token
             continue
         current += token
     if current:
-        chunks.append(current.rstrip())
+        chunks.append(current)
     return chunks
+
+
+def keep_outer_whitespace(chunk: str, translated: str) -> str:
+    """``translated`` with ``chunk``'s outer whitespace, which joining the chunks relies on (#450).
+
+    A provider may drop or add whitespace around its answer; only its stripped text is kept.
+    """
+    core = chunk.strip()
+    if not core:
+        return chunk
+    start = chunk.index(core)
+    return chunk[:start] + translated.strip() + chunk[start + len(core):]
 
 
 def _append_chunk(chunks: list[str], text: str, limit: int) -> None:

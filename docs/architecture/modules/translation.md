@@ -92,7 +92,7 @@ See [runtime selection](translation-project.md#explicit-runtime-selection-252).
 | `legacy_fuzzy_reuse` | Looks up translation memory | `applied_memory` |
 | `execution_gates` | Stops for cache-only, then for dry run | `cache_only_missing`, `dry_run` |
 | `protection` | Replaces terms with placeholders and splits into chunks | |
-| `provider_chunks` | Sends chunks in order; if placeholders do not survive, retries with plain fragments | |
+| `provider_chunks` | Sends chunks in order and joins the answers, each with its chunk's outer whitespace (#450); if placeholders do not survive, retries with plain fragments | |
 | `placeholder_restoration` | Refuses a result whose protected content did not survive | Raises |
 | `raw_cache_write` | Stores the translation before any glossary change | |
 | `post_processing` | Applies the glossary and restores outer whitespace | `provider` |

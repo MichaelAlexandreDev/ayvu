@@ -17,7 +17,7 @@ from ..knowledge.cache import (
     CacheOnlyRequest,
     ExactCacheLookup,
 )
-from .chunking import split_text
+from .chunking import keep_outer_whitespace, split_text
 from .stages import MemoryMatch, RetrievalDecision
 from ..knowledge.memory import TranslationMemoryMatch
 from .plan import LINGUISTIC_STAGES
@@ -267,7 +267,8 @@ class LinguisticStages:
         attempts = 1 + MODEL_TEXT_RETRIES if self._names_visible else 1
         while tokens_fit and translated is None and attempts:
             attempts -= 1
-            response = "".join(self._provider.translate(chunk, source, target) for chunk in chunks)
+            response = "".join(keep_outer_whitespace(chunk, self._provider.translate(chunk, source, target))
+                               for chunk in chunks)
             if response.strip() and PROTECTED_TOKEN_PATTERN.findall(response) == expected_tokens:
                 restored = protected.restore(response)
                 if protected_content_is_intact(core, restored, names=not self._names_visible):
