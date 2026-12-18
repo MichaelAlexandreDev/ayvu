@@ -15,6 +15,7 @@ from typing import Callable
 from ...knowledge.glossary import effective_glossary_reference
 from ...provenance import ProducerIdentity, ProvenanceValidationError, declared_model, valid_observed_model_name
 from ...providers import Capability, ProviderRequirements, ProviderRoute
+from ...preferences import MODEL_TRANSLATORS
 from ...providers.libretranslate.adapter import LIBRETRANSLATE_PRODUCER, LibreTranslateProvider, libretranslate_snapshot
 from ...providers.libretranslate.client import (
     LibreTranslateTranslator, RoutedTranslator, TranslatorError, validate_translator_name,
@@ -86,9 +87,9 @@ def require_model(models, translator_name, *, continuation=None):
         return
     try:
         validate_translator_name(translator_name)
-    except TranslatorError as error:
+    except TranslatorError:
         raise PreflightError("Não foi possível preparar o tradutor.",
-                             "Use --translator libretranslate.", detail=str(error)) from None
+                             f"Supported translators: {', '.join(MODEL_TRANSLATORS)}.", detail="unsupported_translator") from None
     if continuation is not None:
         if selected_model(models, translator_name) is None:
             raise PreviousRuntimeRetired()  # A continuation without an identity could only be a v1 job's.

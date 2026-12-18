@@ -84,12 +84,16 @@ def _refusal(code: str, model: str) -> PreflightError:
     return PreflightError("Could not reach Ollama.", "Start Ollama ('ollama serve') and check --url.", detail=code)
 
 
-def _checked_request(*, model: str | None, workers: int, dry_run: bool, cache_only: bool, language_pair,
-                     settings: OllamaSettings) -> str:
-    require_supported_mode(dry_run=dry_run, cache_only=cache_only)
+def require_ollama_model(model: str | None) -> None:
     if model is None:
         raise PreflightError("Ollama needs an installed model, named in translator_models.ollama.",
                              "Run 'ollama list' and set translator_models.ollama to one of its names, such as qwen2.5:7b.")
+
+
+def _checked_request(*, model: str | None, workers: int, dry_run: bool, cache_only: bool, language_pair,
+                     settings: OllamaSettings) -> str:
+    require_supported_mode(dry_run=dry_run, cache_only=cache_only)
+    require_ollama_model(model)
     if workers > settings.parallelism:
         raise PreflightError(f"Ollama runs with at most {settings.parallelism} worker(s) here.",
                              f"Use --workers {settings.parallelism} with --translator ollama.")

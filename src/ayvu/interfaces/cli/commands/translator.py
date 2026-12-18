@@ -11,10 +11,11 @@ from ....providers import SYNTHETIC_TEST_TEXT, DiscoveryOutcome, LanguagesResult
 from ....network import NetworkPolicy, network_next_step
 
 from ..render import _print_expected_error, _print_languages, _print_network_selection, console
-from ..options import DEFAULT_RETRY_BACKOFF, DEFAULT_RETRY_BACKOFF_MAX, DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
+from ..options import TRANSLATOR_NAMES, DEFAULT_RETRY_BACKOFF, DEFAULT_RETRY_BACKOFF_MAX, DEFAULT_SOURCE_LANGUAGE, DEFAULT_TARGET_LANGUAGE, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
 from ..settings import _load_existing_config_or_default
 
-TRANSLATOR_HELP = "Translator backend: libretranslate or ollama. Ollama's --url defaults to http://localhost:11434."
+TRANSLATOR_HELP = (f"Translators: {TRANSLATOR_NAMES}. anthropic and openai do not support this command. "
+                   "Ollama URL defaults to http://localhost:11434.")
 _NEXT_STEPS = {
     "ollama": "Start Ollama ('ollama serve'), check --url and that the model appears in 'ollama list'.",
 }

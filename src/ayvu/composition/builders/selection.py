@@ -14,8 +14,8 @@ from ...projects.store import ProjectJsonRepository
 from ...provenance.store import SqliteProvenanceRepository
 from ...translation import PreflightError
 from .rich_provider import require_model
-from .ollama import require_supported_mode
-from .remote import remote_adapter, require_remote_mode
+from .ollama import require_supported_mode, require_ollama_model
+from .remote import remote_adapter, require_remote_mode, require_remote_model
 
 
 @dataclass(frozen=True, repr=False)
@@ -48,6 +48,11 @@ def select_translator(config: AyvuConfig, *, translator: str | None = None, mode
         require_remote_mode(cache_only=cache_only, preview=preview)
     profile_model = profile.model if profile and profile_translator in (None, name) else None
     chosen = model if model is not None else profile_model if profile_model is not None else config.translator_models.get(name)
+    if dry_run and chosen is None:  # An estimate needs the model as a real run does (#459).
+        if name == "ollama":
+            require_ollama_model(chosen)
+        elif remote is not None:
+            require_remote_model(name, chosen)
     if chosen is not None and not MODEL_TRANSLATORS[name](chosen):
         raise PreflightError('Invalid translator model.', 'Use a valid model for the selected translator.')
     models = dict(config.translator_models)

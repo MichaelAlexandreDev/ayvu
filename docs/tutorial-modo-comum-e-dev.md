@@ -840,6 +840,10 @@ Depois da tradução:
 
 ### Choosing translator and model (#377)
 
+The guided language prompt retries invalid numbers or malformed codes and warns before accepting a
+well-formed code absent from the server list. A dry run needs the selected LLM model. Anthropic and
+OpenAI require `--network-policy remote` and, in developer mode, `--consent-remote` before `translate`.
+
 Guided translation asks for the EPUB and the optional profile; it asks for the translator only when there is a
 choice (an Ollama model in the configuration or a profile naming one), then for a missing model.
 Settings (option 4) offers **6. Choose translator and model**: select `libretranslate` for a declared

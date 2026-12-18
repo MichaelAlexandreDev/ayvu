@@ -5,6 +5,7 @@ from contextvars import ContextVar
 from pathlib import Path
 import typer
 from ...network import NetworkPolicy
+from ...preferences import MODEL_TRANSLATORS
 from ...providers import ProviderSetupError, micro_usd
 from ...providers.llm import STYLES, LlmCoreError, check_note
 
@@ -127,3 +128,7 @@ def check_root_placement(ctx):
               if command not in commands and ctx.get_parameter_source(option[2:].replace("-", "_")).name == "COMMANDLINE"]
     if unused:
         typer.echo(f"Aviso: {', '.join(unused)} sem efeito em {command}.", err=True)
+
+
+# The preferences registry is the source of names accepted by translator selection.
+TRANSLATOR_NAMES = ", ".join(MODEL_TRANSLATORS)

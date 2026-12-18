@@ -37,4 +37,5 @@ def test_an_unknown_translator_still_gets_its_own_error():
     with pytest.raises(PreflightError) as raised:
         root.require_translation_model({"ollama": "qwen2.5:7b"}, "unknown")
     assert raised.value.summary == "Não foi possível preparar o tradutor."
-    assert raised.value.detail.startswith("Unsupported translator: unknown.")
+    assert raised.value.detail == "unsupported_translator"
+    assert all(name in raised.value.next_step for name in ("libretranslate", "ollama", "anthropic", "openai"))

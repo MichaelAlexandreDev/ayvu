@@ -150,7 +150,10 @@ def test_selection_and_identity_treat_a_registered_remote_provider_as_a_model_tr
         with pytest.raises(PreflightError, match="remote provider"):
             selection.select_translator(AyvuConfig(), translator="fake_remote", **flags)
     # A dry run only estimates on this machine (#380), so selection lets it through.
-    assert selection.select_translator(AyvuConfig(), translator="fake_remote", dry_run=True).translator == "fake_remote"
+    dry = selection.select_translator(AyvuConfig(), translator="fake_remote", model=MODEL, dry_run=True)
+    assert (dry.translator, dry.model) == ("fake_remote", MODEL)
+    with pytest.raises(PreflightError, match="fake_remote needs a model"):  # As in a real run (#459).
+        selection.select_translator(AyvuConfig(), translator="fake_remote", dry_run=True)
 
 
 def test_only_anthropic_and_openai_are_registered_and_local_translators_are_not_remote():

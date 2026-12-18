@@ -23,4 +23,5 @@ def test_flags_override_a_profile_without_borrowing_another_providers_model(flag
 def test_disabled_providers_keep_the_specific_early_refusal(translator):
     with pytest.raises(PreflightError) as raised:
         select_translator(AyvuConfig(), translator=translator, model='label')
-    assert f'Unsupported translator: {translator}' in raised.value.detail
+    assert raised.value.detail == 'unsupported_translator'
+    assert all(name in raised.value.next_step for name in ('libretranslate', 'ollama', 'anthropic', 'openai'))

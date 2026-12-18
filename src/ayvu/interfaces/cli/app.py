@@ -7,7 +7,7 @@ import typer
 from .render import console
 from .options import (CONSENT_REMOTE_HELP, MAX_COST_HELP, NETWORK_POLICY_HELP, NO_BATCH_HELP, _invocation_max_cost,
                       _invocation_network_policy, _invocation_no_batch, _invocation_remote_consent, parse_max_cost)
-from .options import STYLE_HELP, STYLE_NOTE_HELP, _invocation_style, parse_style, parse_style_note, check_root_placement, PlacementCommand
+from .options import TRANSLATOR_NAMES, STYLE_HELP, STYLE_NOTE_HELP, _invocation_style, parse_style, parse_style_note, check_root_placement, PlacementCommand
 from .commands import ai_review, ai_review_accept, cache, consent, content, resume, review, translate, translator
 from .commands import work_profile
 from .commands.resume import _offer_detected_translation_resume, _print_processing_translation_states
@@ -29,7 +29,7 @@ def main(
         "--mode",
         help="Execution mode (common or developer). If not specified, it's inferred from usage.",
     ),
-    translator_name: Optional[str] = typer.Option(None, "--translator", help="Preview translator: libretranslate or ollama."),
+    translator_name: Optional[str] = typer.Option(None, "--translator", help=f"Translators: {TRANSLATOR_NAMES}. Preview supports libretranslate only."),
     model: Optional[str] = typer.Option(None, "--model", help="Preview model or declared label."),
     url: Optional[str] = typer.Option(None, "--url", help="Preview provider URL."),
     preview: Optional[Path] = typer.Option(
@@ -115,6 +115,8 @@ def create_app(surface: CliSurface) -> typer.Typer:
             target = {"cache": cache_app, "consent": consent_app}.get(path[0], application)
             epilog = ("Root options --max-cost, --no-batch, --style and --style-note go before the command."
                       if path[0] in {"translate", "resume"} else None)
+            if path[0] == "resume":
+                epilog += f" Saved translators: {TRANSLATOR_NAMES}."
             target.command(path[-1], cls=PlacementCommand, epilog=epilog)(handler)
     if cache_app.registered_commands:
         application.add_typer(cache_app, name="cache")

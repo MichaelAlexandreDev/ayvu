@@ -9,6 +9,9 @@ lancadas e secoes versionadas quando uma release for publicada.
 
 ### Corrigido
 
+- As orientações da CLI agora informam o modelo ausente em simulações, listam os quatro tradutores e indicam
+  a política remota correta; o assistente repete idiomas inválidos e avisa sobre códigos não listados (#459).
+
 - A revisão por IA envia apenas regras do glossário cujos termos correspondem ao trecho, respeitando limites
   de palavras e maiúsculas quando configurado (#458). Antes, `art` também era enviado para `party`.
 

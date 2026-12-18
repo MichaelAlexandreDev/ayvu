@@ -9,7 +9,7 @@ from ....kernel import DEFAULT_PERFORMANCE_PROFILE, UserMode
 from ....network import NetworkPolicy
 
 from ..automatic_performance import automatic_controls
-from ..options import DEFAULT_CACHE_PATH, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
+from ..options import TRANSLATOR_NAMES, DEFAULT_CACHE_PATH, DEFAULT_TRANSLATOR_URL, NETWORK_POLICY_HELP, _selected_network_policy
 
 # Typer ships its own click, so the parameter source is compared by name. An explicit value
 # comes from the command line or the environment.
@@ -54,7 +54,7 @@ def translate(
         "--target",
         help="Target language. Defaults to the profile target or pt.",
     ),
-    translator_name: Optional[str] = typer.Option(None, "--translator", help="Translator backend: libretranslate or ollama."),
+    translator_name: Optional[str] = typer.Option(None, "--translator", help=f"Translator backend: {TRANSLATOR_NAMES}."),
     model: Optional[str] = typer.Option(None, "--model", help="Model name or declared label; overrides the profile and configuration."),
     url: Optional[str] = typer.Option(None, "--url", help="Translator base URL; defaults to localhost:5000 or Ollama localhost:11434."),
     cache_path: Path = typer.Option(DEFAULT_CACHE_PATH, "--cache", help="SQLite cache path."),

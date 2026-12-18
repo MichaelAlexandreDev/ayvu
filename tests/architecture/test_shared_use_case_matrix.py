@@ -390,7 +390,7 @@ def _normalize_ai03_selection(current, baseline):
             assert parameter['default'] is None and not parameter['required']
             command['parameters'].remove(parameter)
     for name, help_text in {
-        'translator_name': 'Translator backend: libretranslate or ollama.',
+        'translator_name': 'Translator backend: libretranslate, ollama, anthropic, openai.',  # #459
         'url': 'Translator base URL; defaults to localhost:5000 or Ollama localhost:11434.',
     }.items():
         parameter = next(item for item in current['commands']['translate']['parameters'] if item['name'] == name)

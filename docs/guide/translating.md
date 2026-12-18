@@ -86,7 +86,7 @@ uv run ayvu resume book.epub --target pt
 
 ## Choosing the translator and model
 
-`--translator libretranslate|ollama` selects an available provider. `--model` selects its declared label
+`--translator libretranslate|ollama|anthropic|openai` selects an available provider. `--model` selects its declared label
 or installed model, overriding the profile and `translator_models`. LibreTranslate uses
 `http://localhost:5000`; Ollama uses `http://localhost:11434`. Use `--url` for another local server.
 
@@ -98,7 +98,7 @@ uv run ayvu --preview book.epub --translator libretranslate --model local-model
 ```
 
 The same selection applies to every book in a batch. Unknown providers and invalid models stop before
-job or provider work. Ollama previews and cache-only runs remain unavailable; an Ollama dry run estimates tokens and cost. Guided translation
+job or provider work. Ollama and remote-provider previews and cache-only runs remain unavailable; a dry run with a declared model estimates tokens and cost. `languages` and `test-translator` do not support Anthropic or OpenAI. Remote translation needs `--network-policy remote` and, in developer mode, `--consent-remote` before `translate`. Guided translation
 asks for the translator after the EPUB and profile only when there is a choice (an Ollama model in the
 configuration or a profile naming a translator), then asks for a missing model. Settings option 6 lists
 Ollama models or accepts a validated manual name. See [configuration and profiles](configuration.md).

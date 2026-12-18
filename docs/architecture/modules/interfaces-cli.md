@@ -212,6 +212,10 @@ In rich/v2 runtime, `--translation-memory` selects `MemoryRetrieval` per project
 the new selectors only choose `RetrievalPolicy`. Legacy runtime retains
 previous selectors. There is no Desktop retrieval consumer today.
 
+The guided language prompt validates input with the preferences model, retries invalid options, and warns
+when a valid code is absent from the discovered list. Model dry runs require their selected model before
+provider preflight; previews and cache-only runs retain their capability refusal (#459).
+
 ## CLI helper and facade inventory
 
 | Use case | Helpers |

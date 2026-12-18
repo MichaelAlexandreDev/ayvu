@@ -137,7 +137,7 @@ a validated target for these locking/rename guarantees.
 ## Translator and model fields (#377)
 
 Optional named-profile fields `translator` and `model` reuse the version-1 preferences container.
-The translator must be `libretranslate`, `ollama`, `anthropic` or `openai`; `MODEL_TRANSLATORS` validates its model, using
+The translator must be `libretranslate`, `ollama`, `anthropic` or `openai`; `MODEL_TRANSLATORS` supplies the selectable names and validates each model, using
 LibreTranslate when the profile omits a translator. No endpoint, credential or implicit default
 translator is persisted. `translator_models` remains the per-translator model map. Composition selects
 explicit flags, then the matching profile, then this map; switching translators ignores the old
